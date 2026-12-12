@@ -9,7 +9,12 @@ window.PhysicsCatalog = (() => {
     quantum: 'Quantum',
     em: 'Electromagnetism',
     mechanics: 'Mechanics',
-    thermo: 'Thermodynamics'
+    thermo: 'Thermodynamics',
+    math: 'Mathematical Methods',
+    solid: 'Solid State & Condensed Matter',
+    geo: 'Geophysics & Applied Physics',
+    comp: 'Computational & Nonlinear Dynamics',
+    astro: 'Astrophysics, Nuclear & Particle'
   };
   const levels = { foundation: 'Foundational / Exam Prep (UTME / A-Level)', undergraduate: 'Undergraduate Core', research: 'Research / Grad' };
   const feynman = (volume, chapter, title) => [
@@ -340,13 +345,320 @@ Convection & Newton Cooling|Convective cooling|Q̇ = hA(Tₛ − T∞)|Use a rep
 Thermal Radiation Between Surfaces|Radiative exchange|Q̇ = εσA(Tₛ⁴ − Tᵣ⁴)|For a small gray object wholly enclosed by large isothermal black surroundings.|Use kelvin and fourth powers before taking the difference.|heat|radiation|spectrum|khan|Heat transfer radiation Stefan Boltzmann
 `);
 
-  const fourierVideo = catalog.find(topic => topic.id === 'uncertainty').cases[1].resources[0];
-  Object.assign(fourierVideo, {
-    title:'But what is the Fourier Transform? A visual introduction.',
-    description:'The winding animation makes the position–wavenumber Fourier relationship easier to visualize.',
-    year:2018, url:'https://www.youtube.com/watch?v=spUNpyF58BY', search:false,
-    citation:'3Blue1Brown. (2018). But what is the Fourier Transform? A visual introduction. [Video]. YouTube.'
+  const regimeNames = {classical:'Classical', relativistic:'Relativistic', quantum:'Quantum', continuum:'Statistical/Continuum'};
+  const classic = (author, book, chapter, url) => [book + ', ' + chapter, chapter, url, author];
+  const arfken = (chapter,url) => classic('Arfken, Weber & Harris','Mathematical Methods for Physicists, 7th ed.',chapter,url);
+  const kittel = (chapter,url) => classic('Kittel, C.','Introduction to Solid State Physics, 8th ed.',chapter,url);
+  const telford = (chapter,url) => classic('Telford, Geldart & Sheriff','Applied Geophysics, 2nd ed.',chapter,url);
+  const openReference = (title,url) => ({title,url, tag:'Open Reference'});
+  const arxiv = (title,id,author,year) => ({title,url:'https://arxiv.org/abs/' + id,author,year,tag:'Open-Access Paper'});
+  const referencesExtra = {
+    legendre: openReference('NIST DLMF, Ch. 14: Legendre and Related Functions','https://dlmf.nist.gov/14'),
+    bessel: openReference('NIST DLMF, Ch. 10: Bessel Functions','https://dlmf.nist.gov/10'),
+    fft: openReference('An Algorithm for the Machine Calculation of Complex Fourier Series','https://www.ams.org/mcom/1965-19-090/S0025-5718-1965-0178586-1/'),
+    usgs: openReference('USGS Open-File Report 2005–1343: Electrical Methods','https://pubs.usgs.gov/of/2005/1343/'),
+    seismic: openReference('USGS: Earthquake Hazards Program','https://www.usgs.gov/programs/earthquake-hazards'),
+    darcy: openReference('The Groundwater Project: Darcy’s Law','https://books.gw-project.org/hydrogeologic-properties-of-earth-materials-and-principles-of-groundwater-flow/chapter/darcys-law/'),
+    hmc: arxiv('MCMC using Hamiltonian dynamics','1206.1901','Neal, R.',2012),
+    chaos: openReference('Deterministic Nonperiodic Flow','https://journals.ametsoc.org/view/journals/atsc/20/2/1520-0469_1963_020_0130_dnf_2_0_co_2.xml'),
+    hall: arxiv('Lectures on the Quantum Hall Effect','1606.06687','Tong, D.',2016),
+    bcs: openReference('The Nobel Prize in Physics 1972: BCS theory','https://www.nobelprize.org/prizes/physics/1972/summary/'),
+    cmb: arxiv('Planck 2018 results. VI. Cosmological parameters','1807.06209','Planck Collaboration',2020),
+    distance: arxiv('Distance measures in cosmology','astro-ph/9905116','Hogg, D. W.',1999),
+    nucleardata: openReference('IAEA Live Chart of Nuclides','https://www-nds.iaea.org/relnsd/vcharthtml/VChartHTML.html'),
+    fission: openReference('Nuclear Fission: The Nobel Prize in Chemistry 1944','https://www.nobelprize.org/prizes/chemistry/1944/summary/'),
+    fusion: openReference('IAEA: What Is Nuclear Fusion?','https://www.iaea.org/newscenter/news/what-is-nuclear-fusion'),
+    pdg: openReference('Particle Data Group: Review of Particle Physics','https://pdg.lbl.gov/'),
+    neutrino: arxiv('Evidence for oscillation of atmospheric neutrinos','hep-ex/9807003','Super-Kamiokande Collaboration',1998),
+    graphene: arxiv('The electronic properties of graphene','0709.1163','Castro Neto et al.',2009),
+    symplectic: openReference('Geometric Numerical Integration','https://www.unige.ch/~hairer/preprints.html')
+  };
+  channels.space = ['PBS Space Time','@pbsspacetime','Intuitive Visual'];
+  const readOpen = (title,slug) => ({title:title.replaceAll('_',' ').replaceAll('%27', '’'),url:'https://en.wikipedia.org/wiki/' + (slug || title.replaceAll(' ','_')),tag:'Open Reference'});
+  function expanded(id, domain, name, aliases, prerequisites, book, rows) {
+    const [bookSource, bookTitle, bookUrl, bookAuthor] = book;
+    const cases = rows.trim().split('\n').map(line => {
+      const [title, short, equation, latex, regime, condition, trap, reference, simulation, channel = 'mit', query = short] = line.trim().split('|');
+      const [creator, handle, tag] = channels[channel];
+      const source = referencesExtra[reference] || readOpen(reference);
+      const resources = [
+        {kind:'video',title:query,source:creator,author:creator,tag,level:channel === 'khan' ? 'foundation' : 'undergraduate',
+          url:yt(handle,query),search:true,description:condition,citation:creator + '. ' + query + ' [YouTube channel search].'},
+        {kind:'book',title:bookTitle,source:bookSource,author:bookAuthor,tag:'Textbook Reference',level:'undergraduate',
+          url:bookUrl,description:'Chapter citation and online reading.',citation:bookAuthor + '. ' + bookSource + '.'},
+        {kind:'paper',...source,source:source.author || 'Open reference',author:source.author || source.title,
+          level:['undergraduate','research'],citation:(source.author ? source.author + (source.year ? ' (' + source.year + '). ' : '. ') : '') + source.title + '.'}
+      ];
+      if (source.tag !== 'Open-Access Paper') {
+        resources.push({kind:'paper',title:'Preprints on ' + short,source:'arXiv',author:'arXiv',tag:'Open Preprint Search',
+          level:'research',search:true,url:'https://arxiv.org/search/?searchtype=all&query=' + encodeURIComponent(query),
+          citation:'arXiv. ' + query + ' [Preprint search].'});
+      }
+      if (simulation) {
+        const [simTitle,url,author] = sims[simulation];
+        resources.push({kind:'sim',title:simTitle,source:author,author,tag:'Interactive Simulation',
+          level:['foundation','undergraduate'],url,citation:author + '. ' + simTitle + ' [Simulation].'});
+      }
+      return {id:slug(short),title,short,equation,latex,regime,condition,trap,resources};
+    });
+    catalog.push({id,domain,name,description:cases.map(section => section.short).join(' · '),aliases:aliases.split('|'),prerequisites,cases});
+  }
+
+  expanded('vector-calculus','math','Vector Calculus & Integral Theorems','gradient divergence curl|stokes theorem|divergence theorem|helmholtz decomposition',[],
+    arfken('Ch. 3, Vector Analysis','https://www.feynmanlectures.caltech.edu/II_02.html'),String.raw`
+Gradient & Directional Derivative|Gradient|Dᵤf = ∇f · û|D_{\hat u} f=\nabla f\cdot\hat u|classical|A differentiable scalar field changes most rapidly along the direction normal to a level surface.|Normalize the direction vector before calculating a directional derivative.|Directional derivative||three|Gradient directional derivative
+Divergence & Closed-Surface Flux|Divergence theorem|∮ F·n̂ dS = ∫ ∇·F dV|\oint_{\partial V}\mathbf F\cdot\hat n\,dS=\int_V\nabla\cdot\mathbf F\,dV|continuum|A smooth vector field crosses the boundary of a volume with outward orientation.|A singularity inside the volume requires separate treatment.|Divergence theorem|field|mit|Divergence theorem vector calculus
+Curl & Circulation|Stokes theorem|∮ F·dℓ = ∫ (∇×F)·n̂ dS|\oint_{\partial S}\mathbf F\cdot d\boldsymbol\ell=\int_S(\nabla\times\mathbf F)\cdot\hat n\,dS|classical|Circulation around a loop is related to a surface integral oriented by the right-hand rule.|The positive boundary direction depends on the chosen surface normal.|Stokes%27_theorem||three|Stokes theorem curl circulation
+`);
+  expanded('fourier','math','Fourier Series & Transforms','harmonic analysis|fourier transform|parseval|frequency decomposition|fourier series',[],
+    arfken('Fourier Series and Integral Transforms','https://ocw.mit.edu/courses/res-18-007-fourier-analysis-spring-2020/'),String.raw`
+Periodic Fourier Series|Fourier coefficients|cₙ = (1/T) ∫₀ᵀ f(t)e⁻ⁱⁿω₀ᵗ dt|c_n=\frac1T\int_0^T f(t)e^{-in\omega_0t}\,dt|classical|A repeating waveform is decomposed into a discrete set of harmonics.|At a jump, a convergent Fourier series approaches the midpoint of the left and right limits.|Fourier series|fourier|mit|Fourier series coefficients
+Continuous Fourier Transform|Fourier integral|F(ω) = ∫ f(t)e⁻ⁱωᵗ dt|F(\omega)=\int_{-\infty}^{\infty} f(t)e^{-i\omega t}\,dt|classical|A nonperiodic pulse is described with a continuous angular-frequency spectrum.|A transform convention using frequency in hertz moves the factor of 2π into the exponential.|Fourier transform|fourier|three|Fourier transform visual introduction
+Parseval & Spectral Energy|Parseval identity|∫ ∣f(t)∣² dt = (1/2π)∫ ∣F(ω)∣² dω|\int\lvert f(t)\rvert^2\,dt=\frac1{2\pi}\int\lvert F(\omega)\rvert^2\,d\omega|classical|Total signal energy is computed from either the time-domain waveform or its angular-frequency spectrum.|The required prefactor changes with the Fourier transform convention.|Parseval%27s_theorem|fourier|mit|Parseval energy Fourier transform
+`);
+  expanded('greens-functions','math','Green’s Functions','greens function|impulse response|poisson kernel|retarded greens function|propagator',['fourier','vector-calculus'],
+    arfken('Green’s Functions','https://ocw.mit.edu/courses/18-303-linear-partial-differential-equations-fall-2006/'),String.raw`
+Impulse Response of a Linear Operator|Delta source|LₓG(x,ξ) = δ(x−ξ)|L_xG(x,\xi)=\delta(x-\xi)|classical|A linear boundary-value problem is solved by finding the response to a localized unit source.|Use the homogeneous boundary conditions associated with the desired inverse operator.|Green%27s_function||mit|Green function delta source boundary value
+Poisson Equation in Free Space|Poisson Green’s function|∇²[−1/(4πr)] = δ³(r)|\nabla^2\left(-\frac1{4\pi r}\right)=\delta^{(3)}(\mathbf r)|continuum|A three-dimensional source is inverted using a translationally invariant kernel and decay at infinity.|The sign flips if the operator is defined as −∇².|Fundamental solution|field|mit|Poisson equation free space Green function
+Retarded Time Response|Causal convolution|u(t) = ∫₋∞ᵗ G(t−s)f(s) ds|u(t)=\int_{-\infty}^{t}G(t-s)f(s)\,ds|classical|For a linear time-invariant system driven from rest, only earlier forcing can contribute.|A frequency-domain inverse needs the pole prescription appropriate to causality.|Impulse response||mit|Retarded Green function causality
+`);
+  expanded('special-functions','math','Legendre & Bessel Special Functions','legendre polynomial|bessel function|spherical harmonics|cylindrical coordinate separation',['fourier','sturm-liouville'],
+    arfken('Legendre and Bessel Functions','https://dlmf.nist.gov/'),String.raw`
+Legendre Polynomials in Spherical Symmetry|Legendre equation|(1−x²)y″ − 2xy′ + ℓ(ℓ+1)y = 0|(1-x^2)y''-2xy'+\ell(\ell+1)y=0|classical|An axisymmetric problem on a sphere reduces to an angular equation with x = cos θ.|Orthogonality in x corresponds to a sin θ weight in θ.|legendre||mit|Legendre polynomials spherical harmonics
+Bessel Functions in Cylindrical Geometry|Bessel equation|x²y″ + xy′ + (x²−ν²)y = 0|x^2y''+xy'+(x^2-\nu^2)y=0|classical|The radial dependence of a separated cylindrical Helmholtz equation satisfies this equation.|If the domain includes the axis, the singular branch is usually excluded by regularity.|bessel|modes|mit|Bessel equation cylindrical coordinates
+Zeros & Circular Boundary Conditions|Bessel zeros|kₘₙR = jₘₙ|k_{mn}R=j_{mn}|classical|A circular drum with a fixed rim selects radial wavenumbers by zeros at its edge.|A free or derivative boundary generally selects different zeros.|Vibrations of a circular membrane|modes|visual|Circular membrane Bessel vibration
+`);
+  expanded('sturm-liouville','math','Sturm–Liouville Problems','weighted orthogonality|eigenvalue ode|self adjoint boundary conditions|eigenfunction expansion',['fourier'],
+    arfken('Sturm–Liouville Theory','https://ocw.mit.edu/courses/18-303-linear-partial-differential-equations-fall-2006/'),String.raw`
+Self-Adjoint Eigenvalue Form|Weighted eigenproblem|−(py′)′ + qy = λwy|-(py')'+qy=\lambda wy|classical|A second-order ODE on an interval is combined with boundary conditions that eliminate the Green boundary term.|An arbitrary pair of boundary conditions need not make the operator self-adjoint.|Sturm–Liouville theory||mit|Sturm Liouville self adjoint boundary conditions
+Weighted Orthogonality|Weighted inner product|∫ₐᵇ wyₘyₙ dx = 0 (m ≠ n)|\int_a^b w y_m y_n\,dx=0\quad(m\ne n)|classical|Distinct eigenvalues of a regular self-adjoint scalar problem separate with respect to a nonuniform weight.|Use the given weight, not an unweighted projection.|Orthogonal functions|fourier|mit|Sturm Liouville weighted orthogonality
+Eigenfunction Expansion of a Driven Problem|Spectral inverse|uₙ = fₙ/λₙ|u_n=\frac{f_n}{\lambda_n}|classical|Expand Lu = wf in weighted orthonormal eigenmodes of a regular operator with no zero eigenvalue.|A zero mode requires a compatibility condition and separate treatment.|Eigenfunction expansion||mit|Sturm Liouville eigenfunction expansion
+`);
+  expanded('tensors','math','Tensor Notation','einstein summation|covariant contravariant|index raising|tensor transformation|stress tensor',['vector-calculus'],
+    arfken('Tensors and Differential Forms','https://www.damtp.cam.ac.uk/user/tong/gr.html'),String.raw`
+Einstein Summation & Contraction|Index contraction|AᶦBᵢ = Σᵢ AᶦBᵢ|A^iB_i=\sum_i A^iB_i|classical|A repeated upper and lower index is contracted, leaving no free index in this example.|A dummy index cannot appear three times in one term.|Einstein notation||mit|Einstein summation tensor notation
+Coordinate Change & the Metric|Metric transformation|g′ᵢⱼ = (∂xᵃ/∂x′ᶦ)(∂xᵇ/∂x′ʲ)gₐᵦ|g'_{ij}=\frac{\partial x^a}{\partial x'^i}\frac{\partial x^b}{\partial x'^j}g_{ab}|relativistic|A metric is expressed in a transformed coordinate chart using the pullback of its components.|The transformed components change while the geometric interval remains invariant.|Metric tensor||space|Metric tensor coordinates
+Continuum Stress & Traction|Cauchy stress|tᵢ = σᵢⱼnⱼ|t_i=\sigma_{ij}n_j|continuum|The oriented normal to a cut determines its force per unit area in a classical continuum.|Changing the normal reverses the traction for the same stress field.|Cauchy stress tensor||mit|Cauchy stress traction tensor
+`);
+  expanded('contour-integration','math','Complex Contour Integration','residue theorem|complex poles|jordan lemma|cauchy integral formula',['fourier'],
+    arfken('Complex Variable Theory','https://ocw.mit.edu/courses/18-04-complex-variables-with-applications-spring-2018/'),String.raw`
+Cauchy Integral Formula|Analytic contour|f(z₀) = (1/2πi)∮ f(z)/(z−z₀) dz|f(z_0)=\frac1{2\pi i}\oint\frac{f(z)}{z-z_0}\,dz|classical|The evaluation point is inside a positively oriented simple loop and f is analytic on and inside it.|A point outside the loop gives a different result because the integrand has no interior pole.|Cauchy%27s_integral_formula||mit|Cauchy integral formula
+Residues at Isolated Poles|Residue theorem|∮ f(z)dz = 2πi Σ Res(f,zₖ)|\oint f(z)\,dz=2\pi i\sum_k\operatorname{Res}(f,z_k)|classical|A counterclockwise loop encloses isolated singularities and passes through none of them.|Only singularities inside the contour contribute, and clockwise orientation reverses the sign.|Residue theorem||mit|Residue theorem evaluating integrals
+Closing Fourier Integrals|Jordan semicircle|∣eⁱᵏᶻ∣ = e⁻ᵏ ᴵᵐ ᶻ|\lvert e^{ikz}\rvert=e^{-k\,\operatorname{Im}z}|classical|For k > 0, the exponential decays in the upper half-plane. The remaining factor must allow the arc integral to vanish.|For k < 0 close in the lower half-plane and track its orientation.|Jordan%27s_lemma||mit|Jordan lemma Fourier contour integral
+`);
+  expanded('crystal-lattices','solid','Crystal Lattices & Reciprocal Space','bravais lattice|miller indices|reciprocal lattice|structure factor',['vector-calculus','diffraction'],
+    kittel('Ch. 1–2, Crystal Structure and Reciprocal Lattice','https://ocw.mit.edu/courses/8-511-theory-of-solids-i-fall-2004/'),String.raw`
+Direct & Reciprocal Bases|Reciprocal basis|aᵢ·bⱼ = 2πδᵢⱼ|\mathbf a_i\cdot\mathbf b_j=2\pi\delta_{ij}|classical|A periodic lattice is represented by primitive cell vectors and their dual wavevectors.|A conventional cell can be larger than the primitive cell.|Reciprocal lattice||mit|Reciprocal lattice primitive vectors
+Miller Planes & Spacings|Cubic plane spacing|dₕₖₗ = a/√(h²+k²+l²)|d_{hkl}=\frac{a}{\sqrt{h^2+k^2+l^2}}|classical|An indexed family of planes lies in a cubic lattice with lattice parameter a.|The cubic shortcut does not apply to anisotropic lattice metrics.|Miller index||mit|Miller indices interplanar spacing
+Structure Factors & Systematic Absences|Structure factor|F(G) = Σⱼ fⱼeⁱᴳ·ʳʲ|F(\mathbf G)=\sum_j f_j e^{i\mathbf G\cdot\mathbf r_j}|classical|Scattered amplitudes from all atoms in a repeated basis sum coherently.|A reciprocal lattice point can have zero Bragg intensity because the basis cancels.|Structure factor||mit|Crystal structure factor systematic absences
+`);
+  expanded('band-theory','solid','Bloch’s Theorem & Band Theory','bloch wave|band structure|band gap|effective mass|brillouin zone',['crystal-lattices','schrodinger'],
+    kittel('Ch. 7–8, Energy Bands and Semiconductors','https://ocw.mit.edu/courses/8-511-theory-of-solids-i-fall-2004/'),String.raw`
+Bloch States & Crystal Momentum|Bloch form|ψₖ(r) = eⁱᵏ·ʳuₖ(r)|\psi_{\mathbf k}(\mathbf r)=e^{i\mathbf k\cdot\mathbf r}u_{\mathbf k}(\mathbf r)|quantum|An electron moves in a periodic potential and u has the period of the lattice.|Crystal momentum is defined modulo a reciprocal lattice vector.|Bloch%27s_theorem|quantum|mit|Bloch theorem periodic potential
+Zone Boundary & Gap Formation|Nearly free electron gap|ΔE = 2∣Vᴳ∣|\Delta E=2\lvert V_{\mathbf G}\rvert|quantum|A weak periodic potential couples two degenerate plane waves at a Brillouin-zone boundary.|A symmetry-forbidden coupling need not open a gap at the crossing.|Nearly free electron model||mit|Nearly free electron band gap
+Band Curvature & Effective Mass|Effective mass|1/m* = (1/ℏ²)d²E/dk²|\frac1{m^*}=\frac1{\hbar^2}\frac{d^2E}{dk^2}|quantum|A wave packet confined to one approximately parabolic band responds to a weak force.|Band velocity depends on the first derivative of E; effective mass depends on curvature.|graphene||mit|Effective mass semiconductor band curvature
+`);
+  expanded('pn-junction','solid','Semiconductor p–n Junctions','pn junction|diode depletion|shockley diode|junction capacitance',['band-theory','electrostatics'],
+    kittel('Ch. 8, Semiconductor Crystals','https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/'),String.raw`
+Built-In Potential at Equilibrium|Built-in voltage|Vᵦᵢ = (kᴮT/q)ln(NᴬNᴰ/nᵢ²)|V_{bi}=\frac{k_BT}{q}\ln\frac{N_A N_D}{n_i^2}|continuum|An abrupt, nondegenerate homojunction settles to a common Fermi level at thermal equilibrium.|A voltmeter across the external terminals does not read the built-in potential at equilibrium.|p–n junction||mit|PN junction built in potential
+Forward Bias & Ideal Diode Current|Shockley current|I = Iₛ[exp(qV/(nkᴮT))−1]|I=I_s\left[e^{qV/(nk_BT)}-1\right]|continuum|A biased junction is modeled with an ideality factor and without significant series resistance or breakdown.|The thermal voltage and the apparent turn-on voltage are different quantities.|Shockley diode equation|dc|khan|Diode current voltage forward bias
+Reverse Bias & Depletion Capacitance|Junction capacitance|Cⱼ ≈ εA/W|C_j\simeq\frac{\varepsilon A}{W}|continuum|In the abrupt depletion approximation, a reverse-biased junction changes its depletion width under small signals.|Forward-biased diffusion capacitance uses a different mechanism.|Depletion region||mit|Depletion capacitance diode reverse bias
+`);
+  expanded('superconductivity','solid','Superconductivity','bcs|meissner|cooper pairs|london penetration depth|flux quantization',['band-theory','maxwell'],
+    kittel('Ch. 10, Superconductivity','https://ocw.mit.edu/courses/8-512-theory-of-solids-ii-spring-2009/'),String.raw`
+Meissner Screening & London Depth|London screening|B(x) = B₀e⁻ˣ⁄λᴸ|B(x)=B_0e^{-x/\lambda_L}|quantum|A weak magnetic field enters a clean semi-infinite superconductor only over a surface length scale.|Perfect dc conductivity alone does not imply expulsion of an initially present field.|Meissner effect||mit|Meissner effect London penetration depth
+Weak-Coupling BCS Gap|BCS gap ratio|2Δ(0)/(kᴮT꜀) ≈ 3.53|\frac{2\Delta(0)}{k_BT_c}\simeq3.53|quantum|The gap ratio applies to a weak-coupling conventional s-wave superconductor.|Strong coupling and unconventional gaps can give other ratios.|bcs||mit|BCS theory Cooper pairing gap
+Flux Quantization & Vortices|Flux quantum|Φ₀ = h/(2e)|\Phi_0=\frac{h}{2e}|quantum|Single-valued superconducting phase constrains the fluxoid in a loop or around a vortex.|Flux itself is approximately quantized in a thick loop when the current term is negligible.|Flux quantization||mit|Superconducting flux quantization vortices
+`);
+  expanded('magnetism','solid','Magnetism: Dia-, Para- & Ferromagnetism','susceptibility|diamagnetic|paramagnetic|ferromagnetic|curie law|hysteresis',['maxwell','entropy'],
+    kittel('Ch. 11–12, Diamagnetism, Paramagnetism and Ferromagnetism','https://ocw.mit.edu/courses/8-512-theory-of-solids-ii-spring-2009/'),String.raw`
+Induced Diamagnetic Response|Diamagnetic susceptibility|M = χH, χ < 0|\mathbf M=\chi\mathbf H,\quad\chi<0|continuum|In a weak applied field, an isotropic diamagnet develops magnetization opposite the field.|Use H for the defining SI susceptibility relation.|Diamagnetism||visual|Diamagnetism induced magnetic moment
+Curie Paramagnetism|Curie susceptibility|χ = C/T|\chi=\frac{C}{T}|continuum|Approximately independent localized moments are thermally disordered under a weak field.|The Curie law need not describe interacting spins or a saturated sample.|Curie%27s_law||mit|Curie law paramagnetism
+Ferromagnetic Order & Domains|Curie–Weiss response|χ ≈ C/(T−T꜀)|\chi\simeq\frac{C}{T-T_c}|continuum|Above its ordering temperature, a mean-field ferromagnet shows enhanced susceptibility.|Below the transition, domain motion and hysteresis invalidate a single linear susceptibility.|Curie–Weiss law||mit|Ferromagnetic domains hysteresis Curie Weiss
+`);
+  expanded('hall-effect','solid','Classical & Quantum Hall Effect','hall voltage|carrier sign|hall coefficient|quantized hall conductance|hall plateaus',['band-theory','maxwell'],
+    kittel('Ch. 6, Free Electron Fermi Gas; Hall Effect','https://arxiv.org/abs/1606.06687'),String.raw`
+Classical Hall Voltage|Hall coefficient|Rᴴ = Eᵧ/(JₓB𝓏) = 1/(nq)|R_H=\frac{E_y}{J_xB_z}=\frac1{nq}|classical|One dominant carrier type moves through a bar in a transverse magnetic field.|Define current and field polarity first; multiple carrier types can alter the simple sign rule.|Hall effect||mit|Classical Hall effect carrier density
+Integer Hall Plateaus|Integer Hall conductance|σₓᵧ = νe²/h|\sigma_{xy}=\nu\frac{e^2}{h}|quantum|A cold two-dimensional electron gas in a strong perpendicular field exhibits integer conductance plateaus, up to a sign convention.|The longitudinal response is separate from the transverse response.|hall||mit|Integer quantum Hall effect plateaus
+Fractional Hall States|Fractional filling|ν = n₂ᴰh/(eB)|\nu=\frac{n_{2D}h}{eB}|quantum|Strong interactions can stabilize incompressible states at selected noninteger fillings.|A noninteger filling does not guarantee a fractional plateau.|hall||mit|Fractional quantum Hall effect
+`);
+  expanded('phonons','solid','Lattice Vibrations & Phonons','phonon|debye model|acoustic optical branch|chain dispersion',['crystal-lattices','standing-waves','entropy'],
+    kittel('Ch. 4–5, Phonons and Thermal Properties','https://ocw.mit.edu/courses/8-511-theory-of-solids-i-fall-2004/'),String.raw`
+Monatomic Chain Dispersion|Acoustic dispersion|ω = 2√(K/m) ∣sin(ka/2)∣|\omega=2\sqrt{K/m}\lvert\sin(ka/2)\rvert|classical|A one-dimensional harmonic chain couples identical masses through nearest-neighbor springs.|Phase velocity and group velocity outside the long-wavelength limit are different.|Phonon|string|mit|Monatomic chain phonon dispersion
+Diatomic Optical Branch|Optical zero-wavevector mode|ω²(0) = 2K(1/m₁+1/m₂)|\omega^2(0)=2K\left(\frac1{m_1}+\frac1{m_2}\right)|classical|Two alternating masses in a nearest-neighbor harmonic chain move out of phase in the long-wavelength optical mode.|At zero wavevector the acoustic branch still has zero frequency.|Phonon||mit|Diatomic lattice acoustic optical phonons
+Debye Heat Capacity|Debye low-temperature law|Cᵥ ∝ T³|C_V\propto T^3|continuum|At low temperature, three-dimensional acoustic modes with nearly linear dispersion dominate the lattice heat capacity.|Electronic contributions can dominate at sufficiently low temperature in a metal.|Debye model||mit|Debye model specific heat low temperature
+`);
+  expanded('resistivity-sounding','geo','Electrical Resistivity Sounding','schlumberger|dipole dipole|resistivity survey|ves|apparent resistivity',['electrostatics','kirchhoff'],
+    telford('Electrical Methods: Resistivity','https://pubs.usgs.gov/of/2005/1343/'),String.raw`
+Uniform Half-Space & Apparent Resistivity|Wenner array|ρₐ = 2πa ΔV/I|\rho_a=2\pi a\frac{\Delta V}{I}|continuum|Four equally spaced collinear surface electrodes interrogate a homogeneous isotropic half-space.|In layered ground, this value is apparent resistivity, not the resistivity at one unique depth.|usgs||mit|Wenner array apparent resistivity
+Schlumberger Vertical Electrical Sounding|Schlumberger geometry|K = π[(AB/2)²−(MN/2)²]/MN|K=\pi\frac{(AB/2)^2-(MN/2)^2}{MN}|continuum|The voltage pair MN stays short relative to the outer current pair AB during much of an expanding survey.|AB and MN denote full electrode separations in this expression.|usgs||mit|Schlumberger electrical sounding
+Dipole–Dipole Profiling|Dipole geometry|∣K∣ = πa n(n+1)(n+2)|\lvert K\rvert=\pi a n(n+1)(n+2)|continuum|Equal collinear current and voltage dipoles of length a are separated by a gap na.|Large n reduces the voltage signal, so nominal penetration alone does not guarantee resolution.|usgs||mit|Dipole dipole resistivity array
+`);
+  expanded('seismic-waves','geo','Seismic Wave Propagation','p wave|s wave|rayleigh wave|love wave|seismology',['standing-waves','refraction'],
+    telford('Seismic Methods, Seismic Wave Propagation','https://www.usgs.gov/programs/earthquake-hazards'),String.raw`
+Compressional P Waves|P-wave speed|vₚ = √[(K+4μ/3)/ρ]|v_p=\sqrt{\frac{K+4\mu/3}{\rho}}|continuum|Longitudinal particle motion propagates through an isotropic elastic medium.|A fluid can transmit compression even when its shear modulus vanishes.|seismic||mit|Seismic P wave compressional speed
+Shear S Waves|S-wave speed|vₛ = √(μ/ρ)|v_s=\sqrt{\frac{\mu}{\rho}}|continuum|Transverse body waves propagate in elastic solids with finite shear rigidity.|An ideal fluid cannot carry a propagating bulk shear wave.|seismic|string|mit|Seismic S wave shear speed
+Rayleigh & Love Surface Waves|Surface-wave dispersion|vₚₕ(ω) = ω/k(ω)|v_{\mathrm{ph}}(\omega)=\frac{\omega}{k(\omega)}|continuum|Compare elliptical Rayleigh motion with transverse horizontal Love motion in a layered survey.|Group arrival times and phase speeds differ when dispersion is present.|Surface wave||mit|Rayleigh Love surface waves seismic
+`);
+  expanded('gravity-anomalies','geo','Gravity & Magnetic Anomalies','bouguer anomaly|free air correction|magnetic anomaly|geophysical inversion',['gravitation','magnetism'],
+    telford('Gravity Methods and Magnetic Methods','https://pubs.usgs.gov/'),String.raw`
+Bouguer Slab Correction|Slab gravity|Δg = 2πGρh|\Delta g=2\pi G\rho h|continuum|Treat the material between the station and reference as a laterally infinite slab of uniform density.|The free-air correction addresses station height by a different mechanism.|Bouguer anomaly||mit|Bouguer slab gravity anomaly
+Gravity of a Buried Point Mass|Vertical gravity anomaly|Δg𝓏 = GMz/(x²+z²)³ᐟ²|\Delta g_z=\frac{GMz}{(x^2+z^2)^{3/2}}|continuum|A compact positive density contrast is modeled as a point excess mass at depth z below a flat profile.|Different distributions can produce similar gravity data; inversion is nonunique.|Gravimetry||mit|Gravity anomaly buried sphere
+Dipolar Magnetic Anomalies|Dipole far field|B = μ₀[3(m·r̂)r̂ − m]/(4πr³)|\mathbf B=\frac{\mu_0}{4\pi r^3}\left[3(\mathbf m\cdot\hat r)\hat r-\mathbf m\right]|classical|Far from a compact magnetized body, the leading magnetic anomaly often has dipole form.|Remanent magnetization can rotate the anomaly away from the inducing field direction.|Magnetic dipole||visual|Magnetic dipole field
+`);
+  expanded('darcy','geo','Darcy’s Law & Subsurface Fluid Flow','darcy law|hydraulic conductivity|porous media|groundwater flow|confined aquifer',['bernoulli','vector-calculus'],
+    classic('Freeze & Cherry','Groundwater','Ch. 2, Physical Properties and Principles','https://www.groundwaterbook.net/'),String.raw`
+Hydraulic Gradient & Darcy Flux|Darcy discharge|q = −K∇h|\mathbf q=-K\nabla h|continuum|Slow saturated flow through a homogeneous isotropic porous medium follows decreasing total hydraulic head.|Darcy flux uses the full cross-section; pore velocity divides by effective porosity.|darcy||mit|Darcy law groundwater hydraulic gradient
+Pressure Form & Intrinsic Permeability|Intrinsic permeability|K = kρg/μ|K=\frac{k\rho g}{\mu}|continuum|For a saturated single fluid, conductivity combines the medium’s pore geometry with fluid properties.|Permeability k has area units; hydraulic conductivity K has speed units.|darcy||mit|Intrinsic permeability hydraulic conductivity
+Transient Confined Aquifer|Groundwater diffusion|S∂h/∂t = T∇²h|S\frac{\partial h}{\partial t}=T\nabla^2h|continuum|A homogeneous confined aquifer of uniform thickness responds to head gradients without local sources in the modeled region.|Transmissivity differs from conductivity by the saturated thickness.|Groundwater flow equation||mit|Confined aquifer groundwater flow equation
+`);
+  expanded('geothermal','geo','Geothermal Transport & Heat Flow','geothermal gradient|geotherm|thermal diffusivity|geothermal heat flux',['heat-transfer','darcy'],
+    classic('Turcotte & Schubert','Geodynamics, 3rd ed.','Ch. 4, Heat Transfer','https://www.usgs.gov/programs/energy-resources-program/science/geothermal-energy'),String.raw`
+Conductive Crustal Geotherm|Conductive heat flux|q𝓏 = −k dT/dz|q_z=-k\frac{dT}{dz}|continuum|Steady vertical conduction dominates in a rock column with negligible fluid movement.|Specify the direction of the depth axis before interpreting the sign.|Geothermal gradient|heat|mit|Geothermal gradient heat conduction
+Thermal Diffusion After a Surface Change|Thermal penetration length|ℓ ∼ √(κt)|\ell\sim\sqrt{\kappa t}|continuum|A transient boundary temperature disturbance penetrates into a homogeneous conducting half-space.|Thermal diffusivity κ is conductivity divided by volumetric heat capacity.|Thermal diffusivity|heat|mit|Thermal diffusion depth heat equation
+Advective vs. Conductive Heating|Thermal Péclet number|Pe = UL/κ|\mathrm{Pe}=\frac{UL}{\kappa}|continuum|A moving fluid competes with thermal diffusion over a characteristic length L.|A high Péclet number does not specify the heat flux without boundary and flow information.|Péclet number||mit|Peclet number heat transport
+`);
+  const numerical = (chapter,url) => classic('Press et al.','Numerical Recipes, 3rd ed.',chapter,url);
+  expanded('ode-solvers','comp','Finite Difference & Runge–Kutta ODE Solvers','forward euler|rk4|finite difference|adaptive step|stability region',['vector-calculus'],
+    numerical('Ch. 17, Integration of Ordinary Differential Equations','https://ocw.mit.edu/courses/18-330-introduction-to-numerical-analysis-spring-2012/'),String.raw`
+Finite Differences & Forward Euler|Euler step|yₙ₊₁ = yₙ + hf(tₙ,yₙ)|y_{n+1}=y_n+hf(t_n,y_n)|classical|A smooth nonstiff initial-value problem is advanced using the derivative at the start of the step.|Local truncation error is O(h²), while accumulated global error is generally O(h).|Euler method||mit|Forward Euler numerical differential equations
+Classical Fourth-Order Runge–Kutta|RK4 step|yₙ₊₁ = yₙ + h(k₁+2k₂+2k₃+k₄)/6|y_{n+1}=y_n+\frac h6(k_1+2k_2+2k_3+k_4)|classical|Four slope evaluations on a smooth nonstiff problem give fourth-order global convergence with the classical tableau.|Both midpoint slopes use the same time but different state estimates.|Runge–Kutta methods||mit|Classical RK4 numerical ODE
+Stiff Decay & Explicit Stability|Euler stability test|∣1+hλ∣ ≤ 1|\lvert1+h\lambda\rvert\le1|classical|For y′ = λy, the forward step’s numerical amplification must stay bounded.|A small local error estimate does not by itself guarantee stable evolution.|Stiff equation||mit|Stiff differential equations absolute stability
+`);
+  expanded('monte-carlo','comp','Monte Carlo Methods','monte carlo integration|importance sampling|metropolis hastings|markov chain sample',['entropy'],
+    numerical('Ch. 7, Random Numbers and Monte Carlo Methods','https://arxiv.org/abs/1206.1901'),String.raw`
+Independent Sampling & Error|Sample mean|Î = N⁻¹Σ f(Xᵢ), SE = σ/√N|\widehat I=\frac1N\sum_i f(X_i),\quad\mathrm{SE}=\frac{\sigma}{\sqrt N}|continuum|Estimate an expectation with independently drawn samples and finite variance.|Halving statistical uncertainty generally takes four times as many independent samples.|Monte Carlo integration||mit|Monte Carlo integration standard error
+Importance Sampling|Importance weights|Eₚ[f] = E_q[fp/q]|\mathbb E_p[f]=\mathbb E_q\left[\frac{fp}{q}\right]|continuum|Draw from a proposal whose support contains the nonzero integrand under the target measure.|A proposal with poorly matched tails can produce high or infinite variance.|Importance sampling||mit|Importance sampling weights variance
+Metropolis–Hastings Sampling|Acceptance probability|α = min(1, π(y)q(x∣y)/(π(x)q(y∣x)))|\alpha=\min\left(1,\frac{\pi(y)q(x\mid y)}{\pi(x)q(y\mid x)}\right)|continuum|A proposal and acceptance rule produce a Markov chain with the desired stationary distribution under suitable conditions.|Correlated draws have fewer effective samples than their raw count.|hmc||mit|Metropolis Hastings sampling detailed balance
+`);
+  expanded('duffing','comp','Nonlinear Oscillators & Duffing Equation','duffing oscillator|hardening spring|softening spring|nonlinear resonance|bistability',['resonance','ode-solvers'],
+    classic('Strogatz, S. H.','Nonlinear Dynamics and Chaos, 2nd ed.','Ch. 6–7, Phase Plane and Oscillations','https://ocw.mit.edu/courses/18-385j-nonlinear-dynamics-and-chaos-fall-2004/'),String.raw`
+Conservative Duffing Oscillator|Cubic restoring force|ẍ + αx + βx³ = 0|\ddot x+\alpha x+\beta x^3=0|classical|A lumped oscillator has a cubic correction with negligible drive and damping.|Small-amplitude harmonic frequency applies only near a stable equilibrium with positive curvature.|Duffing equation||mit|Duffing oscillator cubic restoring force
+Driven Damped Duffing Response|Forced nonlinear motion|ẍ + δẋ + αx + βx³ = γ cos ωt|\ddot x+\delta\dot x+\alpha x+\beta x^3=\gamma\cos\omega t|classical|A periodic drive can sustain distinct stable oscillations at the same frequency.|Sweep direction and initial conditions can determine which response is observed.|Duffing equation||mit|Duffing oscillator forced resonance hysteresis
+Double-Well Fixed Points|Duffing equilibria|x* = 0, ±√(−α/β)|x_*\in\left\{0,\pm\sqrt{-\alpha/\beta}\right\}|classical|An undriven oscillator with α < 0 and β > 0 has two minima separated by a central barrier.|Classify each equilibrium using potential curvature before assuming stability.|Duffing equation||mit|Duffing double well phase portrait
+`);
+  expanded('chaos','comp','Chaos & Phase-Space Attractors','lorenz attractor|lyapunov exponent|logistic map|sensitive dependence|poincare section',['duffing','hamiltonian'],
+    classic('Strogatz, S. H.','Nonlinear Dynamics and Chaos, 2nd ed.','Ch. 9–12, Chaos','https://ocw.mit.edu/courses/18-385j-nonlinear-dynamics-and-chaos-fall-2004/'),String.raw`
+Sensitive Dependence|Lyapunov exponent|δ(t) ≈ δ₀ exp(λt)|\delta(t)\simeq\delta_0e^{\lambda t}|classical|Nearby states in a deterministic flow initially separate exponentially in an unstable direction.|Growth saturates once the perturbation is no longer small compared with the attractor.|chaos||mit|Lyapunov exponent chaos sensitive dependence
+Logistic Map & Period Doubling|Logistic iteration|xₙ₊₁ = r xₙ(1−xₙ)|x_{n+1}=r x_n(1-x_n)|classical|Discrete bounded population-style iteration changes its asymptotic cycles as r varies.|Chaotic ranges can contain periodic windows; large r alone proves little.|Logistic map||three|Logistic map period doubling
+Lorenz Flow & Strange Attractors|Lorenz equations|ẋ = σ(y−x), ẏ = x(ρ−z)−y, ż = xy−βz|\dot x=\sigma(y-x),\ \dot y=x(\rho-z)-y,\ \dot z=xy-\beta z|classical|A low-dimensional convection model generates a bounded nonperiodic trajectory for suitable parameters.|A butterfly-shaped projection alone cannot establish chaotic dynamics.|chaos||mit|Lorenz equations strange attractor
+`);
+  expanded('fft','comp','Fast Fourier Transform Signal Analysis','fft|dft|nyquist|aliasing|window leakage|frequency bins',['fourier'],
+    numerical('Ch. 12–13, Fast Fourier Transform and Spectral Applications','https://www.ams.org/mcom/1965-19-090/S0025-5718-1965-0178586-1/'),String.raw`
+Discretization & FFT Bins|Discrete Fourier transform|Xₖ = Σₙ xₙe⁻²πⁱᵏⁿ⁄ᴺ|X_k=\sum_{n=0}^{N-1}x_n e^{-2\pi i kn/N}|classical|A uniformly sampled finite record is transformed into discrete frequency bins.|The FFT computes the DFT efficiently; it does not define a different transform.|fft|fourier|mit|Discrete Fourier transform FFT frequency bins
+Sampling & Aliasing|Nyquist condition|fₛ > 2fₘₐₓ|f_s>2 f_{\max}|classical|A band-limited baseband signal is sampled uniformly for reconstruction.|An anti-alias filter must act before sampling. An FFT cannot undo aliasing.|Nyquist–Shannon sampling theorem|fourier|mit|Sampling theorem aliasing Nyquist
+Windowing & Frequency Resolution|Bin spacing|Δf = fₛ/N = 1/T|\Delta f=\frac{f_s}{N}=\frac1T|classical|A finite record of N samples spans an analysis window with effective duration T = N/fₛ.|Zero padding creates more plotted bins but does not recover resolving power beyond the measured duration.|Spectral leakage|fourier|mit|FFT spectral leakage window frequency resolution
+`);
+  expanded('symplectic','comp','Symplectic Integrators','leapfrog|verlet|hamiltonian integration|symplectic euler|energy drift',['hamiltonian','ode-solvers'],
+    classic('Goldstein, Poole & Safko','Classical Mechanics, 3rd ed.','Ch. 9, Canonical Transformations','https://www.unige.ch/~hairer/preprints.html'),String.raw`
+Kick–Drift Symplectic Euler|Symplectic Euler step|p′ = p−h∂V/∂q, q′ = q+h∂T(p′)/∂p|p'=p-h\partial_qV(q),\quad q'=q+h\partial_pT(p')|classical|A separable Hamiltonian is advanced with one momentum update followed by one position update.|Updating both variables from the old state gives ordinary explicit Euler and loses symplecticity.|symplectic||mit|Symplectic Euler Hamiltonian integration
+Position Verlet for Orbits|Verlet recurrence|qₙ₊₁ = 2qₙ−qₙ₋₁+h²a(qₙ)|q_{n+1}=2q_n-q_{n-1}+h^2 a(q_n)|classical|A fixed-step conservative system has acceleration determined by position alone.|Initialize the preceding state consistently; naive adaptive steps generally break the method’s properties.|Verlet integration|orbit|mit|Verlet integration orbital mechanics
+Phase-Space Area Preservation|Symplectic condition|JᵀΩJ = Ω|J^{\mathsf T}\Omega J=\Omega|classical|A differentiable update preserves the canonical symplectic form when its Jacobian satisfies this identity.|In more than two phase dimensions, volume preservation alone is weaker than symplecticity.|symplectic||mit|Symplectic integrators phase space preservation
+`);
+  const astroText = (chapter,url) => classic('Fraknoi, Morrison & Wolff','OpenStax Astronomy 2e',chapter,url);
+  const nuclearText = (chapter,url) => classic('Krane, K. S.','Introductory Nuclear Physics',chapter,url);
+  expanded('stellar-structure','astro','Stellar Structure & Hydrostatic Equilibrium','stellar pressure|hydrostatic equilibrium|stellar luminosity|mass continuity|radiative gradient',['gravitation','thermodynamics','heat-transfer'],
+    astroText('Ch. 16, The Sun: A Nuclear Powerhouse','https://openstax.org/books/astronomy-2e/pages/16-introduction'),String.raw`
+Hydrostatic Pressure Balance|Stellar pressure gradient|dP/dr = −Gm(r)ρ/r²|\frac{dP}{dr}=-\frac{Gm(r)\rho}{r^2}|continuum|A nonrotating, spherical star evolves slowly enough that pressure balances gravity locally.|Use enclosed mass below radius r rather than the total stellar mass.|Hydrostatic equilibrium||space|Stellar hydrostatic equilibrium
+Mass Continuity in a Star|Enclosed mass gradient|dm/dr = 4πr²ρ|\frac{dm}{dr}=4\pi r^2\rho|continuum|The mass enclosed by successive spherical shells is determined from their density profile.|Central density is generally larger than the mean density.|Stellar structure||mit|Stellar structure mass continuity
+Nuclear Energy & Luminosity|Luminosity gradient|dL/dr = 4πr²ρε|\frac{dL}{dr}=4\pi r^2\rho\epsilon|continuum|Steady shell energy production adds luminosity at a rate set by energy generation per unit mass.|Luminosity is power across a sphere. Flux divides by the sphere’s area.|Stellar structure||space|Stellar luminosity nuclear fusion core
+`);
+  expanded('cosmological-redshift','astro','Cosmological Redshift & Thermal Spectra','cosmic redshift|cmb temperature|scale factor|hubble law|redshift blackbody',['relativity','blackbody'],
+    astroText('Ch. 29, The Big Bang','https://openstax.org/books/astronomy-2e/pages/29-introduction'),String.raw`
+Scale Factor & Cosmological Wavelength|Cosmological redshift|1+z = λₒᵦₛ/λₑₘ = aₒᵦₛ/aₑₘ|1+z=\frac{\lambda_{\mathrm{obs}}}{\lambda_{\mathrm{em}}}=\frac{a_{\mathrm{obs}}}{a_{\mathrm{em}}}|relativistic|Comoving emitters and observers exchange light in an expanding homogeneous universe.|Do not apply a single special-relativistic recessional velocity to arbitrary cosmological z.|distance||space|Cosmological redshift expanding space
+CMB Blackbody Temperature Scaling|Redshifted blackbody|T(z) = T₀(1+z)|T(z)=T_0(1+z)|relativistic|A freely propagating thermal photon distribution retains its shape as all photon frequencies redshift.|This is the temperature seen at the earlier epoch; the observed temperature today is lower.|cmb|spectrum|space|CMB temperature expansion blackbody
+Nearby Hubble Flow|Low-redshift distance|cz ≈ H₀d|cz\simeq H_0d|relativistic|For a nearby comoving galaxy with z ≪ 1, the expansion is approximately linear in present distance.|Peculiar velocity can dominate at small distance, and the linear formula breaks down at large z.|distance||space|Hubble law redshift distance
+`);
+  expanded('nuclear-decay','astro','Radioactive Decay & Cross-Sections','activity half life|radioactive decay|nuclear cross section|barns|attenuation|branching ratio',['quantum-tunneling','kinetic-theory'],
+    nuclearText('Ch. 6, Nuclear Decay; Ch. 11, Nuclear Reactions','https://openstax.org/books/university-physics-volume-3/pages/10-3-radioactive-decay'),String.raw`
+Exponential Decay & Half-Life|Radioactive half-life|N(t) = N₀e⁻λᵗ, t½ = ln 2/λ|N(t)=N_0e^{-\lambda t},\quad t_{1/2}=\frac{\ln 2}{\lambda}|quantum|A large isolated population of one unstable state decays with a constant probability per unit time.|The law predicts the ensemble mean, not the time of an individual decay.|nucleardata||khan|Radioactive decay half life activity
+Competing Decay Channels|Branching fraction|bᵢ = λᵢ/Σⱼλⱼ|b_i=\frac{\lambda_i}{\sum_j\lambda_j}|quantum|One initial nuclear state decays through independent modes with partial rates.|A partial decay rate is not the total decay rate when more than one channel is open.|nucleardata||mit|Radioactive decay branching fraction
+Thin-Target Reaction Rate|Microscopic cross-section|R ≈ ΦNₜσ|R\simeq\Phi N_t\sigma|quantum|A dilute target with negligible beam depletion is illuminated by a uniform monoenergetic particle flux.|Flux is per unit area per unit time; energy-dependent cross-sections cannot always be averaged uniformly.|Cross section (physics)||mit|Nuclear cross section reaction rate thin target
+`);
+  expanded('fission-fusion','astro','Nuclear Fission & Fusion','binding energy curve|fission energy|fusion q value|stellar fusion|nuclear energy release',['nuclear-decay','relativity'],
+    nuclearText('Ch. 13–14, Nuclear Fission and Nuclear Fusion','https://openstax.org/books/university-physics-volume-3/pages/10-6-nuclear-fission'),String.raw`
+Binding-Energy Curve|Mass defect|B = (Zmₚ + Nmₙ − m_nuc) c²|B=(Zm_p+Nm_n-m_{\mathrm{nuc}})c^2|quantum|Compute the energy required to separate a nucleus into free protons and neutrons.|Use nuclear masses consistently or account for electrons when using atomic masses.|Nuclear binding energy||khan|Nuclear binding energy mass defect
+Energy Release in Fission|Fission Q value|Q = (Σmᵢ − Σm_f)c²|Q=\left(\sum m_i-\sum m_f\right)c^2|quantum|A heavy nucleus separates into more tightly bound fragments and other products.|Include all reaction products in the final mass sum.|fission||khan|Nuclear fission binding energy Q value
+Fusion in Stars|Thermal reaction rate|r₁₂ = n₁n₂⟨σv⟩/(1+δ₁₂)|r_{12}=\frac{n_1n_2\langle\sigma v\rangle}{1+\delta_{12}}|continuum|In a dilute thermal stellar plasma, microscopic fusion rates are averaged over pair velocities.|For identical reactants divide by two to avoid counting each pair twice.|fusion||space|Nuclear fusion in stars tunneling
+`);
+  expanded('standard-model','astro','Standard Model Conservation Laws','particle conservation|lepton number|baryon number|weak interactions|particle reaction kinematics',['relativity','spin-measurement'],
+    classic('Griffiths, D. J.','Introduction to Elementary Particles, 2nd ed.','Ch. 2–3, Elementary Particle Dynamics and Relativistic Kinematics','https://pdg.lbl.gov/'),String.raw`
+Charge & Four-Momentum Conservation|Reaction kinematics|ΣQᵢ = ΣQ_f, Σpᵘᵢ = Σpᵘ_f|\sum Q_i=\sum Q_f,\quad\sum p_i^\mu=\sum p_f^\mu|relativistic|An allowed isolated scattering or decay conserves charge and total four-momentum.|All outgoing particles must be included, including invisible particles inferred from missing momentum.|pdg||mit|Particle physics conservation laws four momentum
+Quark Flavor in Weak Decay|Beta decay flavor|d → u + e⁻ + ν̄ₑ|d\to u+e^-+\bar\nu_e|quantum|A charged-current weak transition changes a down-type quark to an up-type quark in beta-minus decay.|Strong interactions conserve individual net quark flavors. Charged weak interactions can change them.|pdg||space|Beta decay quarks weak interaction
+Baryon and Lepton Counting|Beta-decay bookkeeping|ΔB = 0, ΔL = 0|\Delta B=0,\quad\Delta L=0|quantum|Ordinary low-energy perturbative beta processes conserve total baryon and lepton counts.|Neutrino oscillations change flavor. B and L should not be assumed exact nonperturbatively.|pdg||mit|Baryon lepton number beta decay
+`);
+  expanded('spin-measurement','astro','Spin, Neutrinos & Flavor','spin half|stern gerlach|neutrino oscillations|msw effect|pauli matrices',['schrodinger','uncertainty'],
+    classic('Griffiths & Schroeter','Introduction to Quantum Mechanics, 3rd ed.','Ch. 4, Quantum Mechanics in Three Dimensions; Spin','https://www.feynmanlectures.caltech.edu/III_06.html'),String.raw`
+Spin-½ Projection|Spin observable|Sₙ = (ℏ/2)σ·n̂|S_{\hat n}=\frac{\hbar}{2}\boldsymbol\sigma\cdot\hat n|quantum|A spin-½ measurement along an axis yields one of two eigenvalues of the Pauli projection.|An electron’s magnetic moment is not simply its spin projection with the same sign.|Spin (physics)||mit|Spin half Pauli matrices Stern Gerlach
+Two-Flavor Vacuum Oscillations|Vacuum oscillation probability|P(α→β) = sin²(2θ) sin²(Δm²L/(4E)), ℏ=c=1|P_{\alpha\to\beta}=\sin^2(2\theta)\sin^2\left(\frac{\Delta m^2L}{4E}\right),\quad\hbar=c=1|quantum|Relativistic neutrinos propagate coherently in vacuum under a two-flavor approximation.|The formula uses a mass-squared difference. Practical units require the proper conversion factor.|neutrino||space|Neutrino oscillation two flavor vacuum
+Matter-Enhanced Flavor Conversion|MSW resonance|2E√2 Gꜰ nₑ = Δm² cos 2θ|2E\sqrt2G_F n_e=\Delta m^2\cos(2\theta)|quantum|Coherent forward scattering shifts electron-neutrino mixing in a medium with varying electron density.|The matter potential reverses for antineutrinos. Efficient conversion also depends on adiabaticity.|Mikheyev–Smirnov–Wolfenstein effect||mit|MSW effect neutrino matter resonance
+`);
+
+  // Parallel to the original case order. Explicit TeX keeps notation, units and grouping intentional.
+  const legacyLatex = String.raw`
+a\sin\theta=m\lambda,\quad\theta_1\simeq1.22\lambda/D|d\sin\theta=m\lambda|2d\sin\theta=n\lambda|F=a^2/(\lambda L)
+\Delta y\simeq\lambda L/d|\Delta\phi=4\pi nt\cos\theta_t/\lambda_0+\Delta\phi_r|\Delta m=2\Delta L/\lambda
+I=I_0\cos^2\theta|\tan\theta_B=n_2/n_1|E_y/E_x=\pm i
+\theta_i=\theta_r|n_1\sin\theta_1=n_2\sin\theta_2|\sin\theta_c=n_2/n_1
+\omega_0=\sqrt{k/m}|Q\simeq\omega_0/\Delta\omega|\omega_0=1/\sqrt{LC}
+f_n=nv/(2L)|f_n=nv/(4L),\quad n=1,3,5,\ldots|f_{mn}=cj_{mn}/(2\pi R)
+f'=f(v+v_o)/(v-v_s)|f_r/f_e=\sqrt{(1-\beta)/(1+\beta)}|\sin\mu=c/v=1/M
+\Delta t=\gamma\Delta\tau|L=L_0/\gamma,\quad\Delta t'=\gamma(\Delta t-v\Delta x/c^2)|E^2=(pc)^2+(mc^2)^2
+K_{\max}=hf-\phi|K_{\max}=e\lvert V_s\rvert|\Delta\lambda=\frac{h}{m_ec}(1-\cos\theta)
+E_n\simeq-13.6Z^2/n^2\,\mathrm{eV}|1/\lambda=R_H(1/n_f^2-1/n_i^2)|\Delta\ell=\pm1,\quad\Delta m=0,\pm1
+T\propto e^{-2\kappa a},\quad\kappa=\sqrt{2m(V_0-E)}/\hbar|T\simeq\exp\left[-2\int\kappa(x)\,dx\right]|I\propto e^{-2\kappa s}
+i\hbar\partial_t\psi=\hat H\psi|E_n=n^2\pi^2\hbar^2/(2mL^2)|E_n=\hbar\omega(n+\tfrac12)
+\sigma_x\sigma_p\ge\hbar/2|\sigma_x\sigma_k\ge\tfrac12,\quad p=\hbar k|\sigma_A\sigma_B\ge\tfrac12\lvert\langle[A,B]\rangle\rvert
+\mathcal E=-N\,d\Phi_B/dt|\mathcal E=B\ell v|V_s/V_p=N_s/N_p
+\nabla\cdot\mathbf E=\rho/\epsilon_0,\quad\nabla\cdot\mathbf B=0|\nabla\times\mathbf B=\mu_0\mathbf J+\mu_0\epsilon_0\partial_t\mathbf E|c=1/\sqrt{\mu_0\epsilon_0},\quad\mathbf S=\mathbf E\times\mathbf B/\mu_0
+\mathbf F=kq_1q_2\hat{\mathbf r}/r^2|\oint\mathbf E\cdot d\mathbf A=Q_{\rm enc}/\epsilon_0|V\simeq kp\cos\theta/r^2
+\sum I_i=0|\sum\Delta V_i=0|V_C(t)=V_\infty+(V_0-V_\infty)e^{-t/(RC)}
+C\simeq\epsilon A/d|C_{\parallel}=\sum C_i,\quad1/C_s=\sum 1/C_i|U=Q^2/(2C)=CV^2/2
+\sum\mathbf F=m\mathbf a|f_s\le\mu_sN,\quad f_k\simeq\mu_kN|a_r=v^2/r
+W_{\rm net}=\int\mathbf F_{\rm net}\cdot d\mathbf r=\Delta K|F_x=-dU/dx|\Delta(K+U)=W_{\rm nc}
+\mathbf J=\int\mathbf F_{\rm ext}\,dt=\Delta\mathbf p|\sum\mathbf p_i=\sum\mathbf p_f,\quad K_i=K_f\ \text{only if elastic}|\Delta v=v_e\ln(m_0/m_f)
+\tau_v=I_v\alpha|v_{\rm cm}=R\omega,\quad K=mv_{\rm cm}^2/2+I_{\rm cm}\omega^2/2|d\mathbf L/dt=\boldsymbol\tau_{\rm ext}
+g=GM/r^2,\quad U=-GMm/r|T^2=4\pi^2a^3/[G(M+m)]|v_e=\sqrt{2GM/r}
+p+\tfrac12\rho v^2+\rho gh=\text{constant}|A_1v_1=A_2v_2|Q=\pi R^4\Delta p/(8\eta L)
+\frac{d}{dt}\frac{\partial L}{\partial\dot q}=\frac{\partial L}{\partial q}|\dot q=\partial H/\partial p,\quad\dot p=-\partial H/\partial q|dA/dt=\partial A/\partial t+\{A,H\}
+\Delta U=Q-W_{\rm by}|pV^\gamma=\text{constant}|\eta\le1-T_c/T_h
+\Delta S=\int\delta Q_{\rm rev}/T|S=k_B\ln\Omega|S=-k_B\sum p_i\ln p_i
+pV=Nk_BT=nRT|v_{\rm rms}=\sqrt{3k_BT/m}|[p+a(n/V)^2](V-nb)=nRT
+B_\nu=(2h\nu^3/c^2)/(e^{h\nu/(k_BT)}-1)|\lambda_{\max}T\simeq2.898\times10^{-3}\,\mathrm{m\,K}|M=\epsilon\sigma T^4
+\dot Q=kA(T_h-T_c)/L|\dot Q=hA(T_s-T_\infty)|\dot Q=\epsilon\sigma A(T_s^4-T_r^4)
+`.trim().split('\n');
+  const legacyPrerequisites = {
+    diffraction:['interference','refraction'], interference:['standing-waves'], polarization:['maxwell'], refraction:['standing-waves'],
+    resonance:['newton','work-energy'], 'standing-waves':['resonance'], doppler:['standing-waves','relativity'], relativity:['momentum'],
+    photoelectric:['blackbody'], bohr:['photoelectric','electrostatics'], 'quantum-tunneling':['schrodinger'],
+    schrodinger:['bohr','uncertainty'], uncertainty:['fourier'], faraday:['electrostatics','vector-calculus'],
+    maxwell:['faraday','electrostatics'], electrostatics:['vector-calculus'], kirchhoff:['electrostatics'],
+    capacitance:['electrostatics','kirchhoff'], 'work-energy':['newton'], momentum:['newton'], rotation:['momentum'],
+    gravitation:['newton','work-energy'], bernoulli:['work-energy'], hamiltonian:['work-energy','vector-calculus'],
+    thermodynamics:['work-energy'], entropy:['thermodynamics','kinetic-theory'], 'kinetic-theory':['momentum'],
+    blackbody:['thermodynamics'], 'heat-transfer':['thermodynamics']
+  };
+  catalog.slice(0,legacyLatex.length).forEach((topic,topicIndex) => {
+    topic.prerequisites = legacyPrerequisites[topic.id] || [];
+    topic.cases.forEach((section,index) => {
+      section.latex = legacyLatex[topicIndex].split('|')[index];
+      section.regime = {quantum:'quantum',thermo:'continuum'}[topic.domain] || 'classical';
+      if (topic.id === 'relativity' || (topic.id === 'doppler' && index === 1) || (topic.id === 'photoelectric' && index === 2)) section.regime = 'relativistic';
+      if (topic.id === 'bernoulli' || (topic.id === 'doppler' && index === 2)) section.regime = 'continuum';
+    });
   });
 
-  return {catalog, domains, levels};
+  function directVideo(topicId,index,title,videoId,year,description) {
+    const resource = catalog.find(topic => topic.id === topicId).cases[index].resources[0];
+    Object.assign(resource,{
+      title,description,year,url:'https://www.youtube.com/watch?v=' + videoId,search:false,
+      citation:resource.author + '. (' + year + '). ' + title + ' [Video]. YouTube.'
+    });
+  }
+  directVideo('uncertainty',1,'But what is the Fourier Transform? A visual introduction.','spUNpyF58BY',2018,
+    'The winding animation shows how a signal breaks down into its constituent frequencies.');
+  directVideo('fourier',1,'But what is the Fourier Transform? A visual introduction.','spUNpyF58BY',2018,
+    'The winding animation shows how a signal breaks down into its constituent frequencies.');
+
+  return {catalog, domains, levels, regimeNames};
 })();

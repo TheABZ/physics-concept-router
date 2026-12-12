@@ -1,8 +1,15 @@
 'use strict';
 
-const {catalog, domains, levels} = window.PhysicsCatalog;
+const {catalog, domains, levels, regimeNames} = window.PhysicsCatalog;
 const $ = selector => document.querySelector(selector);
 const icons = {
+  network:'<path d="M6 6h6m6 3v6m-6 3H6m-2-2V8m3 8 9-8"/><circle cx="4" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="4" cy="18" r="2"/>',
+  formula:'<path d="M18 4H6l6 8-6 8h12m0-16v3m0 10v3"/>',
+  math:'<path d="M18 4H6l6 8-6 8h12m0-16v3m0 10v3"/>',
+  solid:'<path d="m12 2 9 5v10l-9 5-9-5V7zm0 10 9-5m-9 5L3 7m9 5v10"/>',
+  geo:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 0 0 18m0-18a13 13 0 0 1 0 18"/>',
+  comp:'<path d="M3 18c4 0 4-11 9-11s5 11 9 11M3 6h18M3 21h18"/>',
+  astro:'<path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/>',
   orbit:'<ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-38 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(38 12 12)"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
   arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
@@ -54,6 +61,22 @@ const search = $('#search');
 const searchForm = $('#search-form');
 const suggestions = $('#suggestions');
 const workspace = $('#workspace');
+const views = createPhysicsViews({catalog,domains,regimeNames,esc,normalize:normalizeText,copy,openCase:openViewCase,safeUrl,icon});
+const curator = {
+  name:'Gabriel C. Unomah — CEO, THEABZBRAND',
+  links:[
+    {label:'GitHub',handle:'TheABZ',url:'https://github.com/TheABZ'},
+    {label:'X',handle:'X.com/TheABZBRAND',url:'https://x.com/TheABZBRAND'},
+    {label:'Telegram',handle:'@AnonymousBoliviaZica',url:'https://t.me/AnonymousBoliviaZica'},
+    {label:'WhatsApp',handle:'+2348131010817',url:'https://wa.me/2348131010817'}
+  ]
+};
+function curatorMarkup() {
+  return '<strong>' + esc(curator.name) + '</strong><div class="curator-links">' +
+    curator.links.map(({label,handle,url}) => '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><span>' +
+      esc(label) + '</span> ' + esc(handle) + '</a>').join('') + '</div>';
+}
+$('#curator-signature').innerHTML = curatorMarkup();
 const queueDialog = $('#queue-dialog');
 const resourceDialog = $('#resource-dialog');
 const backupDialog = $('#backup-dialog');
@@ -82,7 +105,10 @@ function customResource(item) {
 const storedCustom = readStorage('custom',[]);
 if (Array.isArray(storedCustom)) state.custom = storedCustom.map(customResource).filter(Boolean);
 
-const normalize = value => value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/[’']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function normalizeText(value) {
+  return value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/[’']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+}
+const normalize = normalizeText;
 const queryTerms = value => normalize(value).replace(/\b(?:what is|explain|define|physics|jamb|utme|a level|waec|formula for|equation for)\b/g,' ').replace(/\s+/g,' ').trim();
 const topicIndex = catalog.map(topic => ({
   topic,
@@ -196,9 +222,15 @@ function revealMobileResults() {
   search.blur();
   workspace.scrollIntoView({block:'start'});
 }
+function openViewCase(id,index) {
+  chooseTopic(id,{index});
+  workspace.querySelector('.workspace-heading h2')?.focus({preventScroll:true});
+  workspace.scrollIntoView({block:'start'});
+}
 function chooseTopic(id, options = {}) {
   const topic = byId.get(id);
   if (!topic) return;
+  views.show('directory');
   cancelLookup();
   state.topic = topic;
   state.query = '';
@@ -333,7 +365,7 @@ function renderConcept() {
   const section = topic.cases[state.index];
   const pinned = state.queue.includes(caseKey(topic,section));
   return '<div class="workspace-heading"><div><p class="eyebrow"><span class="accent-dot"></span> ' +
-    esc(domains[topic.domain].toUpperCase()) + '</p><h2>' + esc(topic.name) + '</h2><p>' + esc(topic.description) +
+    esc(domains[topic.domain].toUpperCase()) + '</p><h2 tabindex="-1">' + esc(topic.name) + '</h2><p>' + esc(topic.description) +
     '</p></div><button type="button" class="button compare-button" data-compare aria-expanded="' + state.compare + '">' +
     icon('compare') + ' Quick Compare Table</button></div>' + (state.compare ? compareTable(topic) : '') +
     '<div class="concept-layout"><section class="case-panel" aria-label="Sub-cases"><div class="pane-heading"><div><h3>Which case do you mean?</h3><p>Choose a specific context.</p></div><span class="section-count">' +
@@ -495,15 +527,26 @@ function updateQueue(key) {
 function renderQueue() {
   const queue = $('#queue-content');
   $('#copy-bibliography').disabled = !state.queue.length;
+  $('#download-queue').disabled = !state.queue.length;
   if (!state.queue.length) {
     queue.innerHTML = '<div class="empty-queue"><span class="resource-icon">' + icon('bookmark') +
       '</span><h3>Your queue is empty</h3><p>Pin a case to save its sources for your next study session.</p></div>';
     return;
   }
-  queue.innerHTML = '<ol class="queue-list">' + state.queue.map(key => {
+  const distribution = new Map();
+  let minutes = 0;
+  for (const key of state.queue) {
+    const {topic,section} = caseIndex.get(key);
+    minutes += studyMinutes(section);
+    distribution.set(topic.domain,(distribution.get(topic.domain) || 0) + 1);
+  }
+  queue.innerHTML = '<div class="queue-overview"><h3>About ' + minutes + ' min</h3><p>' + state.queue.length +
+    (state.queue.length === 1 ? ' case in your study pack' : ' cases in your study pack') + '</p><ul class="queue-distribution">' +
+    [...distribution].map(([domain,count]) => '<li>' + esc(domains[domain]) + ' <strong>' + count + '</strong></li>').join('') +
+    '</ul></div><ol class="queue-list">' + state.queue.map(key => {
     const {topic,section} = caseIndex.get(key);
     return '<li><button type="button" class="queue-item" data-queue-open="' + key + '"><small>' +
-      esc(topic.name) + '</small><strong>' + esc(section.title) + '</strong></button><button type="button" class="icon-button" data-queue-remove="' +
+      esc(topic.name) + ' · ~' + studyMinutes(section) + ' min</small><strong>' + esc(section.title) + '</strong></button><button type="button" class="icon-button" data-queue-remove="' +
       key + '" aria-label="Remove ' + esc(section.title) + '">' + icon('close') + '</button></li>';
   }).join('') + '</ol>';
 }
@@ -521,19 +564,81 @@ queueDialog.addEventListener('click',event => {
   chooseTopic(topic.id,{index:topic.cases.indexOf(section)});
   workspace.scrollIntoView({block:'start'});
 });
-$('#copy-bibliography').addEventListener('click',() => {
-  const format = $('#citation-format').value;
+function studyMinutes(section) {
+  const reading = 12;
+  const video = section.resources.find(resource => resource.kind === 'video');
+  return reading + (video?.tag === 'Full University Lecture' ? 20 : 8) +
+    (section.resources.some(resource => resource.kind === 'sim') ? 8 : 0);
+}
+function uniqueSources(resources) {
   const found = new Map();
-  for (const key of state.queue) {
-    const {topic,section} = caseIndex.get(key);
-    for (const resource of resourcesFor(topic,section)) {
-      const url = safeUrl(resource.url);
-      if (url && !found.has(url)) found.set(url,resource);
-    }
+  for (const resource of resources) {
+    const url = safeUrl(resource.url);
+    if (url) found.set(url + '\n' + resource.title,resource);
   }
-  const resources = [...found.values()];
+  return [...found.values()];
+}
+function bibtex(resources,includeCurator) {
+  const special = {'\\':'\\textbackslash{}','{':'\\{','}':'\\}','%':'\\%','&':'\\&','#':'\\#','_':'\\_','$':'\\$',
+    '^':'\\textasciicircum{}','~':'\\textasciitilde{}'};
+  const field = value => String(value).replace(/[\\{}%&#_$^~]/g,char => special[char]).replace(/\s+/g,' ').trim();
+  const entries = resources.map((resource,index) => {
+    const author = resource.author || resource.source;
+    const key = 'physics' + normalize(author).split(' ')[0] + (resource.year || 'nd') + (index + 1);
+    const fields = ['  title = {{' + field(resource.title) + '}}','  author = {{' + field(author) + '}}',
+      ...(resource.year ? ['  year = {' + resource.year + '}'] : []),
+      '  url = {' + safeUrl(resource.url).replaceAll('{','%7B').replaceAll('}','%7D') + '}'];
+    return '@misc{' + key + ',\n' + fields.join(',\n') + '\n}';
+  });
+  if (includeCurator) {
+    entries.push('@comment{' + field(curator.name) + '\n' +
+      curator.links.map(link => link.label + ': ' + link.url).join('\n') + '}');
+  }
+  return entries.join('\n\n');
+}
+function studyGuide(entries,format,includeCurator) {
+  const minutes = entries.reduce((sum,{section}) => sum + studyMinutes(section),0);
+  if (format === 'Markdown') {
+    const parts = ['# Physics Concept Router — Study Guide','Estimated time: ' + minutes + ' minutes'];
+    for (const {topic,section} of entries) {
+      parts.push('## ' + topic.name + ' — ' + section.title + '\n\n' +
+        '- Equation: ' + section.equation + '\n- Applies when: ' + section.condition + '\n- Common trap: ' + section.trap +
+        '\n\n' + uniqueSources(resourcesFor(topic,section)).map(resource => citation(resource)).join('\n'));
+    }
+    if (includeCurator) parts.push('---\n**' + curator.name + '**\n\n' +
+      curator.links.map(({label,handle,url}) => '- [' + label + ' · ' + handle + '](' + url + ')').join('\n'));
+    return parts.join('\n\n');
+  }
+  return '<!doctype html>\n<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>Physics Concept Router — Study Guide</title><style>body{font:1rem/1.6 system-ui;max-width:53rem;padding:1rem;margin:auto}' +
+    'section,footer{border-top:1px solid #aaa;margin-top:1.5rem}a{overflow-wrap:anywhere}.curator-links a{display:block}</style>' +
+    '<h1>Physics Concept Router — Study Guide</h1><p>Estimated time: ' + minutes + ' minutes</p>' +
+    entries.map(({topic,section}) => '<section><h2>' + esc(topic.name + ' — ' + section.title) + '</h2><p><strong>Equation</strong> ' +
+      esc(section.equation) + '</p><p><strong>Applies when</strong> ' + esc(section.condition) + '</p><p><strong>Common trap</strong> ' +
+      esc(section.trap) + '</p><ul>' + uniqueSources(resourcesFor(topic,section)).map(resource => '<li><a href="' +
+        esc(safeUrl(resource.url)) + '">' + esc(resource.citation || resource.title) + '</a></li>').join('') + '</ul></section>').join('') +
+    (includeCurator ? '<footer>' + curatorMarkup() + '</footer>' : '') + '</html>';
+}
+function queueExport() {
+  const format = $('#citation-format').value;
+  const includeCurator = $('#include-curator').checked;
+  const entries = state.queue.map(key => caseIndex.get(key));
+  if (format === 'Markdown' || format === 'HTML') return studyGuide(entries,format,includeCurator);
+  const resources = uniqueSources(entries.flatMap(({topic,section}) => resourcesFor(topic,section)));
+  if (format === 'BibTeX') return bibtex(resources,includeCurator);
   if (format === 'APA') resources.sort((a,b) => (a.author || a.source).localeCompare(b.author || b.source) || a.title.localeCompare(b.title));
-  if (resources.length) copy(resources.map((resource,index) => citation(resource,format,index + 1)).join('\n'));
+  const references = resources.map((resource,index) => citation(resource,format,index + 1)).join('\n\n');
+  return references + (includeCurator ? '\n\n' + curator.name + '\n' + curator.links.map(link => link.label + ': ' + link.url).join('\n') : '');
+}
+$('#citation-format').addEventListener('change',event => {
+  $('#include-curator').checked = ['Markdown','HTML'].includes(event.target.value);
+});
+$('#copy-bibliography').addEventListener('click',() => { if (state.queue.length) copy(queueExport()); });
+$('#download-queue').addEventListener('click',() => {
+  if (!state.queue.length) return;
+  const format = $('#citation-format').value;
+  const extension = {Markdown:'md',HTML:'html',BibTeX:'bib'}[format] || 'txt';
+  download(queueExport(),'physics-study-pack.' + extension,format === 'HTML' ? 'text/html;charset=utf-8' : 'text/plain;charset=utf-8');
 });
 
 function openResourceForm() {
@@ -581,14 +686,17 @@ $('#open-backup').addEventListener('click', () => {
   $('#backup-status').hidden = true;
   backupDialog.showModal();
 });
-$('#export-resources').addEventListener('click', () => {
-  const resources = state.custom.map(({title,url,target,kind,level}) => ({title,url,target,kind,level}));
-  const href = URL.createObjectURL(new Blob([JSON.stringify({version:1,resources},null,2)],{type:'application/json'}));
+function download(content,filename,type) {
+  const href = URL.createObjectURL(new Blob([content],{type}));
   const link = document.createElement('a');
   link.href = href;
-  link.download = 'physics-router-resources.json';
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(href),1000);
+}
+$('#export-resources').addEventListener('click', () => {
+  const resources = state.custom.map(({title,url,target,kind,level}) => ({title,url,target,kind,level}));
+  download(JSON.stringify({version:1,resources},null,2),'physics-router-resources.json','application/json');
 });
 $('#import-resources').addEventListener('change',async event => {
   const input = event.currentTarget;
@@ -673,15 +781,15 @@ workspace.addEventListener('change',event => {
 });
 document.addEventListener('keydown',event => {
   if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || document.querySelector('dialog[open]')) return;
-  if (event.key === 'Escape') {
+  if (event.key === 'Escape' && views.isDirectory()) {
     event.preventDefault();
     browse();
     search.focus();
     return;
   }
   if (event.target.closest('input, select, textarea, [contenteditable="true"]')) return;
-  if (event.key === '/') { event.preventDefault(); search.focus(); search.select(); }
-  if (/^[1-4]$/.test(event.key)) {
+  if (event.key === '/') { event.preventDefault(); views.show('directory'); search.focus(); search.select(); }
+  if (views.isDirectory() && /^[1-4]$/.test(event.key)) {
     selectCase(Number(event.key) - 1);
     workspace.querySelector('[data-case][aria-pressed="true"]')?.focus({preventScroll:true});
   }
