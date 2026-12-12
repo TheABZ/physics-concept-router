@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Disambiguate physics concepts and find curated lectures, textbook sections, papers, and simulations.">
+  <meta name="theme-color" content="#0c111b">
+  <title>Physics Concept Router — Direct Academic &amp; Visual Resource Accessor</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/style.css">
+  <script defer src="./js/knowledge-base.js"></script>
+  <script defer src="./js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to results</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./" aria-label="Physics Concept Router home"><span class="brand-icon" data-icon="orbit"></span><span>Physics<span class="brand-accent"> Concept Router</span></span></a>
+      <div class="header-actions">
+        <button id="theme" class="icon-button" type="button" aria-label="Switch to light theme" title="Switch theme"></button>
+        <button id="open-queue" class="button queue-button" type="button"><span data-icon="bookmark"></span> Study Queue <span id="queue-count" class="count">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-art" aria-hidden="true"><canvas id="wave"></canvas><div class="art-label"><span></span> WAVE SUPERPOSITION</div></div>
+      <div class="hero-content">
+        <p class="eyebrow"><span class="accent-dot"></span> THE PHYSICS REFERENCE DESK</p>
+        <h1 id="hero-title">Find the <em>right</em> physics.</h1>
+        <p class="intro">Pinpoint the exact concept, then jump straight to lectures, textbook chapters, papers, and simulations.</p>
+        <div class="search-area">
+          <form id="search-form" class="search-form" role="search" autocomplete="off">
+            <span class="search-icon" data-icon="search"></span>
+            <input id="search" type="search" maxlength="180" placeholder="Search a concept, equation, or keyword…" aria-label="Search physics concepts" role="combobox" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false" spellcheck="false">
+            <button id="clear-search" class="ghost icon-button" type="button" aria-label="Clear search" hidden><span data-icon="close"></span></button>
+            <kbd class="search-key">/</kbd>
+            <button class="search-submit" type="submit">Search <span data-icon="arrow"></span></button>
+          </form>
+          <ul class="suggestions" id="suggestions" role="listbox" aria-label="Physics concepts" hidden></ul>
+        </div>
+        <div class="examples"><span>Try</span><button data-topic="diffraction">Diffraction</button><button data-topic="resonance">Resonance</button><button data-topic="quantum-tunneling">Quantum tunneling</button></div>
+      </div>
+    </section>
+
+    <nav id="domains" class="domain-bar" aria-label="Physics domains"></nav>
+    <section id="workspace" class="workspace" aria-label="Concept workspace"></section>
+  </main>
+  <footer class="wrap footer">
+    <span><span class="footer-brand" data-icon="orbit"></span> Physics Concept Router</span>
+    <span id="catalog-count"></span>
+    <button type="button" class="text-button" id="open-backup">Resource backup <span data-icon="arrow-up-right"></span></button>
+  </footer>
+  <dialog id="queue-dialog" class="dialog drawer" aria-labelledby="queue-heading">
+    <div class="dialog-head"><div><p class="eyebrow">STUDY PACK</p><h2 id="queue-heading">Study Queue</h2></div><form method="dialog"><button class="icon-button" aria-label="Close study queue"><span data-icon="close"></span></button></form></div>
+    <div id="queue-content" class="dialog-content"></div>
+    <div class="dialog-foot"><label>Bibliography format <select id="citation-format"><option>Markdown</option><option>APA</option><option>IEEE</option></select></label><button id="copy-bibliography" class="button primary"><span data-icon="copy"></span> Copy bibliography</button></div>
+  </dialog>
+  <dialog id="resource-dialog" class="dialog modal" aria-labelledby="resource-heading">
+    <div class="dialog-head"><div><p class="eyebrow">YOUR LIBRARY</p><h2 id="resource-heading">Add custom resource</h2></div><form method="dialog"><button class="icon-button" aria-label="Close form"><span data-icon="close"></span></button></form></div>
+    <form id="resource-form" class="dialog-content stack">
+      <label>Attach to <select id="resource-target" name="target" required></select></label>
+      <label>Title <input name="title" required maxlength="120" placeholder="e.g. Diffraction revision notes"></label>
+      <label>URL <input name="url" type="url" required maxlength="2000" placeholder="https://…"></label>
+      <label>Resource type <select name="kind"><option value="video">Video</option><option value="book">Textbook or notes</option><option value="paper">Paper</option><option value="sim">Simulation</option></select></label>
+      <label>Difficulty <select id="resource-level" name="level"></select></label>
+      <p class="form-error" id="resource-error" role="alert" hidden></p>
+      <button type="submit" class="button primary"><span data-icon="plus"></span> Save resource</button>
+    </form>
+  </dialog>
+  <dialog id="backup-dialog" class="dialog modal" aria-labelledby="backup-heading">
+    <div class="dialog-head"><div><p class="eyebrow">YOUR LIBRARY</p><h2 id="backup-heading">Resource backup</h2></div><form method="dialog"><button class="icon-button" aria-label="Close backup"><span data-icon="close"></span></button></form></div>
+    <div class="dialog-content stack">
+      <p>Export your custom resources to a JSON file or merge a previous backup into this browser.</p>
+      <button type="button" class="button" id="export-resources"><span data-icon="download"></span> Export JSON</button>
+      <label class="button file-button"><span data-icon="upload"></span> Import JSON <input id="import-resources" type="file" accept=".json,application/json"></label>
+      <p id="backup-status" role="status" hidden></p>
+    </div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

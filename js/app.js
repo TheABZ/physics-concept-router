@@ -1,0 +1,727 @@
+'use strict';
+
+const {catalog, domains, levels} = window.PhysicsCatalog;
+const $ = selector => document.querySelector(selector);
+const icons = {
+  orbit:'<ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-38 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(38 12 12)"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
+  arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  'arrow-up-right':'<path d="M7 17 17 7M7 7h10v10"/>',
+  chevron:'<path d="m9 6 6 6-6 6"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
+  bookmark:'<path d="M6 4h12v16l-6-4-6 4z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
+  moon:'<path d="M20.6 15.3A9 9 0 0 1 8.7 3.4 9 9 0 1 0 20.6 15.3Z"/>',
+  waves:'<path d="M2 8c3-4 5-4 8 0s5 4 8 0c1.5-2 3-2.5 4-2m-20 7c3-4 5-4 8 0s5 4 8 0c1.5-2 3-2.5 4-2m-20 7c3-4 5-4 8 0s5 4 8 0c1.5-2 3-2.5 4-2"/>',
+  em:'<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>',
+  mechanics:'<path d="M4 19h16M5 15l11-9m-5 0h5v5"/><circle cx="6" cy="15" r="2"/>',
+  thermo:'<path d="M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0Zm3-6v9"/><circle cx="12" cy="18" r="1"/>',
+  all:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+  close:'<path d="m6 6 12 12M6 18 18 6"/>',
+  compare:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M10 10v9"/>',
+  video:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',
+  book:'<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/>',
+  paper:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',
+  sim:'<path d="M8 3h8m-5 0v7L5 19a1 1 0 0 0 1 2h12a1 1 0 0 0 1-2l-6-9V3M8 15h8"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  check:'<path d="m5 12 5 5 9-10"/>',
+  download:'<path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/>',
+  upload:'<path d="M12 15V3m-4 4 4-4 4 4M4 16v4h16v-4"/>'
+};
+const icon = name => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (icons[name] || icons.orbit) + '</svg>';
+document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = icon(node.dataset.icon); });
+
+const kinds = {video:'Video lecture', book:'Textbook', paper:'Paper & reference', sim:'Simulation'};
+const shortLevels = {all:'All levels', foundation:'Foundational / Exam Prep', undergraduate:'Undergraduate Core', research:'Research / Grad'};
+const esc = value => String(value ?? '').replace(/[&<>"']/g, match => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[match]));
+const safeUrl = value => {
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : '';
+  } catch { return ''; }
+};
+function readStorage(key, fallback) {
+  try { return JSON.parse(localStorage.getItem('physics-router.' + key)) ?? fallback; }
+  catch { return fallback; }
+}
+function saveStorage(key, value) {
+  try { localStorage.setItem('physics-router.' + key, JSON.stringify(value)); return true; }
+  catch { return false; }
+}
+
+const search = $('#search');
+const searchForm = $('#search-form');
+const suggestions = $('#suggestions');
+const workspace = $('#workspace');
+const queueDialog = $('#queue-dialog');
+const resourceDialog = $('#resource-dialog');
+const backupDialog = $('#backup-dialog');
+const byId = new Map(catalog.map(topic => [topic.id, topic]));
+const caseKey = (topic, section) => topic.id + '/' + section.id;
+const caseIndex = new Map(catalog.flatMap(topic => topic.cases.map(section => [caseKey(topic, section), {topic, section}])));
+const validTargets = new Set([...byId.keys(), ...caseIndex.keys()]);
+const state = {
+  domain:'all', topic:byId.get('diffraction'), index:0, level:'all', compare:false, query:'',
+  results:[], lookup:'', suggestions:[], highlight:-1,
+  queue:[], custom:[], theme:readStorage('theme','dark') === 'light' ? 'light' : 'dark'
+};
+const storedQueue = readStorage('queue', []);
+if (Array.isArray(storedQueue)) state.queue = [...new Set(storedQueue.filter(key => caseIndex.has(key)))];
+
+function customResource(item) {
+  if (!item || typeof item !== 'object' ||
+      typeof item.title !== 'string' || !item.title.trim() || item.title.length > 120 ||
+      typeof item.url !== 'string' || item.url.length > 2000 ||
+      !validTargets.has(item.target) || !Object.hasOwn(kinds,item.kind) || !Object.hasOwn(levels,item.level)) return null;
+  const url = safeUrl(item.url);
+  if (!url) return null;
+  return {title:item.title.trim(), url, target:item.target, kind:item.kind, level:item.level,
+    source:'Your library', tag:'Custom Resource', custom:true, citation:item.title.trim() + '.'};
+}
+const storedCustom = readStorage('custom',[]);
+if (Array.isArray(storedCustom)) state.custom = storedCustom.map(customResource).filter(Boolean);
+
+const normalize = value => value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/[’']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const queryTerms = value => normalize(value).replace(/\b(?:what is|explain|define|physics|jamb|utme|a level|waec|formula for|equation for)\b/g,' ').replace(/\s+/g,' ').trim();
+const topicIndex = catalog.map(topic => ({
+  topic,
+  terms:[topic.name, ...topic.aliases, ...topic.cases.flatMap(section => [section.short, section.title, section.equation])].map(normalize)
+}));
+function distance(first, second) {
+  let previous = Array.from({length:second.length + 1}, (_, index) => index);
+  let earlier;
+  for (let i = 1; i <= first.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= second.length; j++) {
+      row[j] = Math.min(row[j - 1] + 1, previous[j] + 1, previous[j - 1] + Number(first[i - 1] !== second[j - 1]));
+      if (i > 1 && j > 1 && first[i - 1] === second[j - 2] && first[i - 2] === second[j - 1]) row[j] = Math.min(row[j], earlier[j - 2] + 1);
+    }
+    earlier = previous;
+    previous = row;
+  }
+  return previous[second.length];
+}
+function score(term, query) {
+  if (term === query) return 100;
+  if (term.startsWith(query)) return 82;
+  if (query.length > 2 && term.includes(query)) return 70;
+  if (query.length < 4) return 0;
+  const words = term.split(' ');
+  if (query.includes(' ') && query.split(' ').every(word => words.some(match => match.startsWith(word)))) return 64;
+  const targets = query.includes(' ') ? [term] : [term, ...words];
+  const limit = query.length > 7 ? 2 : 1;
+  let best = 0;
+  for (const target of targets) {
+    if (Math.abs(target.length - query.length) > limit) continue;
+    const edits = distance(target, query);
+    if (edits <= limit) best = Math.max(best, 61 - edits * 4);
+  }
+  return best;
+}
+function matches(input) {
+  const query = queryTerms(input) || normalize(input);
+  if (!query) return [];
+  return topicIndex.filter(entry => state.domain === 'all' || entry.topic.domain === state.domain)
+    .map(({topic,terms}) => ({topic, score:Math.max(...terms.map(term => score(term,query)))}))
+    .filter(entry => entry.score > 0).sort((a,b) => b.score - a.score).slice(0,7);
+}
+
+let timer;
+let controller;
+let toastTimer;
+function announce(message) {
+  const toast = $('#toast');
+  (document.querySelector('dialog[open]') || document.body).append(toast);
+  toast.textContent = message;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+}
+function changeTheme() {
+  document.documentElement.dataset.theme = state.theme;
+  $('#theme').innerHTML = icon(state.theme === 'dark' ? 'sun' : 'moon');
+  $('#theme').setAttribute('aria-label', 'Switch to ' + (state.theme === 'dark' ? 'light' : 'dark') + ' theme');
+  $('meta[name="theme-color"]').content = state.theme === 'dark' ? '#0c111b' : '#f6f7fa';
+  drawWave();
+}
+$('#theme').addEventListener('click', () => {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  saveStorage('theme',state.theme);
+  changeTheme();
+});
+
+function renderDomains() {
+  $('#domains').innerHTML = Object.entries(domains).map(([id, title]) =>
+    '<button type="button" class="domain-pill" data-domain="' + id + '" aria-pressed="' + (id === state.domain) + '">' +
+    icon(id === 'quantum' ? 'orbit' : id) + esc(title) + '</button>').join('');
+}
+function clearSuggestions() {
+  state.highlight = -1;
+  suggestions.hidden = true;
+  search.setAttribute('aria-expanded','false');
+  search.removeAttribute('aria-activedescendant');
+}
+function renderSuggestions() {
+  const input = search.value.trim();
+  state.suggestions = matches(input);
+  state.highlight = -1;
+  search.removeAttribute('aria-activedescendant');
+  $('#clear-search').hidden = !input;
+  suggestions.hidden = !input;
+  search.setAttribute('aria-expanded', String(Boolean(input)));
+  if (!input) return;
+  suggestions.innerHTML = state.suggestions.map(({topic},index) =>
+    '<li id="suggestion-' + index + '" role="option" aria-selected="false" data-match="' + index + '"><span>' +
+    esc(topic.name) + '</span><small>' + esc(domains[topic.domain]) + '</small></li>').join('') +
+    '<li id="suggestion-live" role="option" aria-selected="false" data-lookup>' + icon('search') +
+    '<span>Look up “' + esc(input) + '”</span><small>External sources</small></li>';
+}
+function highlightSuggestion(index) {
+  const options = [...suggestions.children];
+  if (!options.length || suggestions.hidden) return;
+  state.highlight = (index + options.length) % options.length;
+  options.forEach((node,i) => node.setAttribute('aria-selected', String(i === state.highlight)));
+  const current = options[state.highlight];
+  search.setAttribute('aria-activedescendant',current.id);
+  current.scrollIntoView({block:'nearest'});
+}
+function cancelLookup() {
+  clearTimeout(timer);
+  controller?.abort();
+  controller = undefined;
+}
+function revealMobileResults() {
+  if (!window.matchMedia('(max-width:650px)').matches) return;
+  search.blur();
+  workspace.scrollIntoView({block:'start'});
+}
+function chooseTopic(id, options = {}) {
+  const topic = byId.get(id);
+  if (!topic) return;
+  cancelLookup();
+  state.topic = topic;
+  state.query = '';
+  state.lookup = '';
+  state.index = options.index ?? 0;
+  state.compare = false;
+  if (state.domain !== 'all' && state.domain !== topic.domain) state.domain = 'all';
+  search.value = options.autofill === false ? '' : topic.name;
+  $('#clear-search').hidden = !search.value;
+  clearSuggestions();
+  render();
+}
+function browse(domain = state.domain) {
+  cancelLookup();
+  state.domain = domain;
+  state.topic = null;
+  state.query = '';
+  state.compare = false;
+  state.lookup = '';
+  search.value = '';
+  $('#clear-search').hidden = true;
+  clearSuggestions();
+  render();
+}
+function selectCase(index) {
+  if (!state.topic?.cases[index] || state.index === index) return;
+  state.index = index;
+  renderWorkspace();
+}
+function inputChanged() {
+  cancelLookup();
+  renderSuggestions();
+  const query = search.value.trim();
+  if (!query) { browse(); return; }
+  if (!state.suggestions.length && query.length >= 3) {
+    timer = setTimeout(() => startLookup(query,{keepSuggestions:true}), 480);
+  } else if (state.query) {
+    state.lookup = 'editing';
+    renderWorkspace();
+  }
+}
+search.addEventListener('input',inputChanged);
+search.addEventListener('focus', () => { if (search.value.trim()) renderSuggestions(); });
+search.addEventListener('keydown', event => {
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+  if (suggestions.hidden && search.value.trim()) renderSuggestions();
+  if (suggestions.hidden) return;
+  event.preventDefault();
+  const offset = event.key === 'ArrowDown' ? 1 : -1;
+  highlightSuggestion(state.highlight === -1 && offset < 0 ? suggestions.children.length - 1 : state.highlight + offset);
+});
+searchForm.addEventListener('submit',event => {
+  event.preventDefault();
+  const query = search.value.trim();
+  if (!query) return search.focus();
+  if (state.highlight === state.suggestions.length && !suggestions.hidden) return startLookup(query);
+  const candidate = state.suggestions[Math.max(0,state.highlight)] || matches(query)[0];
+  if (candidate && (state.highlight >= 0 || candidate.score >= 57)) {
+    chooseTopic(candidate.topic.id);
+    revealMobileResults();
+  } else startLookup(query);
+});
+suggestions.addEventListener('pointerdown', event => {
+  if (event.target.closest('[role="option"]')) event.preventDefault();
+});
+suggestions.addEventListener('click',event => {
+  const option = event.target.closest('[role="option"]');
+  if (!option) return;
+  if (option.hasAttribute('data-lookup')) startLookup(search.value.trim());
+  else {
+    chooseTopic(state.suggestions[Number(option.dataset.match)].topic.id);
+    revealMobileResults();
+  }
+});
+document.addEventListener('pointerdown',event => { if (!event.target.closest('.search-area')) clearSuggestions(); });
+searchForm.addEventListener('focusout',event => {
+  if (!event.relatedTarget?.closest('.search-area')) clearSuggestions();
+});
+$('#clear-search').addEventListener('click',() => { browse(); search.focus(); });
+
+function renderBrowse() {
+  const topics = catalog.filter(topic => state.domain === 'all' || topic.domain === state.domain);
+  return '<div class="workspace-heading"><div><p class="eyebrow"><span class="accent-dot"></span> CONCEPT LIBRARY</p><h2>' +
+    esc(state.domain === 'all' ? 'Browse physics concepts' : domains[state.domain]) +
+    '</h2><p>Choose a concept to see its cases and resources.</p></div><span class="section-count">' +
+    topics.length + ' concepts</span></div><div class="browse-grid">' + topics.map(topic =>
+      '<button type="button" class="browse-card" data-topic="' + topic.id + '"><span class="resource-icon">' +
+      icon(topic.domain === 'quantum' ? 'orbit' : topic.domain) + '</span><strong>' + esc(topic.name) +
+      '</strong><span>' + esc(topic.description) + '</span><small>' + topic.cases.length + ' cases ' + icon('arrow') + '</small></button>'
+    ).join('') + '</div>';
+}
+function compareTable(topic) {
+  return '<div class="comparison" tabindex="0" role="region" aria-label="Case comparison"><table><caption>Compare ' + esc(topic.name) + ' cases</caption><thead><tr><th scope="col">Case</th><th scope="col">Key equation</th><th scope="col">When to use it</th><th scope="col">Common exam trap</th></tr></thead><tbody>' +
+    topic.cases.map(section => '<tr><th scope="row">' + esc(section.title) + '</th><td class="equation">' +
+      esc(section.equation) + '</td><td>' + esc(section.condition) + '</td><td>' + esc(section.trap) + '</td></tr>').join('') +
+    '</tbody></table></div>';
+}
+function resourcesFor(topic,section) {
+  return [...section.resources, ...state.custom.filter(item => item.target === topic.id || item.target === caseKey(topic,section))];
+}
+function matchesLevel(resource) {
+  return state.level === 'all' || [resource.level].flat().includes(state.level);
+}
+function levelSelect() {
+  return '<label class="difficulty"><span>Difficulty</span><select data-level aria-label="Difficulty filter">' +
+    Object.entries(shortLevels).map(([value,label]) => '<option value="' + value + '"' + (state.level === value ? ' selected' : '') + '>' +
+      esc(value === 'foundation' ? levels.foundation : label) + '</option>').join('') + '</select></label>';
+}
+let displayedResources = [];
+function resourceCards(resources) {
+  displayedResources = resources.filter(matchesLevel);
+  if (!displayedResources.length) return '<div class="empty">No resources at this difficulty. ' +
+    '<button class="text-button" type="button" data-level-reset>Show all levels ' + icon('arrow') + '</button></div>';
+  return '<div class="resource-grid">' + displayedResources.map((resource,index) => {
+    const linkLabel = resource.search ? 'Open search' : {
+      video:'Watch video', book:'Read section', paper:'Open reference', sim:'Launch simulation'
+    }[resource.kind];
+    const url = safeUrl(resource.url);
+    return '<article class="resource-card kind-' + resource.kind + '"><div class="resource-top"><span class="resource-icon">' +
+      icon(resource.kind) + '</span><span class="resource-type">' + esc(kinds[resource.kind]) + '</span></div>' +
+      '<h4>' + esc(resource.title) + '</h4><p class="resource-source">' + esc(resource.source) + '</p>' +
+      (resource.description ? '<p class="resource-description">' + esc(resource.description) + '</p>' : '') +
+      '<span class="resource-tag">' + esc(resource.tag) + '</span><div class="resource-actions">' +
+      (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + linkLabel + icon('arrow-up-right') + '</a>' : '') +
+      '<button class="icon-button" type="button" data-copy="' + index + '" aria-label="Copy citation for ' + esc(resource.title) + '" title="Copy citation">' + icon('copy') + '</button>' +
+      (resource.custom ? '<button class="icon-button" type="button" data-remove-resource="' + index + '" aria-label="Remove ' + esc(resource.title) +
+        '" title="Remove custom resource">' + icon('close') + '</button>' : '') + '</div></article>';
+  }).join('') + '</div>';
+}
+function renderConcept() {
+  const topic = state.topic;
+  const section = topic.cases[state.index];
+  const pinned = state.queue.includes(caseKey(topic,section));
+  return '<div class="workspace-heading"><div><p class="eyebrow"><span class="accent-dot"></span> ' +
+    esc(domains[topic.domain].toUpperCase()) + '</p><h2>' + esc(topic.name) + '</h2><p>' + esc(topic.description) +
+    '</p></div><button type="button" class="button compare-button" data-compare aria-expanded="' + state.compare + '">' +
+    icon('compare') + ' Quick Compare Table</button></div>' + (state.compare ? compareTable(topic) : '') +
+    '<div class="concept-layout"><section class="case-panel" aria-label="Sub-cases"><div class="pane-heading"><div><h3>Which case do you mean?</h3><p>Choose a specific context.</p></div><span class="section-count">' +
+    topic.cases.length + ' cases</span></div><div class="case-options">' + topic.cases.map((option,index) =>
+      '<button type="button" class="case-button" data-case="' + index + '" aria-pressed="' + (index === state.index) +
+      '"><kbd>' + (index + 1) + '</kbd><span><strong>' + esc(option.title) + '</strong><small>' +
+      esc(option.short) + '</small></span>' + icon('chevron') + '</button>').join('') + '</div></section>' +
+    '<section class="case-detail" aria-label="Selected case resources"><div class="case-summary"><div class="pane-heading"><div><p class="eyebrow">SELECTED CASE</p><h3>' +
+    esc(section.title) + '</h3></div><button type="button" class="button pin-button" data-pin aria-pressed="' + pinned +
+    '">' + icon(pinned ? 'check' : 'bookmark') + (pinned ? ' Pinned' : ' Pin case') + '</button></div><p>' +
+    esc(section.condition) + '</p><div class="equation">' + esc(section.equation) + '</div><p class="exam-trap"><strong>Exam trap</strong> ' +
+    esc(section.trap) + '</p></div><div class="resources-heading"><div><h3>Curated resources</h3><p>Open a source or copy its citation.</p></div>' + levelSelect() + '</div>' +
+    resourceCards(resourcesFor(topic,section)) + '<button type="button" class="button add-resource" data-add>' + icon('plus') +
+    ' Add custom resource</button></section></div>';
+}
+function renderWorkspace() {
+  workspace.innerHTML = state.topic ? renderConcept() : state.query ? renderLookup() : renderBrowse();
+}
+function render() {
+  renderDomains();
+  renderWorkspace();
+  $('#queue-count').textContent = state.queue.length;
+  if (queueDialog.open) renderQueue();
+}
+
+const lookupCache = new Map();
+const liveLinks = query => {
+  const encoded = encodeURIComponent(query);
+  return [
+    {kind:'video', title:'Lectures on ' + query, source:'YouTube · MIT OpenCourseWare search', author:'MIT OpenCourseWare',
+      tag:'Full University Lecture', url:'https://www.youtube.com/results?search_query=' + encodeURIComponent(query + ' MIT OpenCourseWare physics lecture'), level:['foundation','undergraduate']},
+    {kind:'book', title:'Search the Feynman Lectures', source:'Caltech · Feynman Lectures', author:'Caltech',
+      tag:'Textbook Search', url:'https://www.google.com/search?q=' + encodeURIComponent('site:feynmanlectures.caltech.edu ' + query), level:'undergraduate'},
+    {kind:'paper', title:'Search physics preprints', source:'arXiv', author:'arXiv',
+      tag:'Open Preprint Search', url:'https://arxiv.org/search/?query=' + encoded + '&searchtype=all', level:'research'},
+    {kind:'sim', title:'Find related PhET simulations', source:'PhET Interactive Simulations', author:'PhET Interactive Simulations',
+      tag:'Simulation Search', url:'https://www.google.com/search?q=' + encodeURIComponent('site:phet.colorado.edu/en/simulations ' + query), level:['foundation','undergraduate']}
+  ].map(resource => ({...resource, search:true, citation:resource.author + '. ' + resource.title + ' [Search].'}));
+};
+function paperFromWork(work) {
+  const location = work.best_oa_location || work.primary_location || {};
+  const url = safeUrl(location.landing_page_url) || safeUrl(location.pdf_url) || safeUrl(work.open_access?.oa_url) || safeUrl(work.id);
+  if (typeof work.display_name !== 'string' || !url) return null;
+  const authors = (Array.isArray(work.authorships) ? work.authorships : []).map(entry => entry?.author?.display_name).filter(Boolean);
+  const author = authors.slice(0,5).join(', ') + (authors.length > 5 ? ', et al.' : '') || 'OpenAlex';
+  const year = Number.isInteger(work.publication_year) ? work.publication_year : '';
+  const journal = location.source?.display_name || work.primary_location?.source?.display_name || 'OpenAlex';
+  return {kind:'paper', title:work.display_name, author, source:journal + (year ? ' · ' + year : ''), journal, year,
+    tag:'Open-Access Paper', level:'research', url,
+    citation:author + (year ? ' (' + year + '). ' : '. ') + work.display_name + '. ' + journal + '.'};
+}
+async function startLookup(query,{keepSuggestions = false} = {}) {
+  if (!query) return;
+  if (state.query === query && ['loading','done'].includes(state.lookup)) {
+    if (!keepSuggestions) {
+      clearSuggestions();
+      revealMobileResults();
+    }
+    return;
+  }
+  cancelLookup();
+  if (!keepSuggestions) clearSuggestions();
+  state.topic = null;
+  state.query = query;
+  state.lookup = 'loading';
+  state.results = [];
+  const key = query.toLowerCase();
+  const cached = lookupCache.get(key);
+  if (cached) {
+    state.results = cached;
+    state.lookup = 'done';
+    renderWorkspace();
+    if (!keepSuggestions) revealMobileResults();
+    return;
+  }
+  renderWorkspace();
+  if (!keepSuggestions) revealMobileResults();
+  const current = new AbortController();
+  controller = current;
+  const timeout = setTimeout(() => current.abort(),6500);
+  const url = new URL('https://api.openalex.org/works');
+  url.search = new URLSearchParams({
+    search:query, filter:'concepts.id:C121332964,is_oa:true', 'per-page':'5',
+    select:'id,display_name,publication_year,authorships,primary_location,best_oa_location,open_access'
+  });
+  try {
+    const response = await fetch(url,{signal:current.signal,credentials:'omit'});
+    if (!response.ok) {
+      if ([401,403,429].includes(response.status)) throw new Error('limited');
+      throw new Error('unavailable');
+    }
+    const payload = await response.json();
+    const papers = Array.isArray(payload.results) ? payload.results.map(paperFromWork).filter(Boolean).slice(0,5) : [];
+    if (controller !== current) return;
+    state.results = papers;
+    state.lookup = 'done';
+    if (lookupCache.size >= 40) lookupCache.delete(lookupCache.keys().next().value);
+    lookupCache.set(key,papers);
+  } catch (error) {
+    if (controller !== current) return;
+    state.lookup = error.message === 'limited' ? 'limited' : 'unavailable';
+  } finally {
+    clearTimeout(timeout);
+    if (controller === current) {
+      controller = undefined;
+      renderWorkspace();
+    }
+  }
+}
+function renderLookup() {
+  const message = {
+    loading:'Searching OpenAlex for open-access physics papers…',
+    editing:'Update the search to look up a different topic.',
+    limited:'OpenAlex limited anonymous requests. The source searches below are available.',
+    unavailable:'OpenAlex is temporarily unreachable. Try one of the source searches below.',
+    done:state.results.length ? 'Open-access papers and targeted source searches.' : 'OpenAlex found no matching open-access papers. Try the source searches below.'
+  }[state.lookup];
+  return '<div class="workspace-heading"><div><p class="eyebrow"><span class="accent-dot"></span> EXTERNAL LOOKUP</p><h2>' +
+    esc(state.query) + '</h2><p role="status">' + esc(message) + '</p></div>' + levelSelect() + '</div>' +
+    resourceCards([...state.results,...liveLinks(state.query)]);
+}
+
+function citation(resource, format = 'Markdown', number = 1) {
+  const url = safeUrl(resource.url);
+  if (format === 'APA') return (resource.author || resource.source) + ' (' + (resource.year || 'n.d.') + '). ' +
+    resource.title + '.' + (resource.journal ? ' ' + resource.journal + '.' : '') + ' ' + url;
+  if (format === 'IEEE') return '[' + number + '] ' + (resource.author || resource.source) + ', “' +
+    resource.title + ',” ' + (resource.year ? resource.year + '. ' : '') + '[Online]. Available: ' + url;
+  const label = (resource.citation || resource.title).replace(/[\[\]\\]/g,'\\$&').replace(/\s+/g,' ').trim();
+  return '- [' + label + '](<' + url + '>)';
+}
+async function copy(value) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+    } else {
+      const field = document.createElement('textarea');
+      field.value = value;
+      field.className = 'copy-helper';
+      const returnFocus = document.activeElement;
+      (document.querySelector('dialog[open]') || document.body).append(field);
+      field.select();
+      const copied = document.execCommand('copy');
+      field.remove();
+      returnFocus?.focus();
+      if (!copied) throw new Error('Copy unavailable');
+    }
+    announce('Copied to clipboard.');
+  } catch { announce('Clipboard access is unavailable in this browser.'); }
+}
+function updateQueue(key) {
+  if (!caseIndex.has(key)) return;
+  const pinned = state.queue.includes(key);
+  state.queue = pinned ? state.queue.filter(item => item !== key) : [...state.queue,key];
+  const saved = saveStorage('queue',state.queue);
+  render();
+  announce((pinned ? 'Removed from Study Queue.' : 'Pinned to Study Queue.') + (saved ? '' : ' This browser could not save the change.'));
+}
+function renderQueue() {
+  const queue = $('#queue-content');
+  $('#copy-bibliography').disabled = !state.queue.length;
+  if (!state.queue.length) {
+    queue.innerHTML = '<div class="empty-queue"><span class="resource-icon">' + icon('bookmark') +
+      '</span><h3>Your queue is empty</h3><p>Pin a case to save its sources for your next study session.</p></div>';
+    return;
+  }
+  queue.innerHTML = '<ol class="queue-list">' + state.queue.map(key => {
+    const {topic,section} = caseIndex.get(key);
+    return '<li><button type="button" class="queue-item" data-queue-open="' + key + '"><small>' +
+      esc(topic.name) + '</small><strong>' + esc(section.title) + '</strong></button><button type="button" class="icon-button" data-queue-remove="' +
+      key + '" aria-label="Remove ' + esc(section.title) + '">' + icon('close') + '</button></li>';
+  }).join('') + '</ol>';
+}
+$('#open-queue').addEventListener('click', () => { renderQueue(); queueDialog.showModal(); });
+queueDialog.addEventListener('click',event => {
+  const remove = event.target.closest('[data-queue-remove]');
+  if (remove) {
+    updateQueue(remove.dataset.queueRemove);
+    (queueDialog.querySelector('[data-queue-remove]') || queueDialog.querySelector('.dialog-head button')).focus();
+  }
+  const open = event.target.closest('[data-queue-open]');
+  if (!open) return;
+  const {topic,section} = caseIndex.get(open.dataset.queueOpen);
+  queueDialog.close();
+  chooseTopic(topic.id,{index:topic.cases.indexOf(section)});
+  workspace.scrollIntoView({block:'start'});
+});
+$('#copy-bibliography').addEventListener('click',() => {
+  const format = $('#citation-format').value;
+  const found = new Map();
+  for (const key of state.queue) {
+    const {topic,section} = caseIndex.get(key);
+    for (const resource of resourcesFor(topic,section)) {
+      const url = safeUrl(resource.url);
+      if (url && !found.has(url)) found.set(url,resource);
+    }
+  }
+  const resources = [...found.values()];
+  if (format === 'APA') resources.sort((a,b) => (a.author || a.source).localeCompare(b.author || b.source) || a.title.localeCompare(b.title));
+  if (resources.length) copy(resources.map((resource,index) => citation(resource,format,index + 1)).join('\n'));
+});
+
+function openResourceForm() {
+  const topic = state.topic;
+  const form = $('#resource-form');
+  form.reset();
+  $('#resource-error').hidden = true;
+  const target = $('#resource-target');
+  target.replaceChildren(new Option(topic.name + ' (all cases)',topic.id),
+    ...topic.cases.map(section => new Option(section.title,caseKey(topic,section))));
+  target.value = caseKey(topic,topic.cases[state.index]);
+  const level = $('#resource-level');
+  level.replaceChildren(...Object.entries(levels).map(([id,label]) => new Option(label,id)));
+  level.value = state.level === 'all' ? 'undergraduate' : state.level;
+  resourceDialog.showModal();
+  form.elements.title.focus();
+}
+$('#resource-form').addEventListener('submit',event => {
+  event.preventDefault();
+  const item = customResource(Object.fromEntries(new FormData(event.currentTarget)));
+  const error = $('#resource-error');
+  if (!item) {
+    error.textContent = 'Enter a title and a valid HTTP or HTTPS URL.';
+    error.hidden = false;
+    return;
+  }
+  if (state.custom.some(resource => resource.target === item.target && resource.url === item.url)) {
+    error.textContent = 'This URL is already saved to the selected case or concept.';
+    error.hidden = false;
+    return;
+  }
+  if (!saveStorage('custom',[...state.custom,item])) {
+    error.textContent = 'Your browser could not save this resource.';
+    error.hidden = false;
+    return;
+  }
+  state.custom.push(item);
+  resourceDialog.close();
+  if (!matchesLevel(item)) state.level = 'all';
+  renderWorkspace();
+  workspace.querySelector('[data-add]')?.focus();
+  announce('Custom resource saved.');
+});
+$('#open-backup').addEventListener('click', () => {
+  $('#backup-status').hidden = true;
+  backupDialog.showModal();
+});
+$('#export-resources').addEventListener('click', () => {
+  const resources = state.custom.map(({title,url,target,kind,level}) => ({title,url,target,kind,level}));
+  const href = URL.createObjectURL(new Blob([JSON.stringify({version:1,resources},null,2)],{type:'application/json'}));
+  const link = document.createElement('a');
+  link.href = href;
+  link.download = 'physics-router-resources.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(href),1000);
+});
+$('#import-resources').addEventListener('change',async event => {
+  const input = event.currentTarget;
+  const file = input.files[0];
+  if (!file) return;
+  const status = $('#backup-status');
+  status.hidden = false;
+  try {
+    if (file.size > 2_000_000) throw new Error('Backups must be smaller than 2 MB.');
+    let data;
+    try { data = JSON.parse(await file.text()); } catch { throw new Error('The selected file is not valid JSON.'); }
+    if (data?.version !== 1 || !Array.isArray(data.resources)) throw new Error('Choose a Physics Concept Router version 1 backup.');
+    const resources = data.resources.map(customResource);
+    if (resources.includes(null)) throw new Error('The backup contains an invalid resource. No changes were saved.');
+    const next = [...state.custom];
+    const entries = new Set(next.map(item => item.target + '\n' + item.url));
+    for (const resource of resources) {
+      const key = resource.target + '\n' + resource.url;
+      if (!entries.has(key)) { next.push(resource); entries.add(key); }
+    }
+    const count = next.length - state.custom.length;
+    if (!saveStorage('custom',next)) throw new Error('Your browser could not save the imported resources.');
+    state.custom = next;
+    status.textContent = 'Imported ' + count + (count === 1 ? ' resource.' : ' resources.');
+    renderWorkspace();
+  } catch (error) {
+    status.textContent = error.message;
+  } finally { input.value = ''; }
+});
+
+document.addEventListener('click',event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const data = button.dataset;
+  if (data.topic) {
+    chooseTopic(data.topic);
+    if (button.closest('.browse-grid')) workspace.querySelector('[data-case]')?.focus();
+    else revealMobileResults();
+  }
+  if (data.domain) {
+    browse(data.domain);
+    $('#domains').querySelector('[aria-pressed="true"]')?.focus();
+  }
+  if (data.case !== undefined) {
+    selectCase(Number(data.case));
+    workspace.querySelector('[data-case][aria-pressed="true"]')?.focus();
+  }
+  if (data.compare !== undefined) {
+    state.compare = !state.compare;
+    renderWorkspace();
+    workspace.querySelector('[data-compare]')?.focus();
+  }
+  if (data.pin !== undefined && state.topic) {
+    updateQueue(caseKey(state.topic,state.topic.cases[state.index]));
+    workspace.querySelector('[data-pin]')?.focus();
+  }
+  if (data.copy !== undefined) {
+    const resource = displayedResources[Number(data.copy)];
+    if (resource) copy((resource.citation || resource.title) + '\n' + resource.url);
+  }
+  if (data.add !== undefined && state.topic) openResourceForm();
+  if (data.removeResource !== undefined) {
+    const resource = displayedResources[Number(data.removeResource)];
+    const next = state.custom.filter(item => item !== resource);
+    if (!saveStorage('custom',next)) return announce('Your browser could not remove this resource.');
+    state.custom = next;
+    renderWorkspace();
+    workspace.querySelector('[data-add]')?.focus();
+    announce('Custom resource removed.');
+  }
+  if (data.levelReset !== undefined) {
+    state.level = 'all';
+    renderWorkspace();
+    workspace.querySelector('[data-level]')?.focus();
+  }
+});
+workspace.addEventListener('change',event => {
+  if (!event.target.matches('[data-level]')) return;
+  state.level = event.target.value;
+  renderWorkspace();
+  workspace.querySelector('[data-level]')?.focus();
+});
+document.addEventListener('keydown',event => {
+  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || document.querySelector('dialog[open]')) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    browse();
+    search.focus();
+    return;
+  }
+  if (event.target.closest('input, select, textarea, [contenteditable="true"]')) return;
+  if (event.key === '/') { event.preventDefault(); search.focus(); search.select(); }
+  if (/^[1-4]$/.test(event.key)) {
+    selectCase(Number(event.key) - 1);
+    workspace.querySelector('[data-case][aria-pressed="true"]')?.focus({preventScroll:true});
+  }
+});
+
+function drawWave() {
+  const canvas = $('#wave');
+  const {width,height} = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const scale = Math.min(window.devicePixelRatio || 1,2);
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale,scale);
+  const light = state.theme === 'light';
+  const gradient = ctx.createLinearGradient(0,height,width,0);
+  gradient.addColorStop(0,'transparent');
+  gradient.addColorStop(.35,light ? '#8a6c4b' : '#8a7259');
+  gradient.addColorStop(.66,light ? '#b27432' : '#edb365');
+  gradient.addColorStop(1,'transparent');
+  for (let line = 0; line < 25; line++) {
+    ctx.beginPath();
+    ctx.strokeStyle = gradient;
+    ctx.lineWidth = line === 12 ? 1.6 : .85;
+    ctx.globalAlpha = line === 12 ? .9 : .23 + .38 * (1 - Math.abs(line - 12) / 12);
+    for (let step = 0; step <= 185; step++) {
+      const t = step / 185;
+      const x = t * width;
+      const envelope = Math.sin(t * Math.PI) ** .9;
+      const spread = (line - 12) * (2.4 + 2.2 * envelope);
+      const y = height * (.57 - .09 * t) + spread + envelope * (height * .23 *
+        Math.sin(2 * Math.PI * (t * 1.55 - line * .012)) + height * .11 *
+        Math.sin(2 * Math.PI * (t * 2.9 - line * .034)));
+      if (step === 0) ctx.moveTo(x,y);
+      else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+}
+new ResizeObserver(drawWave).observe($('#wave'));
+$('#catalog-count').textContent = catalog.length + ' concepts · ' + caseIndex.size + ' distinct cases';
+changeTheme();
+render();
