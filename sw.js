@@ -3,11 +3,11 @@
 // Bump the version whenever a precached file changes.
 const scope = new URL(self.registration.scope);
 const prefix = 'physics-router:' + scope.pathname + ':';
-const cacheName = prefix + '2026-12-12-3';
+const cacheName = prefix + '2026-12-12-4';
 const assetNames = [
   'fonts/inter.woff2', 'js/illustrations.js', 'js/models.js',
   'index.html', 'css/style.css', 'js/breakdowns.js', 'js/knowledge-base.js',
-  'js/live-lookup.js', 'js/views.js', 'js/main.js', 'manifest.json', 'favicon.svg',
+  'js/live-lookup.js', 'js/views.js', 'js/question-bank.js', 'js/main.js', 'manifest.json', 'favicon.svg',
   'icons/router-192.png', 'icons/router-512.png'
 ];
 const assetURLs = new Set(assetNames.map(name => new URL(name,scope).href));

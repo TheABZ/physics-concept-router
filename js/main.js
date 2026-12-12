@@ -67,7 +67,8 @@ const search = $('#search');
 const searchForm = $('#search-form');
 const suggestions = $('#suggestions');
 const workspace = $('#workspace');
-const views = createPhysicsViews({catalog,domains,regimeNames,esc,normalize:normalizeText,copy,openCase:openViewCase,safeUrl,icon});
+const views = createPhysicsViews({catalog,domains,regimeNames,esc,normalize:normalizeText,copy,openCase:openViewCase,icon,
+  navigate,updateQueue,isPinned:key=>state.queue.includes(key),readStorage,saveStorage,announce});
 const curator = {
   name:'Gabriel C. Unomah — CEO, THEABZBRAND',
   links:[
@@ -304,7 +305,8 @@ function navigate(route) {
   showRoute();
 }
 function showRoute({initial = false} = {}) {
-  const [view,id,slug] = location.hash.slice(1).split('/');
+  const [view,...parts] = location.hash.slice(1).split('/');
+  const [id,slug] = parts;
   const entry = view === 'case' && caseIndex.get(id + '/' + slug);
   const course = view === 'course' && courses.get(id);
   const expanded = course && course.topics.find(topic=>topic.id === slug);
@@ -319,7 +321,7 @@ function showRoute({initial = false} = {}) {
     index:entry ? entry.topic.cases.indexOf(entry.section) : -1,
     compare:false, query:'', lookup:''
   });
-  views.show(['map','formulas','quiz'].includes(view) ? view : 'directory');
+  views.show(['map','formulas','quiz'].includes(view) ? view : 'directory',parts);
   render();
   const selected = course ? workspace.querySelector('[data-topic][aria-expanded="true"]') : null;
   if (!initial && !sameCourse) window.scrollTo(0,0);
@@ -659,6 +661,7 @@ function updateQueue(key) {
   const pinned = state.queue.includes(key);
   state.queue = pinned ? state.queue.filter(item => item !== key) : [...state.queue,key];
   const saved = saveStorage('queue',state.queue);
+  views.syncPracticePin();
   render();
   announce((pinned ? 'Removed from Study Queue.' : 'Pinned to Study Queue.') + (saved ? '' : ' This browser could not save the change.'));
 }

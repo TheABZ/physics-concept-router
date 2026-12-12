@@ -1,6 +1,6 @@
 'use strict';
 
-function createPhysicsViews({catalog, domains, regimeNames, esc, normalize, copy, openCase, safeUrl, icon}) {
+function createPhysicsViews({catalog, domains, regimeNames, esc, normalize, copy, openCase, icon, navigate, updateQueue, isPinned, readStorage, saveStorage, announce}) {
   const navigation = document.querySelector('#view-switcher');
   const directory = document.querySelector('#directory');
   const pane = document.querySelector('#alternate-view');
@@ -39,17 +39,13 @@ function createPhysicsViews({catalog, domains, regimeNames, esc, normalize, copy
   let formulaQuery = '';
   let formulaDomain = 'all';
   let formulaRegime = 'all';
-  let drill = [];
-  let questionIndex = 0;
-  let answers = [];
-  let finished = false;
   const svgWidth = 1166;
 
   function heading(label,title,description) {
     return '<div class="workspace-heading"><div><p class="eyebrow"><span class="accent-dot"></span> ' + label +
       '</p><h2 tabindex="-1">' + title + '</h2><p>' + description + '</p></div></div>';
   }
-  function show(view) {
+  function show(view,parts=[]) {
     if (!navigation.querySelector('[data-view="' + view + '"]')) return;
     active = view;
     for (const button of navigation.querySelectorAll('[data-view]')) button.setAttribute('aria-pressed',String(button.dataset.view === view));
@@ -58,7 +54,7 @@ function createPhysicsViews({catalog, domains, regimeNames, esc, normalize, copy
     if (view === 'directory') return;
     if (view === 'map') renderMap();
     if (view === 'formulas') renderFormulas();
-    if (view === 'quiz') renderQuiz();
+    if (view === 'quiz') renderPractice(parts);
   }
 
   function resizeMap(scroll) {
@@ -178,79 +174,253 @@ function createPhysicsViews({catalog, domains, regimeNames, esc, normalize, copy
     }).join('') || '<div class="empty">No equations match these filters.</div>';
   }
 
-  function shuffled(values) {
-    const result = [...values];
-    for (let i = result.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+  // The route captures the selection, question number and optional shuffle seed.
+  // Shared links and browser Back therefore recover the same order offline.
+  const bank = window.PhysicsQuestionBank;
+  const courseIds = Object.keys(bank.courses);
+  const progress = {};
+  const storageKey = id=>'practice.v1.'+id;
+  for (const id of courseIds) {
+    const saved = readStorage(storageKey(id),null);
+    const valid = new Set(bank.courses[id].map(q=>q.id));
+    const history = Array.isArray(saved?.history) ? saved.history.filter(attempt=>
+      valid.has(attempt?.id) && [0,1,2,3].includes(attempt.choice) && Number.isFinite(attempt.time)) : [];
+    progress[id] = {
+      history,
+      answers:Object.fromEntries(history.map(a=>[a.id,a.choice])),
+      flags:new Set(Array.isArray(saved?.flags) ? saved.flags.filter(key=>valid.has(key)) : [])
+    };
+  }
+  let practice;
+  const resetDialog = document.querySelector('#reset-practice');
+  const letters = ['A','B','C','D'];
+  const routeButton = (path,text,style='')=>'<button type="button" class="'+style+'" data-practice-route="'+esc(path)+'">'+text+'</button>';
+  function persist(id) {
+    const {history,flags} = progress[id];
+    if (!saveStorage(storageKey(id),{history,flags:[...flags]})) announce('This browser could not save practice progress.');
+  }
+  function status(q) {
+    const {answers} = progress[q.courseId];
+    if (!Object.hasOwn(answers,q.id)) return 'unanswered';
+    return answers[q.id]===q.answerIndex ? 'correct' : 'incorrect';
+  }
+  function counts(list) {
+    const correct = list.filter(q=>status(q)==='correct').length;
+    const done = list.filter(q=>status(q)!=='unanswered').length;
+    return {correct,done};
+  }
+  function meter(list) {
+    const {done,correct} = counts(list);
+    return '<span class="practice-progress"><span><b>'+done+' / '+list.length+'</b> completed</span><span>'+correct+' correct</span></span>'+
+      '<progress aria-label="Questions completed" max="'+list.length+'" value="'+done+'"></progress>';
+  }
+  function practiceHome() {
+    return heading('QUICK SELF-CHECK','Practice Bank','1,000 questions across 10 courses. Choose a course to start or continue.')+
+      '<div class="bank-grid">'+courseIds.map(id=>
+        '<button type="button" class="course-card bank-course" data-color="'+id+'" data-practice-route="quiz/'+id+'">'+
+        '<span class="course-icon">'+icon(id)+'</span><span class="course-art">'+PhysicsArt.tile(id)+'</span>'+
+        '<strong class="course-title">'+esc(domains[id])+'</strong>'+meter(bank.courses[id])+
+        '<span class="course-action">Choose a set '+icon('arrow')+'</span></button>'
+      ).join('')+'</div>';
+  }
+  function selection(id,scope,seed) {
+    let list = bank.courses[id];
+    if (scope!=='all') list = list.filter(q=>'set-'+q.moduleNumber===scope || q.conceptId===scope || 'case-'+q.subCaseId===scope);
+    if (!seed) return list;
+    const result = [...list];
+    for (let i=result.length-1;i>0;i--) {
+      seed = (Math.imul(seed,1664525)+1013904223)>>>0;
+      const j = Math.floor((seed/4294967296)*(i+1));
       [result[i],result[j]] = [result[j],result[i]];
     }
     return result;
   }
-  function startDrill() {
-    const diverse = shuffled(Object.keys(domains).filter(key => key !== 'all')).slice(0,5);
-    drill = diverse.map(domain => {
-      const answer = shuffled(cases.filter(entry => entry.topic.domain === domain))[0];
-      const distractors = shuffled(cases.filter(entry => entry.topic.id !== answer.topic.id &&
-        (entry.topic.domain === domain || entry.section.regime === answer.section.regime)));
-      const options = [answer];
-      for (const entry of distractors) {
-        if (options.every(option => option.topic.id !== entry.topic.id)) options.push(entry);
-        if (options.length === 4) break;
-      }
-      return {answer,options:shuffled(options)};
-    });
-    questionIndex = 0;
-    answers = [];
-    finished = false;
+  function courseTrail(id,q) {
+    return '<nav class="practice-trail" aria-label="Practice navigation">'+
+      routeButton('quiz','Practice Bank')+icon('chevron')+
+      (q ? routeButton('quiz/'+id,esc(domains[id]))+icon('chevron')+'<span>Module '+q.moduleNumber+'</span>'+
+      icon('chevron')+'<span>Question '+q.number+' of 100</span>' : '<span>'+esc(domains[id])+'</span>')+'</nav>';
   }
-  function renderQuiz(focus = false) {
-    let content = heading('FIVE-QUESTION DRILL','Quick Self-Check','Read the physical conditions and choose the case that fits.');
-    if (!drill.length) {
-      content += '<div class="quiz-card"><h3>Can you identify the regime?</h3><p>Each answer reveals the governing equation, a common trap, and a resource.</p>' +
-        '<button type="button" class="button primary" data-quiz-start>Start drill ' + icon('arrow') + '</button></div>';
-    } else if (finished) {
-      const correct = answers.filter((choice,index) => choice === drill[index].answer.key).length;
-      content += '<div class="quiz-card"><h3 tabindex="-1" data-quiz-focus>' + correct + ' / ' + drill.length + ' correct</h3>' +
-        '<ol class="quiz-review">' + drill.map(({answer},index) => '<li>' + (answer.key === answers[index] ? 'Correct: ' : 'Review: ') +
-          '<button type="button" class="text-button" data-quiz-case="' + index + '">' + esc(answer.section.title) + '</button></li>').join('') + '</ol>' +
-        '<button type="button" class="button primary" data-quiz-start>New drill ' + icon('arrow') + '</button></div>';
-    } else {
-      const {answer,options} = drill[questionIndex];
-      const selected = answers[questionIndex];
-      const correct = selected === answer.key;
-      const {section} = answer;
-      const links = section.resources.filter(resource => ['video','book','paper'].includes(resource.kind)).slice(0,3);
-      content += '<div class="quiz-card"><p class="eyebrow">QUESTION ' + (questionIndex + 1) + ' OF ' + drill.length +
-        '</p><h3 tabindex="-1" data-quiz-focus>' + esc(section.condition) + '</h3><div class="quiz-options">' + options.map((entry,index) =>
-          '<button type="button" class="button quiz-option' + (selected && entry.key === answer.key ? ' correct' :
-            selected === entry.key ? ' incorrect' : '') + '" data-quiz-option="' + index + '"' + (selected ? ' disabled' : '') +
-          '><kbd>' + (index + 1) + '</kbd><span>' + esc(entry.section.title) + '</span></button>').join('') + '</div>' +
-        (selected ? '<div class="quiz-feedback" tabindex="-1" data-quiz-feedback><h4>' + (correct ? 'Correct' : 'The best match is ' + esc(section.title)) +
-          '</h4><p>' + esc(section.condition) + '</p><p class="equation">' + esc(section.equation) + '</p><p>' + esc(section.trap) + '</p><div class="quiz-links">' +
-          links.map(link => '<a href="' + esc(safeUrl(link.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(link.title) + ' ' + icon('arrow-up-right') + '</a>').join('') +
-          '</div><button type="button" class="text-button" data-quiz-case="' + questionIndex + '">Open full case ' + icon('arrow') +
-          '</button></div><button type="button" class="button primary" data-quiz-next>' + (questionIndex === drill.length - 1 ? 'See results' : 'Next question') + ' ' + icon('arrow') + '</button>' : '') + '</div>';
+  function topicOptions(id) {
+    const option = (value,label)=>'<option value="'+value+'">'+esc(label)+' ('+selection(id,value).length+')</option>';
+    return '<option value="all">All questions (100)</option>'+catalog.filter(t=>t.domain===id).map(t=>
+      '<optgroup label="'+esc(t.name)+'">'+option(t.id,'All of '+t.name)+
+      t.cases.map(s=>option('case-'+s.id,s.title)).join('')+'</optgroup>').join('');
+  }
+  function scoreHistory(id) {
+    const {history} = progress[id];
+    if (!history.length) return '<p>No attempts yet.</p>';
+    const questions = new Map(bank.courses[id].map(q=>[q.id,q]));
+    let score = 0;
+    const entries = history.map(({id,choice,time},i)=>{
+      const q = questions.get(id);
+      const correct = q.answerIndex===choice;
+      if (correct) score++;
+      return '<li><span>Q'+q.number+' · '+letters[choice]+' · '+(correct?'Correct':'Incorrect')+'</span><time>'+
+        esc(new Date(time).toLocaleString())+'</time><span>'+score+' / '+(i+1)+'</span></li>';
+    });
+    return '<p>Running score across all attempts, including retries. Completion uses your latest answer per question.</p>'+
+      '<ol class="history-list">'+entries.reverse().join('')+'</ol>';
+  }
+  function courseSets(id) {
+    const all = bank.courses[id];
+    const next = all.find(q=>status(q)==='unanswered');
+    return courseTrail(id)+'<section class="practice-course panel" data-color="'+id+'"><span class="course-icon">'+icon(id)+
+      '</span><div><h2 tabindex="-1">'+esc(domains[id])+'</h2>'+meter(all)+'</div></section>'+
+      '<div class="practice-tools"><label>Topic or sub-case<select id="practice-topic">'+topicOptions(id)+'</select></label>'+
+      '<label class="shuffle"><input type="checkbox" id="practice-shuffle"> Shuffle within selected course</label>'+
+      '<button type="button" class="button primary" data-start="selection">Start practice '+icon('arrow')+'</button></div>'+
+      '<div class="set-heading"><h3>10-question sets</h3>'+
+      (next && next.number>1 ? '<button type="button" class="text-button" data-start="resume">Continue at Q'+next.number+' '+icon('arrow')+'</button>' : '')+
+      '</div><div class="set-grid">'+bank.modules.map((name,i)=>{
+        const scope = 'set-'+(i+1);
+        return '<button type="button" class="practice-set" data-start="'+scope+'"><span class="set-range">Set '+(i+1)+
+          ' · Q'+(i*10+1)+'–'+(i*10+10)+'</span><strong>'+esc(name)+'</strong>'+icon('chevron')+meter(selection(id,scope))+'</button>';
+      }).join('')+'</div><div class="practice-record"><details><summary>Score history ('+progress[id].history.length+
+      ')</summary>'+scoreHistory(id)+'</details><button class="text-button" type="button" data-reset>Reset Course Progress</button></div>';
+  }
+  function questionRoute(number) {
+    const {id,scope,seed} = practice;
+    return 'quiz/'+id+'/'+scope+'/'+number+(seed?'/'+seed:'');
+  }
+  function startPractice(action) {
+    const {id} = practice;
+    const scope = action==='selection' ? pane.querySelector('#practice-topic').value : action==='resume' ? 'all' : action;
+    const shuffle = action!=='resume' && pane.querySelector('#practice-shuffle').checked;
+    practice.seed = shuffle ? Math.floor(Math.random()*4294967295)+1 : 0;
+    practice.scope = scope;
+    const list = selection(id,scope,practice.seed);
+    const first = action==='resume' ? list.find(q=>status(q)==='unanswered') : list[0];
+    navigate(questionRoute(first.number));
+  }
+  function questionStrip() {
+    const {id,list,index} = practice;
+    const offset = Math.floor(index/10)*10;
+    return '<nav class="question-strip" aria-label="Question navigator">'+list.slice(offset,offset+10).map((q,i)=>{
+      const marked = progress[id].flags.has(q.id);
+      const label = 'Question '+q.number+', '+status(q)+(marked?', flagged for review':'');
+      return '<button type="button" class="'+status(q)+(marked?' flagged':'')+'" aria-label="'+label+'" title="'+label+
+        '" aria-current="'+(offset+i===index?'step':'false')+'" data-practice-route="'+questionRoute(q.number)+'">'+q.number+'</button>';
+    }).join('')+'</nav>';
+  }
+  const queueKey = q=>q.conceptId+'/'+q.subCaseId;
+  function syncPracticePin() {
+    const button = pane.querySelector('[data-practice-pin]');
+    if (!button) return;
+    const pinned = isPinned(button.dataset.practicePin);
+    button.setAttribute('aria-pressed',String(pinned));
+    button.innerHTML = icon(pinned?'check':'plus')+(pinned?'Pinned to Study Queue':'Pin Sub-Case to Study Queue');
+  }
+  function feedback(q) {
+    const right = status(q)==='correct';
+    return '<section class="solution" tabindex="-1"><h3 class="'+status(q)+'" role="status">'+
+      (right?'Correct':'Incorrect · Correct answer is '+letters[q.answerIndex])+'</h3><h4>Step-by-step worked solution</h4>'+
+      '<ol>'+q.solution.split('\n').map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol>'+
+      '<div class="concept-bridge"><h4>Concept Abstract &amp; Next Step</h4><p>'+esc(q.abstractRoute)+'</p>'+
+      '<div>'+routeButton(q.route,'Open Sub-Case Resources (Textbook · Video · Sim) '+icon('arrow'),'button primary')+
+      '<button type="button" class="button" data-practice-pin="'+queueKey(q)+'"></button></div></div></section>';
+  }
+  function renderQuestion(retry=false) {
+    const {id,list,index,seed} = practice;
+    const q = list[index];
+    const {flags,answers} = progress[id];
+    const answered = !retry && status(q)!=='unanswered';
+    const marked = flags.has(q.id);
+    const previous = list[index-1];
+    const next = list[index+1];
+    const {done,correct} = counts(list);
+    return courseTrail(id,q)+'<div class="question-area"><div class="drill-heading"><h2 tabindex="-1">'+
+      esc(bank.modules[q.moduleNumber-1])+'</h2><span>'+(seed?'Shuffled · ':'')+done+' / '+list.length+' completed · '+correct+' correct</span></div>'+
+      questionStrip()+'<article class="question-card panel"><div class="question-meta"><span class="difficulty-badge '+q.difficulty+'">'+
+      q.difficulty+'</span><button type="button" data-flag aria-pressed="'+marked+'">'+icon('bookmark')+
+      (marked?'Marked for review':'Mark for review')+'</button></div><h3 class="question-prompt">'+esc(q.prompt)+'</h3>'+
+      '<div class="answer-list">'+q.options.map((option,i)=>{
+        const selected = answered && answers[q.id]===i;
+        const state = answered ? i===q.answerIndex?'correct':selected?'incorrect':'' : '';
+        return '<button type="button" data-quiz-option="'+i+'" class="quiz-option '+state+'"'+(answered?' disabled':'')+'>'+
+          '<b>'+letters[i]+'</b><span>'+esc(option)+'</span>'+(state?icon(state==='correct'?'check':'close'):'')+'</button>';
+      }).join('')+'</div>'+(answered?feedback(q):'')+
+      '<div class="question-controls">'+(previous?routeButton(questionRoute(previous.number),'Previous','button'):'')+
+      (answered?'<button type="button" class="text-button" data-retry>Retry</button>':'')+
+      routeButton(questionRoute(next?.number || 'results'),(next?'Next':'Results')+icon('arrow'),'button primary')+'</div></article>'+
+      '<p class="strip-key">Green indicates correct answers, red indicates mistakes and a dot marks questions for review.</p></div>';
+  }
+  function results() {
+    const {id,list} = practice;
+    const {done,correct} = counts(list);
+    const review = list.filter(q=>status(q)!=='correct'||progress[id].flags.has(q.id));
+    return courseTrail(id)+'<section class="question-area panel">'+heading('PRACTICE RESULTS',correct+' / '+list.length+' correct',
+      done+' answered · '+(list.length-done)+' remaining')+
+      (review.length?'<h3>Review &amp; finish</h3><div class="review-list">'+review.map(q=>
+        routeButton(questionRoute(q.number),'Q'+q.number+' · '+status(q)+(progress[id].flags.has(q.id)?' · flagged':''),'button')).join('')+'</div>':
+        '<p>All questions in this selection answered correctly.</p>')+
+      routeButton('quiz/'+id,'Choose another set '+icon('arrow'),'button primary')+'</section>';
+  }
+  function renderPractice([id,scope,number,rawSeed]) {
+    if (!courseIds.includes(id)) {
+      practice = null;
+      pane.innerHTML = practiceHome();
+      return;
     }
-    pane.innerHTML = content;
-    if (focus) pane.querySelector('[data-quiz-feedback], [data-quiz-focus]')?.focus();
-    pane.querySelector('.quiz-card').addEventListener('click',event => {
-      const button = event.target.closest('button');
-      if (!button) return;
-      if ('quizCase' in button.dataset) {
-        const {topic,index} = drill[Number(button.dataset.quizCase)].answer;
-        openCase(topic.id,index);
-        return;
-      }
-      if ('quizStart' in button.dataset) startDrill();
-      if ('quizOption' in button.dataset) answers[questionIndex] = drill[questionIndex].options[Number(button.dataset.quizOption)].key;
-      if ('quizNext' in button.dataset) {
-        if (questionIndex + 1 === drill.length) finished = true;
-        else questionIndex++;
-      }
-      renderQuiz(true);
-    });
+    const seed = Number(rawSeed)>>>0;
+    const list = selection(id,scope,seed);
+    const index = list.findIndex(q=>q.number===Number(number));
+    practice = {id,scope,seed,list,index};
+    pane.innerHTML = index>=0 ? renderQuestion() : number==='results' && list.length ? results() : courseSets(id);
+    syncPracticePin();
   }
+  pane.addEventListener('click',event=>{
+    if (active!=='quiz') return;
+    const button = event.target.closest('button');
+    if (!button || button.disabled) return;
+    const data = button.dataset;
+    if (data.practiceRoute) return navigate(data.practiceRoute);
+    if (data.start) return startPractice(data.start);
+    const {id,list,index} = practice;
+    if ('reset' in data) {
+      resetDialog.dataset.course = id;
+      resetDialog.querySelector('p').textContent = 'Clear all answers, review flags and score history for '+domains[id]+'?';
+      resetDialog.showModal();
+      return;
+    }
+    const q = list[index];
+    if (!q) return;
+    if (data.practicePin) return updateQueue(queueKey(q));
+    const record = progress[id];
+    if ('quizOption' in data) {
+      const choice = Number(data.quizOption);
+      record.answers[q.id] = choice;
+      record.history.push({id:q.id,choice,time:Date.now()});
+      persist(id);
+      pane.innerHTML = renderQuestion();
+      syncPracticePin();
+      const solution = pane.querySelector('.solution');
+      solution.focus({preventScroll:true});
+      solution.scrollIntoView({block:'nearest'});
+    } else if ('flag' in data) {
+      const marked = record.flags.has(q.id);
+      if (marked) record.flags.delete(q.id);
+      else record.flags.add(q.id);
+      persist(id);
+      button.setAttribute('aria-pressed',String(!marked));
+      button.innerHTML = icon('bookmark')+(marked?'Mark for review':'Marked for review');
+      pane.querySelector('.question-strip').outerHTML = questionStrip();
+    } else if ('retry' in data) {
+      pane.innerHTML = renderQuestion(true);
+      pane.querySelector('.quiz-option').focus();
+      pane.querySelector('.question-prompt').scrollIntoView({block:'nearest'});
+    }
+  });
+  resetDialog.addEventListener('close',()=>{
+    if (resetDialog.returnValue!=='reset') return;
+    resetDialog.returnValue = '';
+    const id = resetDialog.dataset.course;
+    progress[id] = {history:[],answers:{},flags:new Set()};
+    persist(id);
+    if (active==='quiz' && practice?.id===id) navigate('quiz/'+id);
+    announce('Course progress reset.');
+  });
 
   window.addEventListener('resize',() => { if (active === 'map') resizeMap(pane.querySelector('.map-scroll')); });
-  return {show,isDirectory:() => active === 'directory'};
+  return {show,syncPracticePin,isDirectory:() => active === 'directory'};
 }

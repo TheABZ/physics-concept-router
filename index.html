@@ -13,6 +13,7 @@
   <script defer src="./js/breakdowns.js"></script>
   <script defer src="./js/knowledge-base.js"></script>
   <script defer src="./js/live-lookup.js"></script>
+  <script defer src="./js/question-bank.js"></script>
   <script defer src="./js/views.js"></script>
   <script defer src="./js/illustrations.js"></script>
   <script defer src="./js/models.js"></script>
@@ -58,6 +59,14 @@
     </div>
     <section id="alternate-view" class="wrap alternate-view" aria-label="Study view" hidden></section>
   </main>
+  <dialog id="reset-practice" class="dialog modal" aria-labelledby="reset-title">
+    <div class="dialog-head"><h2 id="reset-title">Reset Course Progress</h2></div>
+    <form method="dialog" class="dialog-content stack">
+      <p></p>
+      <button class="button" value="cancel" autofocus>Cancel</button>
+      <button class="button primary" value="reset">Reset Course Progress</button>
+    </form>
+  </dialog>
   <dialog id="model-dialog" class="dialog modal" aria-labelledby="model-title">
     <div class="dialog-head"><h2 id="model-title"></h2><form method="dialog"><button class="icon-button" aria-label="Close simulation"><span data-icon="close"></span></button></form></div>
     <div class="dialog-content" id="model-content"></div>
