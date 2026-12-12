@@ -274,8 +274,9 @@ svg.map-canvas { display:block; max-width:none; }
 .topbar-inner { display:flex; align-items:center; justify-content:space-between; gap:18px; width:min(1344px,94%); min-height:76px; }
 .brand,.header-actions,.view-switcher,.view-switcher button,.stats,.course-action,.breadcrumbs,.back { display:flex; align-items:center; }
 .brand { font-weight:730; font-size:19px; letter-spacing:-.045em; gap:10px; line-height:1.15; }
-.brand-icon { display:flex; color:var(--accent); }
-.brand-icon svg { width:37px; height:37px; stroke-width:1.4; transform:rotate(-16deg); }
+.brand-icon,.hero-logo { display:block; object-fit:contain; background:#090708; border:1px solid var(--border-strong); }
+.brand-icon { flex:none; width:34px; height:34px; border-radius:8px; }
+.hero-logo { width:auto; max-width:100%; height:96px; max-height:96px; margin:0 auto 16px; border-radius:19px; box-shadow:0 5px 18px #12182b24; }
 .view-switcher { align-self:stretch; gap:clamp(15px,2.3vw,39px); }
 .view-switcher button { position:relative; color:var(--muted); font-size:14px; font-weight:560; height:100%; gap:7px; }
 .view-switcher button:hover,.view-switcher button[aria-pressed=true] { color:var(--accent); }
@@ -293,8 +294,9 @@ svg.map-canvas { display:block; max-width:none; }
 .hero-art svg { width:min(29vw,484px); height:100%; position:absolute; top:0; opacity:.8; }
 .hero-art svg:first-child { right:calc(50% + min(22.9vw,385px)); }
 .hero-art svg:last-child { left:calc(50% + min(22.9vw,385px)); }
-.hero-content { position:relative; text-align:center; padding:45px 0 42px; }
-h1 { font:600 clamp(46px,4.6vw,68px)/1.06 var(--serif); letter-spacing:-.048em; }
+.hero-content { position:relative; text-align:center; padding:28px 0 36px; }
+h1 { font:750 clamp(30px,3.45vw,50px)/1.1 var(--sans); letter-spacing:-.042em; text-wrap:balance; }
+.curator-badge { display:inline-block; margin-top:12px; padding:5px 14px; border:1px solid var(--accent-border); border-radius:24px; color:var(--book); background:var(--surface); font-size:13px; font-weight:560; text-wrap:balance; }
 .intro { margin-top:10px; font-size:17px; color:var(--muted); letter-spacing:-.015em; }
 .search-area { position:relative; width:min(660px,100%); margin:26px auto 0; text-align:left; z-index:6; }
 .search-form { display:flex; align-items:center; gap:12px; padding:7px 16px 7px 20px; border:1px solid var(--border-strong); background:var(--input); border-radius:15px; box-shadow:0 7px 22px #234e930e,0 2px 6px #234e9309; min-height:61px; font-size:16px; }
@@ -305,7 +307,7 @@ h1 { font:600 clamp(46px,4.6vw,68px)/1.06 var(--serif); letter-spacing:-.048em; 
 .suggestions [data-match] svg { color:var(--accent); }
 .suggestions [data-match] svg:last-child { margin-left:auto; }
 .suggestions [data-match] small { display:block; font-weight:450; text-align:left; }
-.compact :is(h1,.intro,.hero-art) { display:none; }
+.compact :is(.hero-logo,h1,.curator-badge,.intro,.hero-art) { display:none; }
 .compact .hero-content { padding:16px 0; }
 .compact .search-area { margin-top:0; }
 .compact .search-form { min-height:46px; padding-block:3px; border-radius:11px; }
@@ -424,7 +426,6 @@ h1 { font:600 clamp(46px,4.6vw,68px)/1.06 var(--serif); letter-spacing:-.048em; 
 @media (max-width:740px) {
   .course-grid,.topics,.case-options { grid-template-columns:minmax(0,1fr); }
   .brand { font-size:16px; max-width:166px; }
-  .brand-icon svg { width:30px; height:30px; }
   .topbar-inner { width:94%; }
   .view-switcher { display:grid; grid-template-columns:repeat(4,1fr); gap:3px; }
   .view-switcher button { justify-content:center; text-align:center; flex-direction:column; font-size:11px; line-height:1.2; padding:5px 0 10px; text-wrap:balance; }
@@ -434,7 +435,9 @@ h1 { font:600 clamp(46px,4.6vw,68px)/1.06 var(--serif); letter-spacing:-.048em; 
   .queue-button svg { width:15px; }
   #theme { width:30px; }
   .header-actions { gap:4px; }
-  h1 { font-size:clamp(34px,8vw,44px); }
+  .hero-logo { height:76px; max-height:76px; margin-bottom:13px; border-radius:15px; }
+  h1 { font-size:clamp(26px,7.3vw,34px); }
+  .curator-badge { margin-top:10px; padding:5px 12px; font-size:12px; }
   .intro { font-size:14px; max-width:30ch; margin:10px auto 0; }
   .hero-content { padding:28px 0 23px; }
   .hero-art svg { opacity:.54; width:43vw; top:-21%; }
