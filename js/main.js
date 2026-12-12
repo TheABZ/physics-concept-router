@@ -1,6 +1,6 @@
 'use strict';
 
-const {catalog, domains, levels, regimeNames, openstaxDownloads, mitNotes} = window.PhysicsCatalog;
+const {catalog, domains, summaries, levels, regimeNames, openstaxDownloads, mitNotes} = window.PhysicsCatalog;
 const $ = selector => document.querySelector(selector);
 const icons = {
   lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
@@ -13,7 +13,10 @@ const icons = {
   geo:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 0 0 18m0-18a13 13 0 0 1 0 18"/>',
   comp:'<path d="M3 18c4 0 4-11 9-11s5 11 9 11M3 6h18M3 21h18"/>',
   astro:'<path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/>',
-  orbit:'<ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-38 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(38 12 12)"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  library:'<path d="M4 4v16M9 4v16M14 5l5 15" stroke-width="2.3"/>',
+  quiz:'<rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 13 2 2 4-4"/>',
+  layers:'<path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
+  orbit:'<ellipse cx="12" cy="12" rx="11" ry="4.2"/><ellipse cx="12" cy="12" rx="11" ry="4.2" transform="rotate(-60 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="4.2" transform="rotate(60 12 12)"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
   arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
   'arrow-up-right':'<path d="M7 17 17 7M7 7h10v10"/>',
@@ -136,9 +139,9 @@ const caseKey = (topic, section) => topic.id + '/' + section.id;
 const caseIndex = new Map(catalog.flatMap(topic => topic.cases.map(section => [caseKey(topic, section), {topic, section}])));
 const validTargets = new Set([...byId.keys(), ...caseIndex.keys()]);
 const state = {
-  domain:'all', topic:byId.get('diffraction'), index:0, level:'all', compare:false, query:'',
+  domain:'all', topic:null, index:-1, level:'all', compare:false, query:'',
   results:[], lookup:'', suggestions:[], highlight:-1,
-  queue:[], custom:[], theme:readStorage('theme','dark') === 'light' ? 'light' : 'dark'
+  queue:[], custom:[], theme:readStorage('theme','light') === 'light' ? 'light' : 'dark'
 };
 const storedQueue = readStorage('queue', []);
 if (Array.isArray(storedQueue)) state.queue = [...new Set(storedQueue.filter(key => caseIndex.has(key)))];
@@ -161,10 +164,21 @@ function normalizeText(value) {
 }
 const normalize = normalizeText;
 const queryTerms = value => normalize(value).replace(/\b(?:what is|explain|define|physics|jamb|utme|a level|waec|formula for|equation for)\b/g,' ').replace(/\s+/g,' ').trim();
-const topicIndex = catalog.map(topic => ({
-  topic,
-  terms:[topic.name, ...topic.aliases, ...topic.cases.flatMap(section => [section.short, section.title, section.equation])].map(normalize)
+const courses = new Map(Object.keys(summaries).map(domain=>{
+  const topics = catalog.filter(topic=>topic.domain === domain);
+  return [domain,{topics,count:topics.reduce((n,t)=>n+t.cases.length,0)}];
 }));
+const searchIndex = [
+  ...[...courses.keys()].map(domain=>({domain,terms:[normalize(domains[domain])]})),
+  ...catalog.flatMap(topic=>{
+    const aliases = [topic.name,...topic.aliases].map(normalize);
+    return topic.cases.map((section,index)=>({
+      domain:topic.domain,topic,section,index,aliases,
+      terms:[section.short,section.title,section.equation,section.latex,topic.name + ' ' + section.title].map(normalize),
+      keywords:new Set(normalize([section.short,section.title,section.condition,section.breakdown.intuition].join(' ')).split(' '))
+    }));
+  })
+];
 function distance(first, second) {
   let previous = Array.from({length:second.length + 1}, (_, index) => index);
   let earlier;
@@ -199,9 +213,17 @@ function score(term, query) {
 function matches(input) {
   const query = queryTerms(input) || normalize(input);
   if (!query) return [];
-  return topicIndex.filter(entry => state.domain === 'all' || entry.topic.domain === state.domain)
-    .map(({topic,terms}) => ({topic, score:Math.max(...terms.map(term => score(term,query)))}))
-    .filter(entry => entry.score > 0).sort((a,b) => b.score - a.score).slice(0,7);
+  const best = terms => Math.max(...terms.map(term=>score(term,query)));
+  const topicScores = new Map();
+  const words = query.split(' ').filter(word=>word.length >= 3);
+  return searchIndex.map(entry => {
+    if (!entry.topic) return {...entry,score:best(entry.terms)};
+    if (!topicScores.has(entry.topic)) topicScores.set(entry.topic,best(entry.aliases));
+    // A topic alias may apply to several cases. Favor the one explaining the search words.
+    const overlap = query === normalize(entry.topic.name) ? 0 : words.filter(word=>entry.keywords.has(word)).length;
+    const alias = topicScores.get(entry.topic);
+    return {...entry,score:Math.max(best(entry.terms),alias ? alias - 1 + overlap / (1 + words.length) : 0)};
+  }).filter(entry => entry.score > 0).sort((a,b) => b.score - a.score);
 }
 
 let timer;
@@ -219,8 +241,7 @@ function changeTheme() {
   document.documentElement.dataset.theme = state.theme;
   $('#theme').innerHTML = icon(state.theme === 'dark' ? 'sun' : 'moon');
   $('#theme').setAttribute('aria-label', 'Switch to ' + (state.theme === 'dark' ? 'light' : 'dark') + ' theme');
-  $('meta[name="theme-color"]').content = state.theme === 'dark' ? '#0c111b' : '#f6f7fa';
-  drawWave();
+  $('meta[name="theme-color"]').content = state.theme === 'dark' ? '#0c111b' : '#f5f8fd';
 }
 $('#theme').addEventListener('click', () => {
   state.theme = state.theme === 'dark' ? 'light' : 'dark';
@@ -228,11 +249,6 @@ $('#theme').addEventListener('click', () => {
   changeTheme();
 });
 
-function renderDomains() {
-  $('#domains').innerHTML = Object.entries(domains).map(([id, title]) =>
-    '<button type="button" class="domain-pill" data-domain="' + id + '" aria-pressed="' + (id === state.domain) + '">' +
-    icon(id === 'quantum' ? 'orbit' : id) + esc(title) + '</button>').join('');
-}
 function clearSuggestions() {
   state.highlight = -1;
   suggestions.hidden = true;
@@ -248,9 +264,10 @@ function renderSuggestions() {
   suggestions.hidden = !input;
   search.setAttribute('aria-expanded', String(Boolean(input)));
   if (!input) return;
-  suggestions.innerHTML = state.suggestions.map(({topic},index) =>
-    '<li id="suggestion-' + index + '" role="option" aria-selected="false" data-match="' + index + '"><span>' +
-    esc(topic.name) + '</span><small>' + esc(domains[topic.domain]) + '</small></li>').join('') +
+  suggestions.innerHTML = state.suggestions.map(({topic,section,domain},index) =>
+    '<li id="suggestion-' + index + '" role="option" aria-selected="false" data-match="' + index + '">' +
+    icon(domain) + '<span>' + esc(section?.title || domains[domain]) + '<small>' +
+    (topic ? esc(domains[domain]) + ' / ' + esc(topic.name) : 'Course folder') + '</small></span>' + icon('arrow') + '</li>').join('') +
     '<li id="suggestion-live" role="option" aria-selected="false" data-lookup>' + icon('search') +
     '<span>Look up “' + esc(input) + '”</span><small>External sources</small></li>';
 }
@@ -274,48 +291,70 @@ function revealMobileResults() {
   workspace.scrollIntoView({block:'start'});
 }
 function openViewCase(id,index) {
-  chooseTopic(id,{index});
-  workspace.querySelector('.workspace-heading h2')?.focus({preventScroll:true});
-  workspace.scrollIntoView({block:'start'});
-}
-function chooseTopic(id, options = {}) {
   const topic = byId.get(id);
-  if (!topic) return;
-  views.show('directory');
-  cancelLookup();
-  state.topic = topic;
-  state.query = '';
-  state.lookup = '';
-  state.index = options.index ?? 0;
-  state.compare = false;
-  if (state.domain !== 'all' && state.domain !== topic.domain) state.domain = 'all';
-  search.value = options.autofill === false ? '' : topic.name;
-  $('#clear-search').hidden = !search.value;
-  clearSuggestions();
-  render();
+  if (index === undefined) navigate('course/' + topic.domain + '/' + id);
+  else if (topic.cases[index]) navigate('case/' + caseKey(topic,topic.cases[index]));
 }
-function browse(domain = state.domain) {
+function chooseMatch(match) {
+  if (match.topic) openViewCase(match.topic.id,match.index);
+  else navigate('course/' + match.domain);
+}
+function navigate(route) {
+  if (location.hash !== '#' + route) history.pushState(null,'','#' + route);
+  showRoute();
+}
+function showRoute({initial = false} = {}) {
+  const [view,id,slug] = location.hash.slice(1).split('/');
+  const entry = view === 'case' && caseIndex.get(id + '/' + slug);
+  const course = view === 'course' && courses.get(id);
+  const expanded = course && course.topics.find(topic=>topic.id === slug);
+  const sameCourse = course && state.domain === id && state.index === -1 && !state.query && views.isDirectory();
   cancelLookup();
-  state.domain = domain;
-  state.topic = null;
-  state.query = '';
-  state.compare = false;
-  state.lookup = '';
+  clearSuggestions();
+  search.value = '';
+  $('#clear-search').hidden = true;
+  Object.assign(state,{
+    domain:entry ? entry.topic.domain : course ? id : 'all',
+    topic:entry?.topic || expanded || null,
+    index:entry ? entry.topic.cases.indexOf(entry.section) : -1,
+    compare:false, query:'', lookup:''
+  });
+  views.show(['map','formulas','quiz'].includes(view) ? view : 'directory');
+  render();
+  const selected = course ? workspace.querySelector('[data-topic][aria-expanded="true"]') : null;
+  if (!initial && !sameCourse) window.scrollTo(0,0);
+  selected?.closest('.topic').scrollIntoView({block:'nearest'});
+  if (initial) return;
+  const heading = views.isDirectory() ? selected || workspace.querySelector('h2') || $('#hero-title') : $('#alternate-view h2');
+  heading?.focus({preventScroll:true});
+  if (!sameCourse && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    (views.isDirectory() ? workspace : $('#alternate-view')).animate(
+      [{opacity:.3,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:190});
+  }
+}
+window.addEventListener('popstate',()=>showRoute());
+$('#view-switcher').addEventListener('click',event=>{
+  const view = event.target.closest('[data-view]')?.dataset.view;
+  if (view) navigate(view === 'directory' ? 'courses' : view);
+});
+$('.brand').addEventListener('click',event=>{
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  navigate('courses');
+});
+function clearSearch() {
+  cancelLookup();
+  if (state.query) showRoute();
   search.value = '';
   $('#clear-search').hidden = true;
   clearSuggestions();
-  render();
-}
-function selectCase(index) {
-  if (!state.topic?.cases[index] || state.index === index) return;
-  state.index = index;
-  renderWorkspace();
+  search.focus();
 }
 function inputChanged() {
   cancelLookup();
   renderSuggestions();
   const query = search.value.trim();
-  if (!query) { browse(); return; }
+  if (!query) { clearSearch(); return; }
   if (!state.suggestions.length && query.length >= 3) {
     timer = setTimeout(() => startLookup(query,{keepSuggestions:true}), 480);
   } else if (state.query) {
@@ -339,10 +378,8 @@ searchForm.addEventListener('submit',event => {
   if (!query) return search.focus();
   if (state.highlight === state.suggestions.length && !suggestions.hidden) return startLookup(query);
   const candidate = state.suggestions[Math.max(0,state.highlight)] || matches(query)[0];
-  if (candidate && (state.highlight >= 0 || candidate.score >= 57)) {
-    chooseTopic(candidate.topic.id);
-    revealMobileResults();
-  } else startLookup(query);
+  if (candidate) chooseMatch(candidate);
+  else startLookup(query);
 });
 suggestions.addEventListener('pointerdown', event => {
   if (event.target.closest('[role="option"]')) event.preventDefault();
@@ -351,27 +388,60 @@ suggestions.addEventListener('click',event => {
   const option = event.target.closest('[role="option"]');
   if (!option) return;
   if (option.hasAttribute('data-lookup')) startLookup(search.value.trim());
-  else {
-    chooseTopic(state.suggestions[Number(option.dataset.match)].topic.id);
-    revealMobileResults();
-  }
+  else chooseMatch(state.suggestions[Number(option.dataset.match)]);
 });
 document.addEventListener('pointerdown',event => { if (!event.target.closest('.search-area')) clearSuggestions(); });
 searchForm.addEventListener('focusout',event => {
   if (!event.relatedTarget?.closest('.search-area')) clearSuggestions();
 });
-$('#clear-search').addEventListener('click',() => { browse(); search.focus(); });
+$('#clear-search').addEventListener('click',clearSearch);
 
-function renderBrowse() {
-  const topics = catalog.filter(topic => state.domain === 'all' || topic.domain === state.domain);
-  return '<div class="workspace-heading"><div><p class="eyebrow"><span class="accent-dot"></span> CONCEPT LIBRARY</p><h2>' +
-    esc(state.domain === 'all' ? 'Browse physics concepts' : domains[state.domain]) +
-    '</h2><p>Choose a concept to see its cases and resources.</p></div><span class="section-count">' +
-    topics.length + ' concepts</span></div><div class="browse-grid">' + topics.map(topic =>
-      '<button type="button" class="browse-card" data-topic="' + topic.id + '"><span class="resource-icon">' +
-      icon(topic.domain === 'quantum' ? 'orbit' : topic.domain) + '</span><strong>' + esc(topic.name) +
-      '</strong><span>' + esc(topic.description) + '</span><small>' + topic.cases.length + ' cases ' + icon('arrow') + '</small></button>'
-    ).join('') + '</div>';
+function courseInfo(id) {
+  const {topics,count} = courses.get(id);
+  return '<span class="course-art">' + PhysicsArt.tile(id) + '</span>' +
+    '<span class="course-icon">' + icon(id) + '</span>' +
+    '<strong class="course-title">' + esc(domains[id]) + '</strong>' +
+    '<span class="summary">' + esc(summaries[id]) + '</span>' +
+    '<span class="stats">' + icon('book') + topics.length + ' topics <i></i>' + icon('layers') + count + ' sub-cases</span>';
+}
+function library() {
+  return '<div class="course-grid">' + [...courses.keys()].map(id =>
+    '<button type="button" class="course-card" data-course="' + id + '" data-color="' + id + '">' +
+    courseInfo(id) + '<span class="course-action">Open Course Folder ' + icon('arrow') + '</span></button>'
+  ).join('') + '</div>';
+}
+function breadcrumb(section) {
+  const {domain,topic} = state;
+  const home = '<button type="button" data-course="all">All Courses</button>';
+  const parent = '<button type="button" data-course="' + domain + '">' + esc(domains[domain]) + '</button>';
+  const target = section ? 'data-topic="' + topic.id + '"' : 'data-course="all"';
+  return '<nav class="breadcrumbs" aria-label="Breadcrumb"><button type="button" class="back" ' +
+    target + '>' + icon('arrow') + (section ? 'Back to Topics' : 'Back to Courses') + '</button><div>' + home + icon('chevron') +
+    (section ? parent + icon('chevron') + '<button type="button" data-topic="' + topic.id + '">' + esc(topic.name) +
+    '</button>' + icon('chevron') + '<span aria-current="page">' + esc(section.title) + '</span>' :
+    '<span aria-current="page">' + esc(domains[domain]) + '</span>') + '</div></nav>';
+}
+function courseView() {
+  const {domain} = state;
+  return breadcrumb() + '<div data-color="' + domain + '"><div class="overview"><h2 tabindex="-1">' +
+    courseInfo(domain) + '</h2></div><h3 class="topics-heading">Course topics</h3><div class="topics">' +
+    courses.get(domain).topics.map(topic => {
+      const active = topic === state.topic;
+      return '<div class="topic"><button type="button" class="topic-toggle" data-topic="' + topic.id +
+        '" aria-expanded="' + active + '">' + icon('book') + '<span>' + esc(topic.name) + '</span><small>' +
+        topic.cases.length + ' sub-cases</small>' + icon('down') + '</button>' +
+        (active ? topicCases(topic) : '') + '</div>';
+    }).join('') + '</div></div>';
+}
+function topicCases(topic) {
+  return '<div class="topic-body"><p>' + esc(topic.description) + '</p>' + topic.cases.map((option,index) =>
+    '<div class="case-option"><button type="button" class="case-button" data-case="' + index +
+    '"><kbd>' + (index + 1) + '</kbd><span>' + esc(option.title) + '</span>' + icon('chevron') +
+    '</button><button type="button" class="icon-button case-sheet-icon" data-case-sheet="' + index +
+    '" title="Download Offline Study Sheet" aria-label="Download Offline Study Sheet for ' + esc(option.title) +
+    '">' + icon('download') + '</button></div>').join('') +
+    '<button class="button compare-button" type="button" data-compare aria-expanded="' + state.compare + '">' +
+    icon('compare') + ' Quick Compare Table</button>' + (state.compare ? compareTable(topic) : '') + '</div>';
 }
 function compareTable(topic) {
   return '<div class="comparison" tabindex="0" role="region" aria-label="Case comparison"><table><caption>Compare ' + esc(topic.name) + ' cases</caption><thead><tr><th scope="col">Case</th><th scope="col">Key equation</th><th scope="col">When to use it</th><th scope="col">Common exam trap</th></tr></thead><tbody>' +
@@ -420,11 +490,13 @@ function resourceCards(resources) {
         '" title="Remove custom resource">' + icon('close') + '</button>' : '') + '</div></article>';
   }).join('') + '</div>';
 }
-function workedExample(section) {
+function workedExample(section,collapsible = false) {
   const {intuition,limit,steps} = section.breakdown;
+  const list = '<ol>' + steps.map(step => '<li>' + esc(step) + '</li>').join('') + '</ol>';
   return '<div class="breakdown-body"><div><h4>Physical intuition</h4><p>' + esc(intuition) +
-    '</p></div><div><h4>When to use it and when it fails</h4><p>' + esc(limit) +
-    '</p></div><div><h4>Mini worked example</h4><ol>' + steps.map(step => '<li>' + esc(step) + '</li>').join('') + '</ol></div></div>';
+    '</p></div><div><h4>When to use it and when it fails</h4><p>' + esc(limit) + '</p></div>' +
+    (collapsible ? '<details class="worked" data-key="' + section.id + '"><summary>Worked example</summary>' +
+      list + '</details>' : '<div><h4>Mini worked example</h4>' + list + '</div>') + '</div>';
 }
 function readingDownloads() {
   const link = ({label,url}) => '<a href="' + esc(url) +
@@ -435,37 +507,49 @@ function readingDownloads() {
       link({label:'Publisher page',url:book.publisher}) + '</div>').join('') +
     '</div><div><h4>MIT OpenCourseWare PDFs</h4>' + mitNotes.map(link).join('') + '</div></div></details>';
 }
+function dock(topic,section) {
+  const pinned = state.queue.includes(caseKey(topic,section));
+  const labels = {book:'Open Textbook / Free PDF',video:'Watch Video Explanation',paper:'Read Reference Paper',sim:'Launch Simulation'};
+  const actions = Object.entries(labels).map(([kind,label])=>{
+    const resource = section.resources.find(item=>item.kind === kind);
+    const link = resource ? 'a href="' + esc(safeUrl(resource.url)) + '" target="_blank" rel="noopener noreferrer" title="' +
+      esc(resource.title) + '"' : 'button type="button" data-model';
+    return '<' + link + ' class="action kind-' + kind + '">' + icon(kind) + label +
+      icon(resource ? 'arrow-up-right' : 'chevron') + (resource ? '</a>' : '</button>');
+  }).join('');
+  const guide = section.guide || PhysicsModels.guide(section);
+  return '<aside class="action-dock panel"><h3>Action Dock</h3>' + actions +
+    '<div class="guide"><h4>Interactive Simulation Guide</h4><p class="guide-label">What to tweak &amp; observe</p><p>' +
+    esc(guide) + '</p></div><button type="button" class="action pin-button" data-pin aria-pressed="' + pinned + '">' +
+    icon(pinned ? 'check' : 'plus') + (pinned ? 'In Study Queue' : 'Add to Study Queue') +
+    '</button><button type="button" class="action" data-case-sheet="' + state.index + '">' +
+    icon('download') + 'Download Offline Sheet</button></aside>';
+}
 function renderConcept() {
   const topic = state.topic;
   const section = topic.cases[state.index];
-  const pinned = state.queue.includes(caseKey(topic,section));
-  return '<div class="workspace-heading"><div><p class="eyebrow"><span class="accent-dot"></span> ' +
-    esc(domains[topic.domain].toUpperCase()) + '</p><h2 tabindex="-1">' + esc(topic.name) + '</h2><p>' + esc(topic.description) +
-    '</p></div><button type="button" class="button compare-button" data-compare aria-expanded="' + state.compare + '">' +
-    icon('compare') + ' Quick Compare Table</button></div>' + (state.compare ? compareTable(topic) : '') +
-    '<div class="concept-layout"><section class="case-panel" aria-label="Sub-cases"><div class="pane-heading"><div><h3>Which case do you mean?</h3><p>Choose a specific context.</p></div><span class="section-count">' +
-    topic.cases.length + ' cases</span></div><div class="case-options">' + topic.cases.map((option,index) =>
-      '<div class="case-option"><button type="button" class="case-button" data-case="' + index + '" aria-pressed="' + (index === state.index) +
-      '"><kbd>' + (index + 1) + '</kbd><span><strong>' + esc(option.title) + '</strong><small>' +
-      esc(option.short) + '</small></span>' + icon('chevron') + '</button><button type="button" class="icon-button case-sheet-icon" data-case-sheet="' +
-      index + '" title="Download Offline Study Sheet" aria-label="Download Offline Study Sheet for ' + esc(option.title) +
-      '">' + icon('download') + '</button></div>').join('') + '</div></section>' +
-    '<section class="case-detail" aria-label="Selected case resources"><div class="case-summary"><div class="pane-heading"><div><p class="eyebrow">SELECTED CASE</p><h3>' +
-    esc(section.title) + '</h3></div><button type="button" class="button pin-button" data-pin aria-pressed="' + pinned +
-    '">' + icon(pinned ? 'check' : 'bookmark') + (pinned ? ' Pinned' : ' Pin case') + '</button></div><p>' +
-    esc(section.condition) + '</p><div class="equation">' + esc(section.equation) + '</div><p class="exam-trap"><strong>Exam trap</strong> ' +
-    esc(section.trap) + '</p><button type="button" class="button primary study-sheet-button" data-case-sheet="' +
-    state.index + '">' + icon('download') + ' Download Offline Study Sheet</button></div>' +
-    '<section class="breakdown"><h3>First-Principles Breakdown &amp; Worked Example</h3>' + workedExample(section) + '</section>' +
-    '<div class="resources-heading"><div><h3>Curated resources</h3></div>' + levelSelect() + '</div>' +
+  return breadcrumb(section) + '<h2 class="case-title" tabindex="-1">' + esc(section.title) + '</h2>' +
+    '<div class="case-layout"><section class="explanation panel"><h3>Governing equation</h3>' +
+    '<p class="equation">' + esc(section.equation) + '</p><p>' + esc(section.condition) + '</p>' +
+    workedExample(section,true) + '<p class="exam-trap"><strong>Exam trap</strong> ' + esc(section.trap) +
+    '</p></section>' + dock(topic,section) + '</div>' +
+    '<div class="resources-heading"><h3>References &amp; citations</h3>' + levelSelect() + '</div>' +
     readingDownloads() + resourceCards(resourcesFor(topic,section)) + (curatorEnabled ? '<button type="button" class="button add-resource" data-add>' +
-    icon('plus') + ' Add custom resource</button>' : '') + '</section></div>';
+    icon('plus') + ' Add custom resource</button>' : '');
 }
 function renderWorkspace() {
-  workspace.innerHTML = state.topic ? renderConcept() : state.query ? renderLookup() : renderBrowse();
+  const home = state.domain === 'all' && !state.query;
+  $('.hero').classList.toggle('compact',!home || !views.isDirectory());
+  if (!views.isDirectory()) {
+    workspace.replaceChildren();
+    return;
+  }
+  const opened = workspace.querySelector('.worked[open]')?.dataset.key;
+  workspace.innerHTML = state.query ? renderLookup() : home ? library() : state.index < 0 ? courseView() : renderConcept();
+  const example = workspace.querySelector('.worked');
+  if (example && opened === example.dataset.key) example.open = true;
 }
 function render() {
-  renderDomains();
   renderWorkspace();
   $('#queue-count').textContent = state.queue.length;
   if (queueDialog.open) renderQueue();
@@ -483,6 +567,7 @@ async function startLookup(query,{keepSuggestions = false} = {}) {
   }
   cancelLookup();
   if (!keepSuggestions) clearSuggestions();
+  views.show('directory');
   state.topic = null;
   state.query = query;
   state.lookup = 'loading';
@@ -615,8 +700,7 @@ queueDialog.addEventListener('click',event => {
   if (!open) return;
   const {topic,section} = caseIndex.get(open.dataset.queueOpen);
   queueDialog.close();
-  chooseTopic(topic.id,{index:topic.cases.indexOf(section)});
-  workspace.scrollIntoView({block:'start'});
+  openViewCase(topic.id,topic.cases.indexOf(section));
 });
 function studyMinutes(section) {
   const reading = 12;
@@ -819,18 +903,14 @@ document.addEventListener('click',event => {
   if (!button) return;
   const data = button.dataset;
   if (data.topic) {
-    chooseTopic(data.topic);
-    if (button.closest('.browse-grid')) workspace.querySelector('[data-case]')?.focus();
-    else revealMobileResults();
+    const topic = byId.get(data.topic);
+    const collapse = state.index === -1 && state.topic === topic;
+    navigate('course/' + topic.domain + (collapse ? '' : '/' + topic.id));
+    if (collapse) workspace.querySelector('[data-topic="' + topic.id + '"]').focus({preventScroll:true});
   }
-  if (data.domain) {
-    browse(data.domain);
-    $('#domains').querySelector('[aria-pressed="true"]')?.focus();
-  }
-  if (data.case !== undefined) {
-    selectCase(Number(data.case));
-    workspace.querySelector('[data-case][aria-pressed="true"]')?.focus();
-  }
+  if (data.course) navigate(data.course === 'all' ? 'courses' : 'course/' + data.course);
+  if (data.case !== undefined) openViewCase(state.topic.id,Number(data.case));
+  if (data.model !== undefined) PhysicsModels.launch(state.topic.cases[state.index]);
   if (data.compare !== undefined) {
     state.compare = !state.compare;
     renderWorkspace();
@@ -878,58 +958,23 @@ workspace.addEventListener('change',event => {
 });
 document.addEventListener('keydown',event => {
   if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || document.querySelector('dialog[open]')) return;
-  if (event.key === 'Escape' && views.isDirectory()) {
+  if (event.key === 'Escape' && (views.isDirectory() || event.target === search)) {
     event.preventDefault();
-    browse();
-    search.focus();
+    clearSearch();
     return;
   }
   if (event.target.closest('input, select, textarea, [contenteditable="true"]')) return;
-  if (event.key === '/') { event.preventDefault(); views.show('directory'); search.focus(); search.select(); }
+  if (event.key === '/') { event.preventDefault(); search.focus(); search.select(); }
   if (views.isDirectory() && /^[1-4]$/.test(event.key)) {
-    selectCase(Number(event.key) - 1);
-    workspace.querySelector('[data-case][aria-pressed="true"]')?.focus({preventScroll:true});
+    if (state.topic) openViewCase(state.topic.id,Number(event.key) - 1);
   }
 });
 
-function drawWave() {
-  const canvas = $('#wave');
-  const {width,height} = canvas.getBoundingClientRect();
-  if (!width || !height) return;
-  const scale = Math.min(window.devicePixelRatio || 1,2);
-  canvas.width = width * scale;
-  canvas.height = height * scale;
-  const ctx = canvas.getContext('2d');
-  ctx.scale(scale,scale);
-  const light = state.theme === 'light';
-  const gradient = ctx.createLinearGradient(0,height,width,0);
-  gradient.addColorStop(0,'transparent');
-  gradient.addColorStop(.35,light ? '#8a6c4b' : '#8a7259');
-  gradient.addColorStop(.66,light ? '#b27432' : '#edb365');
-  gradient.addColorStop(1,'transparent');
-  for (let line = 0; line < 25; line++) {
-    ctx.beginPath();
-    ctx.strokeStyle = gradient;
-    ctx.lineWidth = line === 12 ? 1.6 : .85;
-    ctx.globalAlpha = line === 12 ? .9 : .23 + .38 * (1 - Math.abs(line - 12) / 12);
-    for (let step = 0; step <= 185; step++) {
-      const t = step / 185;
-      const x = t * width;
-      const envelope = Math.sin(t * Math.PI) ** .9;
-      const spread = (line - 12) * (2.4 + 2.2 * envelope);
-      const y = height * (.57 - .09 * t) + spread + envelope * (height * .23 *
-        Math.sin(2 * Math.PI * (t * 1.55 - line * .012)) + height * .11 *
-        Math.sin(2 * Math.PI * (t * 2.9 - line * .034)));
-      if (step === 0) ctx.moveTo(x,y);
-      else ctx.lineTo(x,y);
-    }
-    ctx.stroke();
-  }
-}
-new ResizeObserver(drawWave).observe($('#wave'));
+$('.hero-art').innerHTML = PhysicsArt.hero();
+$('.intro').textContent = 'Choose a course or search across ' + catalog.length + ' topics and ' + caseIndex.size + ' sub-cases.';
 $('#catalog-count').textContent = catalog.length + ' concepts · ' + caseIndex.size + ' distinct cases';
 changeTheme();
-render();
+showRoute({initial:true});
 
 if ('serviceWorker' in navigator && window.isSecureContext) {
   const offlineStatus = $('#offline-status');

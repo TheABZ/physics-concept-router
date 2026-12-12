@@ -3,8 +3,9 @@
 // Bump the version whenever a precached file changes.
 const scope = new URL(self.registration.scope);
 const prefix = 'physics-router:' + scope.pathname + ':';
-const cacheName = prefix + '2026-12-12-2';
+const cacheName = prefix + '2026-12-12-3';
 const assetNames = [
+  'fonts/inter.woff2', 'js/illustrations.js', 'js/models.js',
   'index.html', 'css/style.css', 'js/breakdowns.js', 'js/knowledge-base.js',
   'js/live-lookup.js', 'js/views.js', 'js/main.js', 'manifest.json', 'favicon.svg',
   'icons/router-192.png', 'icons/router-512.png'
@@ -32,6 +33,7 @@ self.addEventListener('fetch',event => {
   const url = new URL(event.request.url);
   if (url.origin !== scope.origin) return;
   url.search = '';
+  url.hash = '';
   const entry = url.href === scope.href || url.href === indexURL;
   const key = event.request.mode === 'navigate' && entry ? indexURL : url.href;
   if (!assetURLs.has(key)) return;

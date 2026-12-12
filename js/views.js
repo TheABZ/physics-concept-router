@@ -49,7 +49,7 @@ function createPhysicsViews({catalog, domains, regimeNames, esc, normalize, copy
     return '<div class="workspace-heading"><div><p class="eyebrow"><span class="accent-dot"></span> ' + label +
       '</p><h2 tabindex="-1">' + title + '</h2><p>' + description + '</p></div></div>';
   }
-  function show(view,{focus = false} = {}) {
+  function show(view) {
     if (!navigation.querySelector('[data-view="' + view + '"]')) return;
     active = view;
     for (const button of navigation.querySelectorAll('[data-view]')) button.setAttribute('aria-pressed',String(button.dataset.view === view));
@@ -59,7 +59,6 @@ function createPhysicsViews({catalog, domains, regimeNames, esc, normalize, copy
     if (view === 'map') renderMap();
     if (view === 'formulas') renderFormulas();
     if (view === 'quiz') renderQuiz();
-    if (focus) pane.querySelector('h2').focus();
   }
 
   function resizeMap(scroll) {
@@ -81,7 +80,7 @@ function createPhysicsViews({catalog, domains, regimeNames, esc, normalize, copy
     return '<text y="14">' + esc(first.join(' ')) + '<tspan x="0" dy="13">' + esc(words.join(' ')) + '</tspan></text>';
   }
   function renderMap() {
-    pane.innerHTML = heading('CONCEPT DEPENDENCIES','Prerequisite Map','Hover or focus a concept to trace its prerequisites. Select a node to open it in the directory.') +
+    pane.innerHTML = heading('CONCEPT DEPENDENCIES','Prerequisite Map','Hover or focus a concept to trace its prerequisites. Select a node to open its course folder.') +
       '<div class="map-panel"><div class="map-controls"><span id="map-status" role="status">Scroll to explore all five pillars.</span><div>' +
       '<button class="icon-button" type="button" data-map-zoom="out" aria-label="Zoom out">−</button>' +
       '<button class="button" id="map-zoom" type="button" data-map-zoom="reset" aria-label="Reset zoom">100%</button>' +
@@ -121,11 +120,11 @@ function createPhysicsViews({catalog, domains, regimeNames, esc, normalize, copy
     svg.addEventListener('focusout',event => { focused = event.relatedTarget?.closest('[data-map-node]')?.dataset.mapNode || ''; updateHighlight(); });
     svg.addEventListener('click',event => {
       const node = event.target.closest('[data-map-node]');
-      if (node) openCase(node.dataset.mapNode,0);
+      if (node) openCase(node.dataset.mapNode);
     });
     svg.addEventListener('keydown',event => {
       const node = event.target.closest('[data-map-node]');
-      if (node && ['Enter',' '].includes(event.key)) { event.preventDefault(); openCase(node.dataset.mapNode,0); }
+      if (node && ['Enter',' '].includes(event.key)) { event.preventDefault(); openCase(node.dataset.mapNode); }
     });
     pane.querySelector('.map-controls').addEventListener('click',event => {
       const control = event.target.closest('[data-map-zoom]')?.dataset.mapZoom;
@@ -144,7 +143,7 @@ function createPhysicsViews({catalog, domains, regimeNames, esc, normalize, copy
   function renderFormulas() {
     const options = (entries,selected) => Object.entries(entries).map(([key,label]) =>
       '<option value="' + key + '"' + (key === selected ? ' selected' : '') + '>' + esc(label) + '</option>').join('');
-    pane.innerHTML = heading('GOVERNING EQUATIONS','Formula &amp; Regime Index','Find an equation and check where it applies before using it.') +
+    pane.innerHTML = heading('GOVERNING EQUATIONS','Formula Index','Find an equation and check where it applies before using it.') +
       '<div class="formula-controls"><label>Search formulas<input id="formula-search" type="search" placeholder="Concept, equation, or condition…" value="' + esc(formulaQuery) +
       '"></label><label>Domain<select id="formula-domain">' + options(domains,formulaDomain) + '</select></label>' +
       '<label>Regime<select id="formula-regime">' + options({all:'All regimes',...regimeNames},formulaRegime) + '</select></label></div>' +
@@ -252,10 +251,6 @@ function createPhysicsViews({catalog, domains, regimeNames, esc, normalize, copy
     });
   }
 
-  navigation.addEventListener('click',event => {
-    const button = event.target.closest('[data-view]');
-    if (button && button.dataset.view !== active) show(button.dataset.view,{focus:true});
-  });
   window.addEventListener('resize',() => { if (active === 'map') resizeMap(pane.querySelector('.map-scroll')); });
   return {show,isDirectory:() => active === 'directory'};
 }

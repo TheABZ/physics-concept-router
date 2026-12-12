@@ -5,16 +5,28 @@
 window.PhysicsCatalog = (() => {
   const domains = {
     all: 'All',
-    waves: 'Optics & Waves',
-    quantum: 'Quantum',
     em: 'Electromagnetism',
-    mechanics: 'Mechanics',
-    thermo: 'Thermodynamics',
+    waves: 'Optics & Waves',
+    quantum: 'Quantum Mechanics',
+    mechanics: 'Classical Mechanics',
+    thermo: 'Thermodynamics & Stat Mech',
+    solid: 'Solid State Physics',
     math: 'Mathematical Methods',
-    solid: 'Solid State & Condensed Matter',
-    geo: 'Geophysics & Applied Physics',
-    comp: 'Computational & Nonlinear Dynamics',
-    astro: 'Astrophysics, Nuclear & Particle'
+    geo: 'Geophysics & Earth Waves',
+    comp: 'Computational & Nonlinear',
+    astro: 'Astrophysics & Nuclear'
+  };
+  const summaries = {
+    em: 'Learn how charges and currents create electric and magnetic fields. Trace how those fields drive circuits and carry light.',
+    waves: 'Explore how light and sound travel and interact. See how waves combine to create patterns, colors and resonance.',
+    quantum: 'Discover how matter behaves at atomic scales. Use wave functions to predict energy levels, tunneling and measurement outcomes.',
+    mechanics: 'Connect forces to the motion of objects. Use energy and momentum to explain collisions, rotation and orbits.',
+    thermo: 'See how the motion of particles gives rise to heat and pressure. Learn why entropy limits the efficiency of engines.',
+    solid: 'Explore how atoms arrange themselves in crystals. See why some materials conduct electricity while others insulate.',
+    math: 'Build the mathematical tools behind physical laws. Use vectors, transforms and differential equations to model fields and waves.',
+    geo: 'Learn how seismic waves reveal the structure of Earth. Trace the flow of heat and water through rock.',
+    comp: 'Turn physical equations into numerical experiments. Explore how small changes can lead to chaos.',
+    astro: 'Trace the physics of stars back to their particles. Learn how nuclear reactions power stars and how light reveals cosmic expansion.'
   };
   const levels = { foundation: 'Foundational / Exam Prep (UTME / A-Level)', undergraduate: 'Undergraduate Core', research: 'Research / Grad' };
   const feynman = (volume, chapter, title) => [
@@ -123,6 +135,90 @@ window.PhysicsCatalog = (() => {
     wien: wiki('Wien’s displacement law','Wien%27s_displacement_law'), stefan: wiki('Stefan–Boltzmann law','Stefan%E2%80%93Boltzmann_law'),
     conduction: wiki('Thermal conduction'), convection: wiki('Newton’s law of cooling','Newton%27s_law_of_cooling'), radiation: wiki('Thermal radiation')
   };
+  // Some applets model a related, simpler system. Identify the analogy explicitly.
+  const guides = {
+    'far-field-apertures':'Narrow a single slit while keeping the wavelength fixed. Watch the central bright band widen as cancellation moves to larger angles.',
+    'gratings-spectra':'Use two slits as a simple grating and change the light wavelength. Longer waves put the same bright order farther from the center.',
+    'fresnel-near-field':'Place a barrier across part of a wavefront and look just behind its edge. Ripples spread into the geometric shadow and overlap with the direct wave.',
+    'double-slit':'Increase the separation between the two openings. Watch bright fringes move closer together as the path difference grows faster with angle.',
+    'linear-polarizers':'Rotate the analyzer relative to the first polarizer. The transmitted field shrinks to zero when their axes cross at 90°.',
+    'brewster-angle':'Adjust the incidence angle until the reflected and transmitted rays form a right angle. This identifies Brewster geometry even if the ray model does not separate polarizations.',
+    'jones-vectors':'Compare two equal perpendicular components in phase and a quarter cycle apart. Track the field tip as its path changes from a line to a circle.',
+    reflection:'Rotate the incident laser while watching the reflected beam. Check that the two angles measured from the normal stay equal.',
+    refraction:'Increase the refractive index of the second medium at fixed incidence. The transmitted ray bends toward the normal as its speed drops.',
+    'critical-angle':'Send light from glass into air and slowly increase the incident angle. At the critical angle the transmitted ray grazes the interface before disappearing.',
+    'mechanical-resonance':'Increase the hanging mass and time several free oscillations. The lower natural frequency tells you where a weak drive would produce resonance.',
+    'electrical-resonance':'Compare the current in a series RLC circuit at different AC frequencies. Look for a peak as inductive and capacitive reactances cancel.',
+    'string-modes':'Use a fixed end, low damping and a periodic driver. Sweep the frequency until reflected waves create stationary nodes.',
+    'drum-modes':'Switch between circular membrane modes. Watch how nodal circles and diameters divide the surface into oppositely moving regions.',
+    'mach-cone':'Track the fronts of a moving source as its speed exceeds the ripple speed. Faster motion produces a narrower envelope behind the source.',
+    'time-dilation':'Increase the relative speed and follow two ticks on the same moving clock. Their separation along the lab time axis grows.',
+    'length-and-simultaneity':'Change the relative velocity and compare lines of equal time in each frame. The tilted lines select different endpoint events when measuring a moving rod.',
+    'bohr-energy-levels':'Choose the Bohr model and vary the incoming wavelength. Only photons that match an allowed energy difference excite the atom.',
+    'spectral-series':'Use white light and collect emission lines in the spectrometer. Look for clusters of lines that converge as the upper levels get closer together.',
+    'atomic-transitions':'Excite the atom and track its return to lower levels. A cascade splits the lost energy among several photons.',
+    'barrier-transmission':'Send a packet toward a barrier and increase the barrier width. Watch the transmitted probability shrink even when the incident energy stays fixed.',
+    'time-evolution':'Combine two energy eigenstates and let time run. Their relative phase changes the probability density while a single eigenstate stays stationary.',
+    'infinite-square-well':'Select successive energy levels in a square well. Count one more interior node each time the level increases.',
+    'oscillator-eigenstates':'Choose a harmonic potential and compare several energy eigenstates. Look for evenly spaced energy levels and tails beyond the classical turning points.',
+    'position-momentum':'Compare a narrow initial packet with a broad one in free space. The narrower packet spreads faster because it contains a wider range of momenta.',
+    'fourier-bandwidth':'Add more neighboring frequencies to a packet. A wider frequency band produces a narrower central pulse.',
+    'changing-magnetic-flux':'Push the magnet through the coil slowly, then repeat faster. Watch the voltage grow with speed and reverse when the flux change reverses.',
+    'motional-emf':'Move the magnet toward and away from the coil to model relative motion. The voltage changes sign, just as reversing a sliding conductor reverses its motional emf.',
+    'transformer-ratio':'Vary the AC source amplitude and compare peak and instantaneous voltages. For an ideal transformer the secondary waveform would scale by the turns ratio.',
+    'divergence-laws':'Arrange positive and negative charges and trace the field directions. Notice where electric field lines begin and end, unlike closed magnetic field lines.',
+    'displacement-current':'Follow the electric and magnetic fields as an electromagnetic wave passes. Compare the changing electric field with the surrounding magnetic circulation.',
+    'electromagnetic-waves':'Rotate the view of a plane wave. Check that both fields are perpendicular to each other and to propagation.',
+    'point-charge-fields':'Move a field sensor twice as far from a single charge. The field magnitude drops to one quarter while the direction stays radial.',
+    'gaussian-surfaces':'Sample the field at several points equally far from a point charge. Its constant radial magnitude is what makes a spherical Gaussian surface useful.',
+    'dipole-fields':'Place equal and opposite charges close together. Follow the field along the perpendicular bisector and watch the distant contributions nearly cancel.',
+    'node-currents':'Build two parallel branches and change one resistance. Measure how the two branch currents still add up to the supply current.',
+    'loop-voltages':'Add a second resistor in series and compare the two voltage drops. Their sum matches the battery voltage around the loop.',
+    'rc-transients':'Change the series resistance in a DC loop and measure its current. This models the initial current of an uncharged RC circuit before capacitor voltage builds.',
+    'parallel-plates':'Increase the overlap area while holding plate spacing fixed. More charge fits at the same voltage as capacitance rises.',
+    'capacitor-networks':'Compare series and parallel resistor circuits to see which elements share a voltage. Apply that constraint to capacitors, remembering that their parallel capacitances add.',
+    'capacitor-energy':'Double the battery voltage with plate geometry fixed. Watch stored energy rise by a factor of four.',
+    'force-balance':'Apply two equal forces in opposite directions and then increase one. Acceleration begins as soon as there is a net force.',
+    'friction-and-inclines':'Raise the horizontal push slowly until the object starts sliding. Compare the peak static friction with the smaller sliding force.',
+    'work-energy-theorem':'Release the skater from different heights with friction off. A larger vertical drop gives gravity more work to do and increases the final kinetic energy.',
+    'potential-energy':'Change the release height while watching the energy display. At the bottom, the lost gravitational potential energy has become kinetic energy.',
+    'energy-bookkeeping':'Turn up friction and follow the energy bars. Mechanical energy falls as thermal energy rises, leaving the total unchanged.',
+    impulse:'Vary one cart’s initial velocity and compare its momentum before and after impact. That change measures the impulse exchanged with the other cart.',
+    'collision-types':'Lower the elasticity and repeat the same collision. Total momentum stays fixed while more kinetic energy is lost.',
+    'gravitational-field':'Move a planet farther from its star with force arrows visible. Notice how the attraction weakens while still pointing toward the star.',
+    'kepler-s-third-law':'Compare periods for orbits with different semimajor axes around the same star. Check that the squared period follows the cube of the semimajor axis.',
+    'escape-speed':'Increase the launch speed at fixed distance from the central body. Look for the transition from a returning orbit to an unbound path.',
+    'energy-conservation':'Add heat at fixed volume and then allow expansion. Compare how energy goes into molecular motion and work on the moving wall.',
+    'expansion-paths':'Expand the container with temperature held constant, then repeat without heating. Watch how cooling changes the pressure reached at the same volume.',
+    'microstate-counting':'Let a gas spread into a larger volume. Notice how many different particle arrangements give the same even density.',
+    'ideal-gas-law':'Double the number of particles at fixed volume and temperature. Average pressure rises as more particles strike the walls.',
+    'speed-distribution':'Heat the gas and watch the distribution of speeds. The peak shifts upward in speed and the range of speeds broadens.',
+    'planck-spectrum':'Raise the temperature and inspect both ends of the spectrum. The peak grows and moves to shorter wavelengths while the short-wave tail still falls away.',
+    'peak-wavelength':'Double the temperature and compare peak wavelengths. The new peak lies at half the original wavelength.',
+    'total-radiant-flux':'Raise the temperature and compare the whole area under the emission curve. Doubling absolute temperature multiplies the total emitted flux by sixteen.',
+    'thermal-conduction':'Put hot and cold objects in contact. Follow energy moving from hot to cold and slowing as their temperatures converge.',
+    'radiative-exchange':'Compare blackbody spectra at two temperatures. The difference in integrated emission gives the net flux between facing ideal black surfaces.',
+    'divergence-theorem':'Move a point charge through an imaginary closed surface. The net outward flux changes when the charge crosses the boundary.',
+    'fourier-coefficients':'Build a waveform by adjusting one harmonic amplitude at a time. Higher harmonics add finer detail to the sum.',
+    'fourier-integral':'Reduce the spacing between component frequencies in a packet. Repeated pulses separate as the spectrum approaches a continuum.',
+    'parseval-identity':'Change a single harmonic amplitude and compare the mean squared height of the sum over a period. Orthogonality makes the individual mean squares add.',
+    'poisson-green-s-function':'Measure the potential of one charge and then add another. The two point-source responses add to give the new potential.',
+    'bessel-equation':'Select a radially symmetric drum mode. Trace its profile from the center to the fixed rim to see the shape of a Bessel function.',
+    'bessel-zeros':'Increase the radial mode number with angular order fixed. Each additional stationary circle marks a zero of the radial function.',
+    'weighted-inner-product':'Compare individual harmonics and their sum over a whole period. The cross terms average to zero in this unit-weight example.',
+    'bloch-form':'Compare wave patterns across successive wells of a periodic potential. Look for repeated cell structure beneath the large-scale envelope of a finite lattice.',
+    'shockley-current':'Vary the voltage across a resistor to establish a linear baseline. Compare that straight current response with the exponential rise predicted for a forward-biased diode.',
+    'acoustic-dispersion':'Change the driver frequency on a taut string. The nearly constant wave speed illustrates the long-wavelength limit of an acoustic branch.',
+    's-wave-speed':'Raise string tension and track a transverse pulse. Stronger restoring forces speed the pulse just as greater shear stiffness speeds seismic S waves.',
+    'conductive-heat-flux':'Place blocks at different temperatures in contact. Watch transfer slow as their temperature difference shrinks.',
+    'thermal-penetration-length':'Heat a block briefly, then heat it for longer. Compare the slower bulk response with the rapid change at the heat source.',
+    'discrete-fourier-transform':'Adjust a single discrete harmonic in the sum. Track which repeating feature of the waveform changes with that frequency bin.',
+    'nyquist-condition':'Choose a high harmonic and imagine sampling at the same phase each cycle. The samples appear constant even though the wave oscillates.',
+    'bin-spacing':'Change the spacing between frequencies in a wave packet. Closer frequencies lengthen the time between repeated pulses.',
+    'verlet-recurrence':'Trace three successive positions along an orbit at equal time intervals. Notice how the bend toward the star reflects the acceleration in a Verlet step.',
+    'redshifted-blackbody':'Reduce the temperature to mimic cosmological redshift. The same spectral shape shifts toward longer wavelengths.'
+  };
+
   const phet = (slug, title) => [title, 'https://phet.colorado.edu/sims/html/' + slug + '/latest/' + slug + '_en.html', 'PhET Interactive Simulations'];
   const sims = {
     waves: phet('wave-interference','Wave Interference'),
@@ -686,6 +782,7 @@ B_\nu=(2h\nu^3/c^2)/(e^{h\nu/(k_BT)}-1)|\lambda_{\max}T\simeq2.898\times10^{-3}\
 
   for (const topic of catalog) {
     for (const [index,section] of topic.cases.entries()) {
+      section.guide = guides[section.id];
       section.breakdown = window.PhysicsBreakdowns[topic.id][index];
       for (const resource of section.resources) {
         const volume = /openstax\.org\/books\/university-physics-volume-([123])\//.exec(resource.url)?.[1];
@@ -697,5 +794,5 @@ B_\nu=(2h\nu^3/c^2)/(e^{h\nu/(k_BT)}-1)|\lambda_{\max}T\simeq2.898\times10^{-3}\
     }
   }
 
-  return {catalog, domains, levels, regimeNames, openstaxDownloads, mitNotes};
+  return {catalog, domains, summaries, levels, regimeNames, openstaxDownloads, mitNotes};
 })();
