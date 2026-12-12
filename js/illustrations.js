@@ -64,6 +64,8 @@ window.PhysicsArt = (() => {
     geo: () => series(5,(_,t)=>curve(u=>[184*u,38+19*t+(4+29*exp(-36*(u-.45)**2))*sin(u*84+t)*cos(u*23)],'',160)),
     comp: () => series(2,i=>'<g transform="translate(92 47) scale('+(i?1:-1)+' 1)">'+
       series(12,(_,t)=>'<g transform="translate(33 0)">'+ellipse(19+23*t,8+17*t,-40)+'</g>')+'</g>'),
+    fluids: () => series(9,(_,t)=>curve(x=>[184*x,46+70*(t-.5)*(1-.63*exp(-30*(x-.56)**2))]))+
+      path('M48 42l5 4-5 4M112 42l5 4-5 4M153 42l5 4-5 4','stroke-width="2"'),
     astro: () => '<g transform="translate(92 46) rotate(-21)">'+circle(0,0,29,'')+
       series(7,i=>ellipse(48+i*5,9+i*2,0))+series(7,i=>ellipse(i*4,29,0))+circle(65,11,5)+'</g>'
   };

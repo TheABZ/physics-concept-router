@@ -14,6 +14,7 @@ window.PhysicsCatalog = (() => {
     math: 'Mathematical Methods',
     geo: 'Geophysics & Earth Waves',
     comp: 'Computational & Nonlinear',
+    fluids: 'Fluid Dynamics',
     astro: 'Astrophysics & Nuclear'
   };
   const summaries = {
@@ -26,6 +27,7 @@ window.PhysicsCatalog = (() => {
     math: 'Build the mathematical tools behind physical laws. Use vectors, transforms and differential equations to model fields and waves.',
     geo: 'Learn how seismic waves reveal the structure of Earth. Trace the flow of heat and water through rock.',
     comp: 'Turn physical equations into numerical experiments. Explore how small changes can lead to chaos.',
+    fluids: 'Explore how pressure supports floating objects and drives flow through pipes. Predict when viscosity, turbulence and thin boundary layers shape the motion.',
     astro: 'Trace the physics of stars back to their particles. Learn how nuclear reactions power stars and how light reveals cosmic expansion.'
   };
   const levels = { foundation: 'Foundational / Exam Prep (UTME / A-Level)', undergraduate: 'Undergraduate Core', research: 'Research / Grad' };
@@ -481,7 +483,7 @@ Thermal Radiation Between Surfaces|Radiative exchange|Q̇ = εσA(Tₛ⁴ − T�
         {kind:'video',title:query,source:creator,author:creator,tag,level:channel === 'khan' ? 'foundation' : 'undergraduate',
           url:yt(handle,query),search:true,description:condition,citation:creator + '. ' + query + ' [YouTube channel search].'},
         {kind:'book',title:bookTitle,source:bookSource,author:bookAuthor,tag:'Textbook Reference',level:'undergraduate',
-          url:bookUrl,description:'Chapter citation and online reading.',citation:bookAuthor + '. ' + bookSource + '.'},
+          url:bookUrl,description:'Chapter citation and online reading.',citation:bookAuthor.replace(/\.$/,'') + '. ' + bookSource + '.'},
         {kind:'paper',...source,source:source.author || 'Open reference',author:source.author || source.title,
           level:['undergraduate','research'],citation:(source.author ? source.author + (source.year ? ' (' + source.year + '). ' : '. ') : '') + source.title + '.'}
       ];
@@ -689,6 +691,51 @@ Two-Flavor Vacuum Oscillations|Vacuum oscillation probability|P(α→β) = sin²
 Matter-Enhanced Flavor Conversion|MSW resonance|2E√2 Gꜰ nₑ = Δm² cos 2θ|2E\sqrt2G_F n_e=\Delta m^2\cos(2\theta)|quantum|Coherent forward scattering shifts electron-neutrino mixing in a medium with varying electron density.|The matter potential reverses for antineutrinos. Efficient conversion also depends on adiabaticity.|Mikheyev–Smirnov–Wolfenstein effect||mit|MSW effect neutrino matter resonance
 `);
 
+  // Keep the introductory mechanics routes stable. The fluids course develops
+  // the pressure, flow measurement and viscous models in their own right.
+  expanded('hydrostatics','fluids','Hydrostatics & Buoyancy',
+    'hydrostatic pressure|Archimedes principle|upthrust|Pascal law|floating bodies|hydraulic jack|relative density',
+    ['newton'],openstax(1,'14-1','fluids-density-and-pressure','Fluids, Density, and Pressure'),String.raw`
+Pressure Variation with Depth|Hydrostatic pressure|p = p₀ + ρgh|p=p_0+\\rho gh|continuum|A stationary liquid of uniform density supports a pressure increase at depth h below its surface.|Distinguish the pressure increase from absolute pressure.|Hydrostatics||khan|Hydrostatic pressure and depth
+Pascal’s Principle & Hydraulic Lifts|Hydraulic lift|F₂/A₂ = F₁/A₁|F_2/A_2=F_1/A_1|continuum|Two ideal pistons at the same height share a pressure increment through confined liquid.|A force multiplier trades distance for force. It cannot multiply work.|Pascal%27s_law||khan|Pascals principle hydraulic lift
+Archimedes’ Principle & Flotation|Buoyant force|Fᵦ = ρ𝒻gVᴅᵢₛₚ|F_b=\\rho_f g V_{\\rm disp}|continuum|A body displaces fluid at rest in a uniform gravitational field.|Use the displaced volume and the fluid density, even when the body floats partly above the surface.|Archimedes%27_principle||khan|Buoyant force Archimedes principle
+`);
+  expanded('continuity','fluids','Continuity & Incompressible Flow',
+    'mass conservation fluids|mass flux|continuity equation|incompressibility|divergence free velocity|volume discharge',
+    ['hydrostatics','vector-calculus'],openstax(1,'14-5','fluid-dynamics','Fluid Dynamics'),String.raw`
+Mass Flux through a Control Surface|Mass flow rate|ṁ = ρAūₙ|\\dot m=\\rho A\\bar u_n|continuum|A section has uniform density and a known area-averaged normal flow velocity.|Volume flow and mass flow differ by density. Use the velocity component normal to the area.|Mass_flow_rate||mit|Control volume mass flow rate fluid mechanics
+Incompressible Flow at a Junction|Junction flow|Qᵢₙ = ΣQₒᵤₜ  •  Q = Aū|Q_{in}=\\sum Q_{out},\\quad Q=A\\bar u|continuum|A full junction has one inlet and several outlets carrying the same constant-density liquid without storage.|Add volume rates across branches. Adding speeds ignores their different areas.|Volumetric_flow_rate||khan|Continuity equation volume flow rate
+Local Continuity & Velocity Divergence|Local continuity|∂ρ/∂t + ∇·(ρu) = 0  •  Dρ/Dt = 0 ⇒ ∇·u = 0|\\partial_t\\rho+\\nabla\\cdot(\\rho\\mathbf u)=0,\\quad D_t\\rho=0\\Rightarrow\\nabla\\cdot\\mathbf u=0|continuum|A fluid element conserves mass as it moves and deforms in a velocity field.|Steady flow can have spatial density gradients. Incompressibility constrains the material density derivative.|Continuity_equation||mit|Fluid mechanics differential continuity equation
+`);
+  expanded('flow-meters','fluids','Bernoulli’s Principle & Venturi/Pitot Applications',
+    'Bernoulli head|Torricelli law|efflux|Venturi meter|Pitot static tube|stagnation pressure|dynamic pressure',
+    ['continuity','work-energy'],openstax(1,'14-6','bernoullis-equation','Bernoulli’s Equation'),String.raw`
+Bernoulli Head & Torricelli Efflux|Torricelli speed|p/(ρg) + v²/(2g) + z = H  •  vₑ = √(2gh)|\\frac{p}{\\rho g}+\\frac{v^2}{2g}+z=H,\\quad v_e=\\sqrt{2gh}|continuum|A small opening drains a broad open tank with the same pressure at the free surface and exit.|Use the vertical drop from the free surface to the hole, independent of tank depth below the hole.|Torricelli%27s_law||khan|Bernoulli equation Torricelli fluid speed
+Venturi Pressure Difference & Discharge|Venturi discharge|Q = A₂√[2(p₁−p₂)/(ρ(1−(A₂/A₁)²))]|Q=A_2\\sqrt{\\frac{2(p_1-p_2)}{\\rho(1-(A_2/A_1)^2)}}|continuum|A horizontal converging meter uses the static pressure drop between inlet and throat to infer discharge.|The squared area ratio becomes a fourth power when expressed as a diameter ratio.|Venturi_effect||mit|Venturi meter Bernoulli pressure flow rate
+Pitot–Static Speed Measurement|Pitot speed|p₀ − p = ½ρv²  •  v = √[2(p₀−p)/ρ]|p_0-p=\\tfrac12\\rho v^2,\\quad v=\\sqrt{2(p_0-p)/\\rho}|continuum|A forward port brings a low-speed stream to rest while side ports measure static pressure.|The stagnation minus static pressure is dynamic pressure. Absolute stagnation pressure alone is insufficient.|Pitot_tube||mit|Pitot static tube stagnation pressure
+`);
+  expanded('viscous-flow','fluids','Viscous Laminar/Turbulent Flow & Reynolds Number',
+    'viscosity|laminar flow|turbulence|Reynolds number|transition pipe|Darcy Weisbach friction factor|shear stress',
+    ['continuity'],openstax(1,'14-7','viscosity-and-turbulence','Viscosity and Turbulence'),String.raw`
+Newtonian Viscous Shear|Viscous shear|τₓᵧ = μ du/dy|\\tau_{xy}=\\mu\\,du/dy|continuum|Parallel layers of a Newtonian fluid move at different speeds in simple shear.|Dynamic viscosity μ and kinematic viscosity ν = μ/ρ have different units.|Viscosity||mit|Newtonian fluid shear stress velocity gradient
+Reynolds Number & Pipe Flow Transition|Pipe Reynolds number|Reᴰ = ρUD/μ = UD/ν|\\mathrm{Re}_D=\\rho UD/\\mu=UD/\\nu|continuum|In a circular pipe compare inertial and viscous effects using mean speed U and diameter D.|Pipe transition thresholds depend on disturbances. They cannot be applied unchanged to a flat plate.|Reynolds_number||mit|Reynolds number laminar turbulent pipe transition
+Darcy–Weisbach Friction Loss|Pipe friction loss|Δp = fᴰ(L/D)ρU²/2|\\Delta p=f_D\\frac{L}{D}\\frac{\\rho U^2}{2}|continuum|Distributed friction causes a pressure drop along a straight horizontal constant-diameter pipe.|The Darcy factor is four times the Fanning factor. In general the factor changes with Reynolds number.|Darcy–Weisbach_equation||mit|Darcy Weisbach pipe friction Moody chart
+`);
+  expanded('creeping-flow','fluids','Hagen–Poiseuille & Stokes’ Drag',
+    'Poiseuille law|viscous resistance|capillary flow|Stokes law|creeping flow|terminal velocity|sphere drag',
+    ['viscous-flow'],books.viscosity,String.raw`
+Parabolic Velocity in a Circular Pipe|Poiseuille profile|u(r) = Δp(R²−r²)/(4μL)|u(r)=\\frac{\\Delta p}{4\\mu L}(R^2-r^2)|continuum|A constant pressure gradient drives fully developed laminar flow in a circular tube with no slip.|The centerline speed is twice the cross-sectional mean.|Hagen–Poiseuille_equation||mit|Fully developed laminar pipe flow profile
+Hagen–Poiseuille Hydraulic Resistance|Capillary resistance|Δp/Q = 8μL/(πR⁴)|\\frac{\\Delta p}{Q}=\\frac{8\\mu L}{\\pi R^4}|continuum|A narrow cylindrical capillary resists steady laminar flow of a Newtonian liquid.|Resistance increases with length and decreases as the fourth power of radius.|Hagen–Poiseuille_equation||mit|Hagen Poiseuille hydraulic resistance
+Stokes’ Drag & Terminal Settling|Stokes drag|Fᴅ = 6πμaU  •  Uₜ = 2a²(ρₛ−ρ𝒻)g/(9μ)|F_D=6\\pi\\mu aU,\\quad U_t=\\frac{2a^2(\\rho_s-\\rho_f)g}{9\\mu}|continuum|An isolated rigid sphere settles slowly in a viscous fluid at very small particle Reynolds number.|Use the sphere radius a and the density difference. Buoyancy still acts at terminal speed.|Stokes%27_law||mit|Stokes drag terminal settling velocity creeping flow
+`);
+  expanded('navier-stokes','fluids','Navier–Stokes & Boundary Layers',
+    'Navier Stokes equations|material acceleration|viscous diffusion|Couette flow|no slip|Blasius boundary layer|flat plate flow',
+    ['viscous-flow','vector-calculus'],books.viscosity,String.raw`
+Incompressible Navier–Stokes Momentum Balance|Navier Stokes momentum|ρ(∂u/∂t + (u·∇)u) = −∇p + μ∇²u + ρg  •  ∇·u = 0|\\rho(\\partial_t\\mathbf u+(\\mathbf u\\cdot\\nabla)\\mathbf u)=-\\nabla p+\\mu\\nabla^2\\mathbf u+\\rho\\mathbf g,\\quad \\nabla\\cdot\\mathbf u=0|continuum|A constant-density Newtonian fluid with constant viscosity responds to pressure, viscous and body forces.|Steady flow eliminates the local time derivative but may still have convective acceleration.|Navier–Stokes_equations||mit|Incompressible Navier Stokes momentum equation
+No-Slip Walls & Plane Couette Flow|Plane Couette flow|u(y) = Uy/H  •  τ = μU/H|u(y)=Uy/H,\\quad\\tau=\\mu U/H|continuum|A moving plate shears a liquid above a stationary parallel wall without a streamwise pressure gradient.|No slip sets the fluid speed equal to the local wall speed, which can be nonzero.|Couette_flow||mit|Plane Couette flow moving plate
+Blasius Laminar Boundary Layer|Blasius thickness|δ₉₉ ≈ 5x/√Reₓ = 5√(νx/U∞)|\\delta_{99}\\approx 5x/\\sqrt{\\mathrm{Re}_x}=5\\sqrt{\\nu x/U_\\infty}|continuum|A uniform external stream develops an attached laminar boundary layer on a smooth flat plate at zero pressure gradient.|Use distance from the leading edge for the local Reynolds number. The 99% thickness differs from displacement thickness.|Blasius_boundary_layer||mit|Blasius flat plate laminar boundary layer
+`);
+
   // Parallel to the original case order. Explicit TeX keeps notation, units and grouping intentional.
   const legacyLatex = String.raw`
 a\sin\theta=m\lambda,\quad\theta_1\simeq1.22\lambda/D|d\sin\theta=m\lambda|2d\sin\theta=n\lambda|F=a^2/(\lambda L)
@@ -758,12 +805,15 @@ B_\nu=(2h\nu^3/c^2)/(e^{h\nu/(k_BT)}-1)|\lambda_{\max}T\simeq2.898\times10^{-3}\
   function replaceReading(topicId,index,reading) {
     const resource = catalog.find(topic => topic.id === topicId).cases[index].resources.find(item => item.kind === 'book');
     const [source,title,url,author] = reading;
-    Object.assign(resource,{source,title,url,author,citation:author + '. ' + source + '. ' + title + '.'});
+    Object.assign(resource,{source,title,url,author,citation:author.replace(/\.$/,'') + '. ' + source + '. ' + title + '.'});
   }
   replaceReading('fission-fusion',0,openstax(3,'10-2','nuclear-binding-energy','Nuclear Binding Energy'));
   replaceReading('fission-fusion',2,openstax(3,'10-6','nuclear-fusion','Nuclear Fusion'));
   replaceReading('nuclear-decay',2,openstax(3,'10-4','nuclear-reactions','Nuclear Reactions'));
   replaceReading('interference',2,openstax(3,'3-5','the-michelson-interferometer','The Michelson Interferometer'));
+
+  replaceReading('hydrostatics',1,openstax(1,'14-3','pascals-principle-and-hydraulics','Pascal’s Principle and Hydraulics'));
+  replaceReading('hydrostatics',2,openstax(1,'14-4','archimedes-principle-and-buoyancy','Archimedes’ Principle and Buoyancy'));
 
   const openstaxDownloads = [
     'University_Physics_Volume_1_-_WEB.pdf',

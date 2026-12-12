@@ -593,3 +593,43 @@ progress::-moz-progress-bar { background:var(--course,var(--accent)); }
   .concept-bridge button { width:100%; }
   .practice-record details { flex-basis:100%; }
 }
+
+/* Local AI prompt builder */
+[data-color=fluids] { --tone:#08799e; }
+.prompt-dock { grid-column:1/-1; background:linear-gradient(120deg,color-mix(in srgb,var(--accent-tint) 50%,var(--surface)),var(--surface) 60%); }
+.prompt-head,.prompt-head h3,.context-switch,.prompt-modes button { display:flex; gap:10px; align-items:center; }
+.prompt-head { justify-content:space-between; flex-wrap:wrap; }
+.prompt-head h3 svg { width:24px; height:24px; color:var(--accent); }
+.context-switch { border-radius:40px; padding:8px 13px; cursor:pointer; position:relative; font-size:13px; font-weight:550; background:var(--surface); border:1px solid var(--border); }
+.context-switch input { position:absolute; opacity:0; }
+.context-switch:focus-within { outline:2px solid var(--accent); outline-offset:2px; }
+.context-switch span { width:32px; height:19px; flex:none; border-radius:14px; background:var(--subtle); padding:3px; }
+.context-switch span::before { content:""; display:block; background:var(--surface); width:13px; height:13px; border-radius:50%; }
+.context-switch input:checked + span { background:var(--accent); }
+.context-switch input:checked + span::before { transform:translateX(13px); }
+.prompt-modes { margin:19px 0; display:grid; gap:10px; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.prompt-modes button { border:1px solid var(--border); background:var(--surface); color:var(--muted); padding:12px 14px; border-radius:11px; font-size:14px; font-weight:600; text-align:left; line-height:1.4; }
+.prompt-modes svg { width:21px; height:21px; }
+.prompt-modes button:hover { border-color:var(--accent); }
+.prompt-modes [aria-pressed=true] { color:var(--accent); background:var(--accent-tint); border-color:var(--accent); }
+.prompt-body { border:1px solid var(--border); background:var(--surface); border-radius:12px; }
+.prompt-body .prompt-head { padding:10px 16px; border-bottom:1px solid var(--border); font-weight:650; }
+.prompt-body button,.queue-overview button { font-size:13px; min-width:132px; }
+.prompt-head button.copied { color:var(--sim); background:var(--sim-bg); border-color:var(--sim); }
+#prompt-preview { display:block; width:100%; min-height:190px; color:var(--text); font:15px/1.6 var(--sans); border-radius:0 0 12px 12px; padding:14px 18px; background:transparent; resize:vertical; border:none; overflow-wrap:anywhere; }
+.prompt-dock > p { margin-top:9px; color:var(--muted); font-size:13px; }
+.queue-overview .prompt-head { margin-bottom:5px; gap:4px; }
+.queue-overview button { color:var(--accent); }
+@media(max-width:1000px) {
+  .prompt-modes { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:600px) {
+  .prompt-head h3 { font-size:18px; }
+  .context-switch { font-size:12px; padding:8px 10px; gap:7px; }
+  .prompt-modes { margin:14px 0; gap:7px; }
+  .prompt-modes button { flex-direction:column; align-items:flex-start; gap:6px; font-size:13px; padding:10px; }
+  .prompt-body .prompt-head { padding:9px; font-size:12px; gap:4px; }
+  .prompt-body button,.queue-overview button { font-size:12px; min-width:112px; padding:0 7px; gap:5px; }
+  .queue-overview h3 { font-size:14px; }
+  #prompt-preview { padding:12px; font-size:16px; }
+}

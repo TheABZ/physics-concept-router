@@ -8,7 +8,7 @@ window.PhysicsQuestionBank = (() => {
     'Choose the equation', 'Scaling & dimensions', 'Numerical applications', 'Solve for an unknown',
     'Changing two parameters', 'Sensitivity & uncertainty'
   ];
-  const codes = {em:'EM',waves:'OW',quantum:'QM',mechanics:'CM',thermo:'TM',solid:'SS',math:'MM',geo:'GE',comp:'CN',astro:'AN'};
+  const codes = {em:'EM',waves:'OW',quantum:'QM',mechanics:'CM',thermo:'TM',solid:'SS',math:'MM',geo:'GE',comp:'CN',fluids:'FD',astro:'AN'};
   const caseOrder = {
     em: 'changing-magnetic-flux motional-emf transformer-ratio divergence-laws displacement-current electromagnetic-waves point-charge-fields gaussian-surfaces dipole-fields node-currents loop-voltages rc-transients parallel-plates capacitor-networks capacitor-energy',
     waves: 'far-field-apertures gratings-spectra bragg-x-ray-diffraction fresnel-near-field double-slit thin-films interferometry linear-polarizers brewster-angle jones-vectors reflection refraction critical-angle mechanical-resonance damped-response electrical-resonance string-modes air-columns drum-modes acoustic-doppler light-doppler-shift mach-cone',
@@ -19,6 +19,7 @@ window.PhysicsQuestionBank = (() => {
     math: 'gradient divergence-theorem stokes-theorem fourier-coefficients fourier-integral parseval-identity delta-source poisson-green-s-function causal-convolution legendre-equation bessel-equation bessel-zeros weighted-eigenproblem weighted-inner-product spectral-inverse index-contraction metric-transformation cauchy-stress analytic-contour residue-theorem jordan-semicircle',
     geo: 'wenner-array schlumberger-geometry dipole-geometry p-wave-speed s-wave-speed surface-wave-dispersion slab-gravity vertical-gravity-anomaly dipole-far-field darcy-discharge intrinsic-permeability groundwater-diffusion conductive-heat-flux thermal-penetration-length thermal-p-clet-number',
     comp: 'euler-step rk4-step euler-stability-test sample-mean importance-weights acceptance-probability cubic-restoring-force forced-nonlinear-motion duffing-equilibria lyapunov-exponent logistic-iteration lorenz-equations discrete-fourier-transform nyquist-condition bin-spacing symplectic-euler-step verlet-recurrence symplectic-condition',
+    fluids: 'hydrostatic-pressure hydraulic-lift buoyant-force mass-flow-rate junction-flow local-continuity torricelli-speed venturi-discharge pitot-speed viscous-shear pipe-reynolds-number pipe-friction-loss poiseuille-profile capillary-resistance stokes-drag navier-stokes-momentum plane-couette-flow blasius-thickness',
     astro: 'stellar-pressure-gradient enclosed-mass-gradient luminosity-gradient cosmological-redshift redshifted-blackbody low-redshift-distance radioactive-half-life branching-fraction microscopic-cross-section mass-defect fission-q-value thermal-reaction-rate reaction-kinematics beta-decay-flavor beta-decay-bookkeeping spin-observable vacuum-oscillation-probability msw-resonance',
   };
 
@@ -223,6 +224,28 @@ window.PhysicsQuestionBank = (() => {
 15|At fixed sampling rate, what happens to DFT bin spacing when the record length in samples doubles?|It halves|It doubles|It quadruples|It stays fixed|Bin spacing equals sampling rate divided by sample count. Doubling the count halves that spacing.
 17|With zero acceleration, what does position Verlet predict for successive displacements at equal time steps?|They are equal|They double|They alternate in sign|They must vanish|The acceleration term drops out of the recurrence. Rearranging gives xₙ₊₁ − xₙ = xₙ − xₙ₋₁.
 `,
+    fluids: `
+1|Which quantity determines the extra pressure at a point in still water of fixed density under uniform gravity?|Vertical depth below the free surface|Volume of water in the tank|Width of the container|Length of the sloping wall|A vertical column balances its weight against the pressure difference across it. Dividing by area leaves ρgh, independent of vessel shape.
+2|An ideal hydraulic lift multiplies the input force by five. How far does the output piston move when the input travels 10 cm?|2 cm|50 cm|10 cm|5 cm|A fivefold force gain requires five times the output piston area relative to the input. Equal displaced volumes reduce the travel to 10/5 = 2 cm.
+3|A block floats freely in still water. Which force balances its weight?|The weight of the displaced water acting as buoyancy|The weight of all water in the tank|A downward buoyant force|The horizontal pressure force|Submerged surfaces experience an upward resultant equal to the displaced liquid’s weight. Floating at rest requires that resultant to balance gravity.
+4|Which speed belongs in the uniform-density mass flow expression through an opening with a nonuniform velocity profile?|Area-averaged normal velocity|Maximum speed anywhere|Speed parallel to the opening|Speed at its edge alone|Only normal velocity transports fluid through the area. Integrating this component and dividing by area gives the required mean.
+5|A steady water junction receives 9 L/s and sends 6 L/s into one of two exits. What is the other discharge?|3 L/s|15 L/s|9 L/s|1.5 L/s|With no storage or leaks, the outlet volume rates sum to the inlet rate. Subtract 6 from 9 to find 3 L/s.
+6|Which local condition expresses incompressibility of a differentiable velocity field?|Zero velocity divergence|Zero velocity curl|Uniform velocity everywhere|Zero material acceleration|Divergence measures fractional volume expansion. A material element keeping constant volume must have zero divergence.
+7|Why can a jet from a tank accelerate even with atmospheric pressure at both surface and exit?|Gravitational head becomes kinetic head|The atmosphere supplies extra pressure only at the surface|Density must increase|The outlet creates energy|The pressure terms cancel in the streamline energy balance. The drop in elevation supplies the exit kinetic energy.
+8|An ideal horizontal Venturi throat has half the inlet area. How does its static pressure compare with the inlet?|Lower|Higher|Equal|Necessarily zero|At fixed flow the speed doubles in the throat. Bernoulli’s equation requires a lower static pressure to supply the larger kinetic term.
+9|Which two pressures are compared to infer speed in a low-Mach-number Pitot–static probe?|Stagnation and local static|Two identical stagnation readings|Vapor and atmospheric|Static and vapor|The forward port stops the fluid while the side ports sense static pressure. Subtraction isolates the dynamic pressure ρv²/2.
+10|On a plot of Newtonian shear stress against velocity gradient, what does the slope represent?|Dynamic viscosity|Kinematic viscosity|Density|Volume flow rate|Simple shear obeys τ = μ du/dy. Dividing the change in stress by the change in gradient yields μ.
+3|A rigid sealed sphere is fully immersed and moved deeper in a uniform incompressible liquid. How does buoyancy change?|It stays constant|It doubles at twice the depth|It drops to zero|It rises with absolute pressure|The pressure rises on all sides but the displaced volume stays fixed. Archimedes’ force depends on that volume and the unchanged liquid density.
+6|A steady incompressible planar velocity field has ∂u/∂x = 4 s⁻¹. What must ∂v/∂y equal?|−4 s⁻¹|4 s⁻¹|0 s⁻¹|2 s⁻¹|The two planar derivatives must sum to zero. The y contribution must cancel the positive x derivative.
+8|As throat area approaches inlet area at fixed discharge in an ideal horizontal Venturi, what happens to the static pressure difference?|It approaches zero|It tends to infinity|It must become negative|It tends to the inlet dynamic pressure|Continuity makes the two speeds approach equality. Their kinetic energy difference and hence the pressure drop vanish.
+11|Which pipe Reynolds number is most consistent with ordinary fully developed laminar water flow?|500|5000|15000|80000|Typical pipe transition starts near Reynolds number 2300. Only 500 lies far below the transition range.
+12|At fixed pipe geometry and fixed Darcy friction factor, what happens to friction loss if mean speed doubles?|It quadruples|It doubles|It halves|It stays fixed|The specified friction factor and length ratio remain unchanged. The kinetic pressure factor increases as the square of speed.
+13|In fully developed laminar circular-pipe flow, where is the radial derivative of axial speed zero?|On the centerline|At the wall only|Halfway to the wall only|Everywhere|The axial speed is proportional to R² − r². Differentiating gives a slope proportional to −r that vanishes on the axis.
+14|Which change halves hydraulic resistance in an ideal Poiseuille tube with all other parameters fixed?|Halving its length|Halving its radius|Doubling its length|Doubling its viscosity|Resistance varies directly with length and viscosity and inversely with the fourth power of radius. Only the shorter tube reduces resistance by exactly half.
+15|At terminal settling speed in the Stokes regime, what is the net force on a falling sphere?|Zero|Its weight|The drag force alone|Its weight plus buoyancy magnitudes|Terminal speed means acceleration has vanished. Viscous drag and buoyancy together balance the weight.
+16|In steady incompressible flow, which term can still produce material acceleration when velocity varies along a streamline?|Convective acceleration|The local time derivative|A change in parcel density|A uniform pressure with no gradient|Steadiness removes the partial time derivative. A moving parcel still samples spatial changes through (u·∇)u.
+17|Both walls of a steady plane Couette flow move together at speed U with no pressure gradient. What is the shear stress?|Zero|μU/H|2μU/H|Infinite|No slip sets equal velocities at the two walls. A uniform profile has zero gradient and therefore zero Newtonian shear stress.
+`,
     astro: `
 1|What balances gravity inside a nonrotating star in hydrostatic equilibrium?|An outward force from the pressure gradient|Uniform pressure alone|Orbital recession|Neutrino oscillations|Gravity pulls matter inward. Pressure decreasing outward produces the opposing force per volume.
 2|Why does the spherical mass equation contain 4πr²?|It is the area of the shell|It is the enclosed volume|It is a gravitational constant|It is the central density|A thin shell has volume equal to surface area times thickness. Multiplying by density gives its contribution to enclosed mass.
@@ -359,6 +382,18 @@ window.PhysicsQuestionBank = (() => {
 15|A uniformly sampled signal has N samples, with no zero padding.|DFT bin spacing,Hz|sampling frequency,Hz,2400|sample count N,,600|1|1,-1|Δf = fₛ/N
 17|Position Verlet advances a particle under constant positive acceleration. Consider the second difference xₙ₊₁ − 2xₙ + xₙ₋₁.|position second difference,m|time step,s,0.1|acceleration,m/s²,8|1|2,1|Δ²x = h²a
 `,
+    fluids: `
+1|A stationary liquid column is subject to g = 9.81 m/s².|gauge pressure,Pa|liquid density,kg/m³,1000|depth,m,3|9.81|1,1|p − p₀ = ρgh
+2|An ideal hydraulic lift has input piston area 5 cm² with both pistons at equal height.|output force,N|input force,N,50|output area,cm²,40|0.2|1,1|F₂ = F₁A₂/A₁ = F₁A₂/5 for areas in cm²
+3|A submerged object displaces liquid under g = 9.81 m/s².|buoyant force,N|displaced volume,L,4|liquid density,kg/m³,800|0.00981|1,1|Fᵦ = ρgV = 0.00981 V(L)ρ in newtons
+4|A uniform stream crosses a 0.02 m² opening normally.|mass flow rate,kg/s|speed,m/s,3|fluid density,kg/m³,900|0.02|1,1|ṁ = ρUA = 0.02 Uρ
+9|A correctly aligned Pitot tube samples a low-speed incompressible stream.|dynamic pressure,Pa|stream speed,m/s,10|density,kg/m³,1.2|0.5|2,1|p₀ − p = ρv²/2
+11|Water of kinematic viscosity 10⁻⁶ m²/s flows in a circular pipe.|Reynolds number,,|mean speed,m/s,0.1|pipe diameter,m,0.02|1000000|1,1|Re = UD/ν = 10⁶ UD
+14|A circular capillary carries fully developed laminar flow at fixed pressure drop and viscosity. Use πΔp/(8μ) = 100 s⁻¹.|volume flow rate,m³/s|tube radius,m,0.002|tube length,m,0.4|100|4,-1|Q = πΔp R⁴/(8μL) = 100 R⁴/L
+15|A sphere moves slowly through a viscous liquid of dynamic viscosity 1 Pa s at particle Reynolds number much less than one. Use π ≈ 3.1416.|Stokes drag,N|sphere radius,m,0.001|slip speed,m/s,0.002|18.8496|1,1|Fᴅ = 6πμaU = 18.8496 aU
+17|A steady simple shear flow has one stationary plate, no pressure gradient and viscosity 0.05 Pa s.|wall shear stress,Pa|moving plate speed,m/s,0.6|plate gap,m,0.003|0.05|1,-1|τ = μU/H = 0.05 U/H
+18|Air with kinematic viscosity 1.5 × 10⁻⁵ m²/s flows over a smooth flat plate in the Blasius regime.|99% thickness,m|downstream distance,m,0.3|free stream speed,m/s,5|0.01936491673|0.5,-0.5|δ₉₉ ≈ 5√(νx/U∞) ≈ 0.019365 √(x/U∞)
+`,
     astro: `
 1|A shell in hydrostatic balance has fixed enclosed mass parameter Gm = 2 × 10¹⁸ m³/s².|pressure gradient magnitude,Pa/m|radius,10⁹ m,2|density,kg/m³,40|2|-2,1|∣dP/dr∣ = Gmρ/r² = 2ρ/r² in these units
 2|Consider a thin spherical stellar shell. Use 4π ≈ 12.57.|mass gradient,10¹⁸ kg/m|radius,10⁹ m,3|local density,kg/m³,5|12.57|2,1|dm/dr = 4πr²ρ
@@ -410,6 +445,10 @@ window.PhysicsQuestionBank = (() => {
     comp: [
       '10|In δ(t) = δ₀ exp(λt) with time measured in seconds, which unit belongs to λ?|s⁻¹|s|s²|m/s|The separation ratio is an exponential with dimensionless argument. Multiplying λ by seconds must cancel the time unit.',
       '15|A record lasts T seconds and contains N equally spaced samples covering N sample intervals. Which expression has dimensions of frequency and gives DFT bin spacing?|1/T|T/N|T|N²|The sample rate is N/T. Dividing by the sample count gives 1/T with units of hertz.'
+    ],
+    fluids: [
+      '7|Which SI unit is common to every term of Bernoulli’s equation when expressed as head?|m|Pa|m/s|N|Divide pressure by specific weight to obtain length. The velocity head v²/(2g) and elevation also have units of length.',
+      '10|Which SI unit does dynamic viscosity carry in a Newtonian shear law?|Pa s|m²/s|Pa/s|N m|Shear stress is in pascals and the velocity gradient has units of inverse seconds. Dividing stress by the gradient gives pascal seconds.'
     ],
     astro: [
       '6|In the low-redshift relation cz = H₀d, what are the dimensions of H₀?|Inverse time|Speed|Length|Inverse length|Redshift is dimensionless, so cz is a speed. Dividing by distance cancels length and leaves inverse time.',

@@ -11,7 +11,7 @@ function createPhysicsViews({catalog, domains, regimeNames, esc, normalize, copy
   })));
   const mapGroups = [
     ['Mathematical Foundations',topic => topic.domain === 'math'],
-    ['Classical & EM',topic => ['mechanics','em'].includes(topic.domain)],
+    ['Mechanics, Fluids & EM',topic => ['mechanics','em','fluids'].includes(topic.domain)],
     ['Waves & Optics',topic => topic.domain === 'waves'],
     ['Quantum & Statistical',topic => ['quantum','thermo'].includes(topic.domain)],
     ['Applied / Modern',topic => ['solid','geo','comp','astro'].includes(topic.domain)]
@@ -215,7 +215,7 @@ function createPhysicsViews({catalog, domains, regimeNames, esc, normalize, copy
       '<progress aria-label="Questions completed" max="'+list.length+'" value="'+done+'"></progress>';
   }
   function practiceHome() {
-    return heading('QUICK SELF-CHECK','Practice Bank','1,000 questions across 10 courses. Choose a course to start or continue.')+
+    return heading('QUICK SELF-CHECK','Practice Bank','1,100 questions across 11 courses. Choose a course to start or continue.')+
       '<div class="bank-grid">'+courseIds.map(id=>
         '<button type="button" class="course-card bank-course" data-color="'+id+'" data-practice-route="quiz/'+id+'">'+
         '<span class="course-icon">'+icon(id)+'</span><span class="course-art">'+PhysicsArt.tile(id)+'</span>'+

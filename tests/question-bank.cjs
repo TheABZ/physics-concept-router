@@ -38,14 +38,14 @@ for (const [course,questions] of Object.entries(courses)) {
     coverage.add(q.route);
   }
 }
-assert.equal(ids.size,1000);
-assert.equal(coverage.size,184);
+assert.equal(ids.size,1100);
+assert.equal(coverage.size,202);
 assert.equal(coverage.size,routes.size);
-console.log('Verified 1,000 distinct questions, 100 sets and all 184 routes.');
+console.log('Verified 1,100 distinct questions, 110 sets and all 202 routes.');
 
 // Independent spot checks of the answer key and unit conversions.
 for (const [id,answer] of Object.entries({
-  'EM-061':'88.5 pA', 'OW-002':'Bragg X-Ray Crystal Diffraction',
+  'FD-061':'54 kg/s', 'EM-061':'88.5 pA', 'OW-002':'Bragg X-Ray Crystal Diffraction',
   'QM-062':'3.315 fJ', 'CM-029':'Zero', 'TM-061':'99.768 kPa',
   'SS-025':'3.53', 'MM-063':'72', 'GE-068':'251.32 Ω m',
   'CN-090':'0.16667', 'AN-071':'0.0015 s⁻¹'

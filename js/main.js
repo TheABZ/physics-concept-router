@@ -3,6 +3,8 @@
 const {catalog, domains, summaries, levels, regimeNames, openstaxDownloads, mitNotes} = window.PhysicsCatalog;
 const $ = selector => document.querySelector(selector);
 const icons = {
+  spark:'<path d="M10 3q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6M19 16v5m-2.5-2.5h5"/>',
+  fluids:'<path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13ZM8 15a4 4 0 0 0 4 4"/>',
   lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
   unlock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2m-3.5 9v3"/>',
   edit:'<path d="m15 5 4 4M5 19l4-.5L20 7l-3-3L6 15z"/>',
@@ -509,6 +511,62 @@ function readingDownloads() {
       link({label:'Publisher page',url:book.publisher}) + '</div>').join('') +
     '</div><div><h4>MIT OpenCourseWare PDFs</h4>' + mitNotes.map(link).join('') + '</div></div></details>';
 }
+// Keep the chosen mode when pinning or filtering the current workspace.
+const promptState = {key:'',mode:'derive',include:true};
+function promptDock(topic,section) {
+  const key = caseKey(topic,section);
+  if (promptState.key!==key) Object.assign(promptState,{key,mode:'derive',include:true});
+  const modes = PhysicsPrompts.modes.map(({id,label,icon:name})=>
+    '<button type="button" data-prompt-mode="'+id+'" aria-pressed="'+(promptState.mode===id)+'">'+
+    icon(name)+'<span>'+esc(label)+'</span></button>').join('');
+  return '<section class="prompt-dock panel" aria-labelledby="prompt-title">'+
+    '<div class="prompt-head"><h3 id="prompt-title">'+icon('spark')+'Copy AI Study Prompt</h3>'+
+    '<label class="context-switch"><input type="checkbox" id="prompt-context" role="switch"'+(promptState.include?' checked':'')+
+    '><span></span>Include Equation &amp; Textbook Context</label></div>'+
+    '<div role="group" class="prompt-modes" aria-label="Study prompt mode">'+modes+'</div>'+
+    '<div class="prompt-body"><div class="prompt-head"><label for="prompt-preview">Prompt preview</label>'+
+    '<button class="button primary" type="button" data-copy-prompt aria-live="polite">'+icon('copy')+'Copy Prompt</button></div>'+
+    '<textarea id="prompt-preview" readonly spellcheck="false">'+esc(PhysicsPrompts.build(topic,section,promptState.mode,promptState.include))+
+    '</textarea></div><p>Paste into your preferred AI tutor. Nothing is sent automatically.</p></section>';
+}
+function refreshPrompt() {
+  const {topic,index} = state;
+  for (const option of workspace.querySelectorAll('[data-prompt-mode]')) {
+    option.setAttribute('aria-pressed',String(option.dataset.promptMode===promptState.mode));
+  }
+  const preview = $('#prompt-preview');
+  preview.value = PhysicsPrompts.build(topic,topic.cases[index],promptState.mode,promptState.include);
+  preview.scrollTop = 0;
+  resetCopyButton(workspace.querySelector('[data-copy-prompt]'));
+}
+function resetCopyButton(button) {
+  clearTimeout(button.copyTimer);
+  button.classList.remove('copied');
+  button.innerHTML = icon('copy')+'Copy Prompt';
+}
+async function copyPrompt(button,value) {
+  if (!await copy(value,false) || !button.isConnected) return;
+  if (button.hasAttribute('data-copy-prompt') && value!==$('#prompt-preview').value) return;
+  resetCopyButton(button);
+  button.classList.add('copied');
+  button.innerHTML = icon('check')+'Copied!';
+  button.copyTimer = setTimeout(()=>resetCopyButton(button),2000);
+}
+workspace.addEventListener('change',event=>{
+  if (event.target.id!=='prompt-context') return;
+  promptState.include = event.target.checked;
+  refreshPrompt();
+});
+workspace.addEventListener('click',event=>{
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.dataset.promptMode) {
+    promptState.mode = button.dataset.promptMode;
+    refreshPrompt();
+  }
+  if (button.hasAttribute('data-copy-prompt')) copyPrompt(button,$('#prompt-preview').value);
+});
+
 function dock(topic,section) {
   const pinned = state.queue.includes(caseKey(topic,section));
   const labels = {book:'Open Textbook / Free PDF',video:'Watch Video Explanation',paper:'Read Reference Paper',sim:'Launch Simulation'};
@@ -525,7 +583,7 @@ function dock(topic,section) {
     esc(guide) + '</p></div><button type="button" class="action pin-button" data-pin aria-pressed="' + pinned + '">' +
     icon(pinned ? 'check' : 'plus') + (pinned ? 'In Study Queue' : 'Add to Study Queue') +
     '</button><button type="button" class="action" data-case-sheet="' + state.index + '">' +
-    icon('download') + 'Download Offline Sheet</button></aside>';
+    icon('download') + 'Download Offline Sheet</button></aside>' + promptDock(topic,section);
 }
 function renderConcept() {
   const topic = state.topic;
@@ -637,7 +695,7 @@ function citation(resource, format = 'Markdown', number = 1) {
   const label = (resource.citation || resource.title).replace(/[\[\]\\]/g,'\\$&').replace(/\s+/g,' ').trim();
   return '- [' + label + '](<' + url + '>)';
 }
-async function copy(value) {
+async function copy(value,notify = true) {
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(value);
@@ -653,8 +711,12 @@ async function copy(value) {
       returnFocus?.focus();
       if (!copied) throw new Error('Copy unavailable');
     }
-    announce('Copied to clipboard.');
-  } catch { announce('Clipboard access is unavailable in this browser.'); }
+    if (notify) announce('Copied to clipboard.');
+    return true;
+  } catch {
+    announce('Clipboard access is unavailable in this browser.');
+    return false;
+  }
 }
 function updateQueue(key) {
   if (!caseIndex.has(key)) return;
@@ -682,7 +744,9 @@ function renderQueue() {
     minutes += studyMinutes(section);
     distribution.set(topic.domain,(distribution.get(topic.domain) || 0) + 1);
   }
-  queue.innerHTML = '<div class="queue-overview"><h3>About ' + minutes + ' min</h3><p>' + state.queue.length +
+  queue.innerHTML = '<div class="queue-overview"><div class="prompt-head"><h3>About ' + minutes + ' min</h3>' +
+    '<button type="button" class="button" data-queue-prompt aria-live="polite" title="Copy a combined AI study session for all pinned cases">' +
+    icon('copy') + 'Copy Prompt</button></div><p>' + state.queue.length +
     (state.queue.length === 1 ? ' case in your study pack' : ' cases in your study pack') + '</p><ul class="queue-distribution">' +
     [...distribution].map(([domain,count]) => '<li>' + esc(domains[domain]) + ' <strong>' + count + '</strong></li>').join('') +
     '</ul></div><ol class="queue-list">' + state.queue.map(key => {
@@ -694,6 +758,11 @@ function renderQueue() {
 }
 $('#open-queue').addEventListener('click', () => { renderQueue(); queueDialog.showModal(); });
 queueDialog.addEventListener('click',event => {
+  const promptButton = event.target.closest('[data-queue-prompt]');
+  if (promptButton) {
+    const entries = state.queue.map(key=>caseIndex.get(key));
+    return copyPrompt(promptButton,PhysicsPrompts.session(entries));
+  }
   const remove = event.target.closest('[data-queue-remove]');
   if (remove) {
     updateQueue(remove.dataset.queueRemove);

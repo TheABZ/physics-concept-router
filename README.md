@@ -1,6 +1,6 @@
 # Physics Concept Router
 
-Physics Concept Router is a dependency-free static reference desk for physics students. It covers **61 concepts and 184 distinct sub-cases** across ten domains, with equations, assumptions, common traps, lectures, textbook citations, open references, and simulations where applicable.
+Physics Concept Router is a dependency-free static reference desk for physics students. It covers **67 concepts and 202 distinct sub-cases** across 11 Course Folders, with equations, assumptions, common traps, lectures, textbook citations, open references, and simulations where applicable.
 
 [Open the live app on GitHub Pages](https://theabz.github.io/physics-concept-router/)
 
@@ -10,14 +10,37 @@ From the repository root, run `python3 -m http.server 3000` and open the served 
 
 ## Study views
 
-- **Course Library** groups the 61 topics into ten course folders. Open a topic to compare sub-cases, then choose one for the governing equation, explanation and worked example. Bookmark a case or use the browser Back button to return to its topic.
-- **Action Dock** opens the textbook, video, reference and simulation, pins a case or downloads a sheet. Each simulation has a two-sentence guide. The 80 linked applets require a connection. The other 104 cases use built-in interactive equation plots that work offline.
+- **Course Library** groups the 67 topics into 11 course folders. Open a topic to compare sub-cases, then choose one for the governing equation, explanation and worked example. Bookmark a case or use the browser Back button to return to its topic.
+- **Action Dock** opens the textbook, video, reference and simulation, pins a case or downloads a sheet. Each simulation has a two-sentence guide. The 80 linked applets require a connection. The original 104 offline simulations and 18 new fluid models provide 122 interactive equation plots that work offline.
 - **Global search** matches course names, topics, aliases, equations and individual sub-cases from any view. Unlisted searches query OpenAlex anonymously and offer targeted source searches when it is unavailable.
-- **Prerequisite Map** traces the dependencies of all 61 concepts across five physics pillars. Scroll or zoom to explore and select a node to open its concept.
-- **Formula Index** searches all 184 equations and filters by domain or regime. Copy Unicode or LaTeX or jump to the full case.
-- **[Quick Self-Check](https://theabz.github.io/physics-concept-router/#quiz)** opens a 1,000-question practice bank with 100 numbered questions in each of the ten course folders.
+- **Prerequisite Map** traces the dependencies of all 67 concepts across five physics pillars. Scroll or zoom to explore and select a node to open its concept.
+- **Formula Index** searches all 202 equations and filters by domain or regime. Copy Unicode or LaTeX or jump to the full case.
+- **[Quick Self-Check](https://theabz.github.io/physics-concept-router/#quiz)** opens the 1,100-question Practice Bank. Each of the 11 courses has 100 numbered questions.
 - **Study Queue** estimates study time and shows the topic distribution for pinned cases. Copy or download a Markdown or HTML study guide, APA or IEEE references, or a LaTeX BibTeX file. Curator attribution is on by default for study guides and can be toggled for each export.
 - **Resource backup** exports or merges your custom resources as JSON. The theme, queue, and custom resources are stored per browser and site.
+
+## Copy-Ready AI Study Prompt Dock
+
+Open any sub-case in any course. In **Copy AI Study Prompt**, choose a mode and read the live preview. **Copy Prompt** puts that exact text on the clipboard and shows **Copied!**. Paste it into your preferred tutor. The app builds prompts locally, including offline, and sends nothing to an AI service.
+
+| Mode | What the tutor is asked to do |
+| --- | --- |
+| First-Principles Derivation | Derive the relation from laws or postulates, state boundary conditions and approximations, and check dimensions and limits. |
+| Exam & Problem Drill (Easy → Hard) | Set three increasingly difficult problems and give worked solutions with unit checks and common mistakes. |
+| Physical Intuition & Comparison | Explain the mechanism, compare sibling cases and show when each applies in engineering or research. |
+| Lab / Simulation Exploration Guide | Plan a parameter sweep using the case’s applet or offline plot, predict graph shapes and test limiting regimes. |
+
+**Include Equation & Textbook Context** starts on for each new case. It adds the equation, applicability conditions, assumptions, limits, citation and textbook link. Switch it off for a shorter prompt that keeps the course, topic, case title, physical intuition and exam trap.
+
+Pin cases from any combination of courses and use **Study Queue → Copy Prompt** to create one session with full context for every pin, worked examples and a mixed self-check. This works alongside the existing study sheet and bibliography exports.
+
+Run `node tests/prompt-engine.cjs` to check all 808 case and mode combinations, the context switch and a combined session.
+
+## Fluid Dynamics
+
+[Open Fluid Dynamics](https://theabz.github.io/physics-concept-router/#course/fluids) for 18 sub-cases across six topics. Study hydrostatics and buoyancy, continuity and incompressible flow, Bernoulli’s principle and Venturi/Pitot measurements, viscous flow and Reynolds number, Hagen–Poiseuille flow and Stokes’ drag, and Navier–Stokes equations and boundary layers.
+
+[Practice Fluid Dynamics](https://theabz.github.io/physics-concept-router/#quiz/fluids) adds 100 questions (FD-001 through FD-100) to the original 1,000-question Practice Bank. Existing question IDs, progress and bookmarked mechanics cases remain valid.
 
 ## Practice Bank
 
@@ -56,8 +79,8 @@ In **Settings → Pages**, choose **Deploy from a branch**, then select **main**
 
 ## Offline study and curator editing
 
-Visit once over HTTPS (or local development on localhost) and wait for **Offline ready** in the footer. The service worker stores the app, including all 61 concepts, 184 sub-cases, 104 built-in simulations and 1,000 questions with worked solutions. External references and live searches still need a connection.
+Visit once over HTTPS (or local development on localhost) and wait for **Offline ready** in the footer. The service worker stores the app, including all 67 concepts, 202 sub-cases, the prompt engine, 122 built-in simulations and 1,100 questions with worked solutions. HTML, JavaScript and CSS load from the network first and fall back to the saved copies when offline. New workers take control once the updated assets are cached. Reload an already open tab to display the latest page. External references and live searches still need a connection.
 
 Use **Download Offline Sheet** on a case or in the Study Queue to save self-contained HTML. Open the saved file in any browser and use its print dialog to print or save as PDF. The packet includes equations, intuition, applicability limits, worked steps, pitfalls, and reference links.
 
-The footer lock enables Curator Mode for the current tab. The curator can add, edit, and remove local resources, and import or export a JSON backup. This is a browser UI gate on a public static site. Changes stay in local storage and do not publish to the shared catalog.
+To enable **Curator Mode** for the current tab, append `?curator=theabz` to the site URL before any `#` route, or select the footer lock and enter `THEABZ2026`. The curator can add, edit, and remove local resources, and import or export a JSON backup. This is a browser UI gate on a public static site. Changes stay in local storage and do not publish to the shared catalog.
