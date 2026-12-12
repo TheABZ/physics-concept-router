@@ -1,9 +1,9 @@
 'use strict';
 
-// Bump the version whenever a precached file changes.
+// Bump the version here and in index.html when precached files change.
 const scope = new URL(self.registration.scope);
-const prefix = 'physics-router:' + scope.pathname + ':';
-const cacheName = prefix + '2026-12-12-4';
+const legacyPrefix = 'physics-router:' + scope.pathname + ':';
+const cacheName = 'pcr-v4-194a4bf';
 const assetNames = [
   'fonts/inter.woff2', 'js/illustrations.js', 'js/models.js',
   'index.html', 'css/style.css', 'js/breakdowns.js', 'js/knowledge-base.js',
@@ -17,25 +17,56 @@ self.addEventListener('install',event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
     await cache.addAll([...assetURLs].map(url => new Request(url,{cache:'reload'})));
+    await self.skipWaiting();
   })());
 });
 
 self.addEventListener('activate',event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith(prefix) && key !== cacheName).map(key => caches.delete(key)));
+    // Other GitHub Pages projects can share this origin.
+    await Promise.all(keys.map(async key => {
+      if (key === cacheName) return;
+      if (key.startsWith(legacyPrefix) ||
+          (key.startsWith('pcr-v') && await caches.match(indexURL,{cacheName:key}))) {
+        await caches.delete(key);
+      }
+    }));
     await self.clients.claim();
   })());
 });
 
+async function networkFirst(event,key) {
+  const response = await fetch(event.request,{cache:'reload'}).catch(() => null);
+  if (response?.status === 200) {
+    const copy = response.clone();
+    event.waitUntil(caches.open(cacheName).then(cache => cache.put(key,copy))
+      .catch(() => { /* A storage failure should not block an online visit. */ }));
+  }
+  // Preserve the last working copy during outages and failed deployments.
+  const asset = response?.ok ? response : (await caches.match(key,{cacheName})) || response;
+  if (!asset) return Response.error();
+  // Prevent rapid reloads from reusing scripts and styles in the browser's
+  // memory cache without consulting this worker.
+  if (key === indexURL || !asset.ok) return asset;
+  const headers = new Headers(asset.headers);
+  headers.set('Cache-Control','no-store');
+  return new Response(asset.body,{status:asset.status,statusText:asset.statusText,headers});
+}
+
 self.addEventListener('fetch',event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  if (url.origin !== scope.origin) return;
+  if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
+  // Keep the original request for the network, but share one offline copy
+  // across asset versions, hash routes and the curator query parameter.
   url.search = '';
   url.hash = '';
-  const entry = url.href === scope.href || url.href === indexURL;
-  const key = event.request.mode === 'navigate' && entry ? indexURL : url.href;
+  const key = url.href === scope.href ? indexURL : url.href;
+  if (/\.(html|js|css)$/.test(key)) {
+    event.respondWith(networkFirst(event,key));
+    return;
+  }
   if (!assetURLs.has(key)) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
