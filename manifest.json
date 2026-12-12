@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Physics Concept Router",
+  "short_name": "Physics Router",
+  "description": "An offline physics reference library with formulas, worked examples, and study sheets.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c111b",
+  "theme_color": "#0c111b",
+  "icons": [
+    {"src": "./icons/router-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "./icons/router-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

@@ -34,3 +34,11 @@ In **Settings → Pages**, choose **Deploy from a branch**, then select **main**
 **Gabriel C. Unomah — CEO, THEABZBRAND**
 
 [GitHub · TheABZ](https://github.com/TheABZ) · [X · X.com/TheABZBRAND](https://x.com/TheABZBRAND) · [Telegram · @AnonymousBoliviaZica](https://t.me/AnonymousBoliviaZica) · [WhatsApp · +2348131010817](https://wa.me/2348131010817)
+
+## Offline study and curator editing
+
+Visit once over HTTPS (or local development on localhost) and wait for **Offline ready** in the footer. The service worker stores the app, including every concept, equation, and worked example. External references and live searches still need a connection.
+
+Use **Download Offline Study Sheet** on a case or in the Study Queue to save self-contained HTML. Open the saved file in any browser and use its print dialog to print or save as PDF. The packet includes equations, intuition, applicability limits, worked steps, pitfalls, and reference links.
+
+The footer lock enables Curator Mode for the current tab. The curator can add, edit, and remove local resources, and import or export a JSON backup. This is a browser UI gate on a public static site. Changes stay in local storage and do not publish to the shared catalog.

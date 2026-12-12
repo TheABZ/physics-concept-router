@@ -52,9 +52,9 @@ window.PhysicsCatalog = (() => {
     photo: openstax(3,'6-2','photoelectric-effect','Photoelectric Effect'),
     compton: openstax(3,'6-3','the-compton-effect','The Compton Effect'),
     bohr: openstax(3,'6-4','bohrs-model-of-the-hydrogen-atom','Bohr’s Model of the Hydrogen Atom'),
-    hydrogen: openstax(3,'8-2','the-hydrogen-atom','The Hydrogen Atom'),
+    hydrogen: openstax(3,'8-1','the-hydrogen-atom','The Hydrogen Atom'),
     tunnel: openstax(3,'7-6','the-quantum-tunneling-of-particles-through-potential-barriers','The Quantum Tunneling of Particles through Potential Barriers'),
-    schrodinger: openstax(3,'7-2','the-schrodinger-equation','The Schrödinger Equation'),
+    schrodinger: openstax(3,'7-3','the-schrodinger-equation','The Schrödinger Equation'),
     box: openstax(3,'7-4','the-quantum-particle-in-a-box','The Quantum Particle in a Box'),
     qho: openstax(3,'7-5','the-quantum-harmonic-oscillator','The Quantum Harmonic Oscillator'),
     uncertainty: feynman('III',16,'The Dependence of Amplitudes on Position'),
@@ -556,7 +556,6 @@ Position Verlet for Orbits|Verlet recurrence|qₙ₊₁ = 2qₙ−qₙ₋₁+h²
 Phase-Space Area Preservation|Symplectic condition|JᵀΩJ = Ω|J^{\mathsf T}\Omega J=\Omega|classical|A differentiable update preserves the canonical symplectic form when its Jacobian satisfies this identity.|In more than two phase dimensions, volume preservation alone is weaker than symplecticity.|symplectic||mit|Symplectic integrators phase space preservation
 `);
   const astroText = (chapter,url) => classic('Fraknoi, Morrison & Wolff','OpenStax Astronomy 2e',chapter,url);
-  const nuclearText = (chapter,url) => classic('Krane, K. S.','Introductory Nuclear Physics',chapter,url);
   expanded('stellar-structure','astro','Stellar Structure & Hydrostatic Equilibrium','stellar pressure|hydrostatic equilibrium|stellar luminosity|mass continuity|radiative gradient',['gravitation','thermodynamics','heat-transfer'],
     astroText('Ch. 16, The Sun: A Nuclear Powerhouse','https://openstax.org/books/astronomy-2e/pages/16-introduction'),String.raw`
 Hydrostatic Pressure Balance|Stellar pressure gradient|dP/dr = −Gm(r)ρ/r²|\frac{dP}{dr}=-\frac{Gm(r)\rho}{r^2}|continuum|A nonrotating, spherical star evolves slowly enough that pressure balances gravity locally.|Use enclosed mass below radius r rather than the total stellar mass.|Hydrostatic equilibrium||space|Stellar hydrostatic equilibrium
@@ -570,13 +569,13 @@ CMB Blackbody Temperature Scaling|Redshifted blackbody|T(z) = T₀(1+z)|T(z)=T_0
 Nearby Hubble Flow|Low-redshift distance|cz ≈ H₀d|cz\simeq H_0d|relativistic|For a nearby comoving galaxy with z ≪ 1, the expansion is approximately linear in present distance.|Peculiar velocity can dominate at small distance, and the linear formula breaks down at large z.|distance||space|Hubble law redshift distance
 `);
   expanded('nuclear-decay','astro','Radioactive Decay & Cross-Sections','activity half life|radioactive decay|nuclear cross section|barns|attenuation|branching ratio',['quantum-tunneling','kinetic-theory'],
-    nuclearText('Ch. 6, Nuclear Decay; Ch. 11, Nuclear Reactions','https://openstax.org/books/university-physics-volume-3/pages/10-3-radioactive-decay'),String.raw`
+    openstax(3,'10-3','radioactive-decay','Radioactive Decay'),String.raw`
 Exponential Decay & Half-Life|Radioactive half-life|N(t) = N₀e⁻λᵗ, t½ = ln 2/λ|N(t)=N_0e^{-\lambda t},\quad t_{1/2}=\frac{\ln 2}{\lambda}|quantum|A large isolated population of one unstable state decays with a constant probability per unit time.|The law predicts the ensemble mean, not the time of an individual decay.|nucleardata||khan|Radioactive decay half life activity
 Competing Decay Channels|Branching fraction|bᵢ = λᵢ/Σⱼλⱼ|b_i=\frac{\lambda_i}{\sum_j\lambda_j}|quantum|One initial nuclear state decays through independent modes with partial rates.|A partial decay rate is not the total decay rate when more than one channel is open.|nucleardata||mit|Radioactive decay branching fraction
 Thin-Target Reaction Rate|Microscopic cross-section|R ≈ ΦNₜσ|R\simeq\Phi N_t\sigma|quantum|A dilute target with negligible beam depletion is illuminated by a uniform monoenergetic particle flux.|Flux is per unit area per unit time; energy-dependent cross-sections cannot always be averaged uniformly.|Cross section (physics)||mit|Nuclear cross section reaction rate thin target
 `);
   expanded('fission-fusion','astro','Nuclear Fission & Fusion','binding energy curve|fission energy|fusion q value|stellar fusion|nuclear energy release',['nuclear-decay','relativity'],
-    nuclearText('Ch. 13–14, Nuclear Fission and Nuclear Fusion','https://openstax.org/books/university-physics-volume-3/pages/10-6-nuclear-fission'),String.raw`
+    openstax(3,'10-5','fission','Fission'),String.raw`
 Binding-Energy Curve|Mass defect|B = (Zmₚ + Nmₙ − m_nuc) c²|B=(Zm_p+Nm_n-m_{\mathrm{nuc}})c^2|quantum|Compute the energy required to separate a nucleus into free protons and neutrons.|Use nuclear masses consistently or account for electrons when using atomic masses.|Nuclear binding energy||khan|Nuclear binding energy mass defect
 Energy Release in Fission|Fission Q value|Q = (Σmᵢ − Σm_f)c²|Q=\left(\sum m_i-\sum m_f\right)c^2|quantum|A heavy nucleus separates into more tightly bound fragments and other products.|Include all reaction products in the final mass sum.|fission||khan|Nuclear fission binding energy Q value
 Fusion in Stars|Thermal reaction rate|r₁₂ = n₁n₂⟨σv⟩/(1+δ₁₂)|r_{12}=\frac{n_1n_2\langle\sigma v\rangle}{1+\delta_{12}}|continuum|In a dilute thermal stellar plasma, microscopic fusion rates are averaged over pair velocities.|For identical reactants divide by two to avoid counting each pair twice.|fusion||space|Nuclear fusion in stars tunneling
@@ -660,5 +659,43 @@ B_\nu=(2h\nu^3/c^2)/(e^{h\nu/(k_BT)}-1)|\lambda_{\max}T\simeq2.898\times10^{-3}\
   directVideo('fourier',1,'But what is the Fourier Transform? A visual introduction.','spUNpyF58BY',2018,
     'The winding animation shows how a signal breaks down into its constituent frequencies.');
 
-  return {catalog, domains, levels, regimeNames};
+  function replaceReading(topicId,index,reading) {
+    const resource = catalog.find(topic => topic.id === topicId).cases[index].resources.find(item => item.kind === 'book');
+    const [source,title,url,author] = reading;
+    Object.assign(resource,{source,title,url,author,citation:author + '. ' + source + '. ' + title + '.'});
+  }
+  replaceReading('fission-fusion',0,openstax(3,'10-2','nuclear-binding-energy','Nuclear Binding Energy'));
+  replaceReading('fission-fusion',2,openstax(3,'10-6','nuclear-fusion','Nuclear Fusion'));
+  replaceReading('nuclear-decay',2,openstax(3,'10-4','nuclear-reactions','Nuclear Reactions'));
+  replaceReading('interference',2,openstax(3,'3-5','the-michelson-interferometer','The Michelson Interferometer'));
+
+  const openstaxDownloads = [
+    'University_Physics_Volume_1_-_WEB.pdf',
+    'University_Physics_Volume_2_-_WEB.pdf',
+    'UniversityPhysicsVolume3-WEB.pdf'
+  ].map((file,index) => ({
+    label:'University Physics Vol. ' + (index + 1),
+    url:'https://assets.openstax.org/oscms-prodcms/media/documents/' + file,
+    publisher:'https://openstax.org/details/books/university-physics-volume-' + (index + 1)
+  }));
+  const mitNotes = [
+    {label:'Quantum physics: Perturbation theory',url:'https://ocw.mit.edu/courses/8-06-quantum-physics-iii-spring-2018/a0889c5ca8a479c3e56c544d646fb770_MIT8_06S18ch1.pdf'},
+    {label:'Signal processing: Kaiser windows',url:'https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/e3fd3fd602bd9a2c91b063ce4dc8607b_lec09.pdf'},
+    {label:'Signal processing: Butterworth and Chebyshev filters',url:'https://ocw.mit.edu/courses/2-161-signal-processing-continuous-and-discrete-fall-2008/4dc3c856841a896bbcb8726c3dd4b41b_lecture_07.pdf'}
+  ];
+
+  for (const topic of catalog) {
+    for (const [index,section] of topic.cases.entries()) {
+      section.breakdown = window.PhysicsBreakdowns[topic.id][index];
+      for (const resource of section.resources) {
+        const volume = /openstax\.org\/books\/university-physics-volume-([123])\//.exec(resource.url)?.[1];
+        if (volume) resource.fullBook = openstaxDownloads[Number(volume) - 1];
+        resource.companion = resource.kind === 'book' && resource.source.includes('ed.');
+        resource.openTextbook = resource.kind === 'book' && /(?:openstax\.org|feynmanlectures\.caltech\.edu)/.test(new URL(resource.url).hostname)
+          && !resource.source.includes('ed.');
+      }
+    }
+  }
+
+  return {catalog, domains, levels, regimeNames, openstaxDownloads, mitNotes};
 })();

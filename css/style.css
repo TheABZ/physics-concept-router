@@ -367,3 +367,48 @@ svg.map-canvas { display:block; max-width:none; }
   .map-controls { font-size:11px; padding-inline:7px; }
   .map-controls button { padding-inline:6px; }
 }
+
+.footer-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.curator-lock { width:29px; min-height:29px; color:var(--subtle); }
+.curator-lock svg { width:15px; height:15px; }
+.curator-lock[aria-pressed="true"] { color:var(--accent); border-color:var(--accent-border); }
+.offline-status { color:var(--sim); border:1px solid var(--border); border-radius:5px; padding:2px 6px; }
+.case-option { display:grid; grid-template-columns:minmax(0,1fr) 32px; gap:5px; align-items:center; }
+.case-option .case-button { min-width:0; }
+.case-sheet-icon { width:32px; min-height:34px; color:var(--accent); }
+.case-sheet-icon svg { width:15px; height:15px; }
+.study-sheet-button { margin-top:14px; min-height:40px; white-space:normal; text-align:left; }
+.study-sheet-button svg { width:16px; }
+.breakdown { margin-top:13px; padding:18px; background:var(--surface); border:1px solid var(--border); border-radius:11px; }
+.breakdown h3 { margin-bottom:10px; font-size:18px; }
+.breakdown-body { display:grid; gap:10px; }
+.breakdown-body h4 { font-size:13px; }
+.breakdown-body p,.breakdown-body li { margin-top:3px; color:var(--muted); }
+.breakdown-body ol { margin:4px 0 0; padding-left:22px; }
+.breakdown-body li::marker { color:var(--accent); font-weight:700; }
+.reading-downloads { margin-bottom:10px; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
+.reading-downloads summary { color:var(--text); cursor:pointer; padding:8px 12px; font-weight:650; font-size:12px; }
+.reading-downloads summary svg { height:15px; color:var(--accent); }
+.reading-download-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:0 13px 12px; }
+.reading-download-grid a { display:block; margin-top:4px; color:var(--book); font-size:12px; }
+.reading-download-grid a:hover,.resource-actions .pdf-link:hover { text-decoration:underline; }
+.reading-download-grid a svg { width:12px; height:12px; }
+.resource-card { padding:15px; }
+.resource-type { letter-spacing:.045em; padding:3px 6px; background:var(--resource-bg); border-radius:4px; }
+.resource-actions { flex-wrap:wrap; }
+.resource-actions .pdf-link { color:var(--book); margin-right:0; }
+#queue-study-sheet { white-space:normal; }
+@media (max-width:650px) {
+  .drawer { inset:auto 0 0; width:100%; height:auto; max-height:min(760px,92dvh); border-radius:17px 17px 0 0; }
+  .drawer[open] { animation:queue-rise .18s ease-out; }
+  .drawer .dialog-content { overscroll-behavior:contain; }
+  .drawer .dialog-head { padding:12px 14px; }
+  .drawer .dialog-foot { padding:9px 14px max(9px,env(safe-area-inset-bottom)); gap:6px; }
+  .drawer .dialog-foot select { max-width:66%; }
+  .breakdown { padding:13px; }
+  .reading-download-grid { grid-template-columns:1fr; }
+}
+@keyframes queue-rise { from { translate:0 16px; opacity:.75; } to { translate:0 0; opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .drawer[open] { animation:none; } }
+.book-download { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+.book-download a + a { color:var(--muted); font-size:11px; }

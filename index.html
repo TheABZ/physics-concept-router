@@ -6,9 +6,13 @@
   <meta name="description" content="Disambiguate physics concepts and find curated lectures, textbook sections, papers, and simulations.">
   <meta name="theme-color" content="#0c111b">
   <title>Physics Concept Router — Direct Academic &amp; Visual Resource Accessor</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/router-192.png">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./css/style.css">
+  <script defer src="./js/breakdowns.js"></script>
   <script defer src="./js/knowledge-base.js"></script>
+  <script defer src="./js/live-lookup.js"></script>
   <script defer src="./js/views.js"></script>
   <script defer src="./js/main.js"></script>
 </head>
@@ -60,20 +64,34 @@
   <footer class="wrap footer">
     <span><span class="footer-brand" data-icon="orbit"></span> Physics Concept Router</span>
     <span id="catalog-count"></span>
-    <button type="button" class="text-button" id="open-backup">Resource backup <span data-icon="arrow-up-right"></span></button>
+    <div class="footer-tools">
+      <span id="offline-status" class="offline-status" role="status" hidden></span>
+      <button type="button" class="text-button" id="open-backup" hidden>Resource backup <span data-icon="arrow-up-right"></span></button>
+      <button type="button" class="icon-button curator-lock" id="curator-lock" aria-label="Unlock Curator Mode" title="Unlock Curator Mode" aria-pressed="false"><span data-icon="lock"></span></button>
+    </div>
     <div id="curator-signature" class="curator-signature"></div>
   </footer>
   <dialog id="queue-dialog" class="dialog drawer" aria-labelledby="queue-heading">
     <div class="dialog-head"><div><p class="eyebrow">STUDY PACK</p><h2 id="queue-heading">Study Queue</h2></div><form method="dialog"><button class="icon-button" aria-label="Close study queue"><span data-icon="close"></span></button></form></div>
     <div id="queue-content" class="dialog-content"></div>
     <div class="dialog-foot">
+      <button id="queue-study-sheet" type="button" class="button primary"><span data-icon="download"></span> Download Offline Study Sheet</button>
       <label>Export format <select id="citation-format"><option value="Markdown">Markdown Study Guide</option><option value="APA">APA References</option><option value="IEEE">IEEE References</option><option value="BibTeX">LaTeX BibTeX</option><option value="HTML">HTML Study Guide</option></select></label>
       <label class="curator-toggle"><input type="checkbox" id="include-curator" checked> Include curator attribution</label>
       <div class="queue-export-actions">
-        <button id="copy-bibliography" type="button" class="button primary"><span data-icon="copy"></span> Copy export</button>
-        <button id="download-queue" type="button" class="button"><span data-icon="download"></span> Download</button>
+        <button id="copy-bibliography" type="button" class="button"><span data-icon="copy"></span> Copy export</button>
+        <button id="download-queue" type="button" class="button"><span data-icon="download"></span> Download export</button>
       </div>
     </div>
+  </dialog>
+  <dialog id="curator-dialog" class="dialog modal" aria-labelledby="curator-heading">
+    <div class="dialog-head"><h2 id="curator-heading">Curator Mode</h2><form method="dialog"><button class="icon-button" aria-label="Close Curator Mode dialog"><span data-icon="close"></span></button></form></div>
+    <form id="curator-form" class="dialog-content stack">
+      <p>Unlock resource editing in this browser.</p>
+      <label>Curator passcode <input name="passcode" type="password" required autocomplete="off"></label>
+      <p class="form-error" id="curator-error" role="alert" hidden>That passcode did not match.</p>
+      <button type="submit" class="button primary">Unlock</button>
+    </form>
   </dialog>
   <dialog id="resource-dialog" class="dialog modal" aria-labelledby="resource-heading">
     <div class="dialog-head"><div><p class="eyebrow">YOUR LIBRARY</p><h2 id="resource-heading">Add custom resource</h2></div><form method="dialog"><button class="icon-button" aria-label="Close form"><span data-icon="close"></span></button></form></div>
