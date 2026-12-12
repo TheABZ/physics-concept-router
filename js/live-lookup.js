@@ -4,15 +4,16 @@ window.PhysicsLookup = (() => {
   function secureUrl(value) {
     try {
       const url = new URL(value);
-      return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
+      return url.protocol === 'https:' && !url.username && !url.password && !window.PhysicsCatalog.youtubeUrl(url.href) ? url.href : '';
     } catch { return ''; }
   }
 
   const relatedSources = query => {
     const encoded = encodeURIComponent(query);
+    const author = 'MIT OpenCourseWare';
     return [
-      {kind:'video', title:'Lectures on ' + query, source:'YouTube · MIT OpenCourseWare search', author:'MIT OpenCourseWare',
-        tag:'Full University Lecture', url:'https://www.youtube.com/results?search_query=' + encodeURIComponent(query + ' MIT OpenCourseWare physics lecture'), level:['foundation','undergraduate']},
+      {kind:'video', title:'Lectures on ' + query, source:author, author,
+        tag:'Full University Lecture', url:window.PhysicsCatalog.resolveVideoLessonUrl({author},{title:query}), level:['foundation','undergraduate']},
       {kind:'book', title:'Browse the Feynman Lectures', source:'Caltech · Feynman Lectures', author:'Caltech',
         tag:'Free Textbook', url:'https://www.feynmanlectures.caltech.edu/', level:'undergraduate'},
       {kind:'paper', title:'Search physics preprints', source:'arXiv', author:'arXiv',

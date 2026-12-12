@@ -1,6 +1,6 @@
 'use strict';
 
-const {catalog, domains, summaries, levels, regimeNames, openstaxDownloads, mitNotes} = window.PhysicsCatalog;
+const {catalog, domains, summaries, levels, regimeNames, openstaxDownloads, mitNotes, resolveVideoLessonUrl, animationUrl, youtubeUrl, lessonEducator} = window.PhysicsCatalog;
 const $ = selector => document.querySelector(selector);
 const icons = {
   spark:'<path d="M10 3q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6M19 16v5m-2.5-2.5h5"/>',
@@ -156,8 +156,21 @@ function customResource(item) {
       !validTargets.has(item.target) || !Object.hasOwn(kinds,item.kind) || !Object.hasOwn(levels,item.level)) return null;
   const url = safeUrl(item.url);
   if (!url) return null;
-  return {title:item.title.trim(), url, target:item.target, kind:item.kind, level:item.level,
+  const resource = {title:item.title.trim(), url, target:item.target, kind:item.kind, level:item.level,
     source:'Your library', tag:'Custom Resource', custom:true, citation:item.title.trim() + '.'};
+  if (youtubeUrl(url)) {
+    const entry = caseIndex.get(item.target);
+    const topic = entry?.topic || byId.get(item.target);
+    resource.kind = 'video';
+    // Store a safe concept-level search for shared entries. resourcesFor
+    // specializes it to each workspace without changing the saved target.
+    if (typeof item.author==='string') resource.author = item.author.trim().slice(0,120);
+    resource.url = resolveVideoLessonUrl(resource,entry?.section || {title:topic.name},entry && topic);
+    resource.search = resource.url.includes('/results?');
+    if (resource.search) resource.author = lessonEducator({...resource,url});
+    else delete resource.author;
+  }
+  return resource;
 }
 const storedCustom = readStorage('custom',[]);
 if (Array.isArray(storedCustom)) state.custom = storedCustom.map(customResource).filter(Boolean);
@@ -483,8 +496,26 @@ function compareTable(topic) {
     '</tbody></table></div>';
 }
 function resourcesFor(topic,section) {
-  if (!curatorEnabled) return section.resources;
-  return [...section.resources, ...state.custom.filter(item => item.target === topic.id || item.target === caseKey(topic,section))];
+  const custom = curatorEnabled ? state.custom.filter(item =>
+    item.target === topic.id || item.target === caseKey(topic,section)) : [];
+  // Resolve shared curator entries separately for every case, including in
+  // queue exports. Keep their original identity for editing and removal.
+  return [...section.resources,...custom].map(resource=>{
+    if (!youtubeUrl(resource.url)) return resource;
+    const url = resolveVideoLessonUrl(resource,section,topic);
+    if (url===resource.url && resource.kind==='video') return resource;
+    return {...resource,kind:'video',url,search:url.includes('/results?'),original:resource};
+  });
+}
+
+function lessonActions(resource,title) {
+  const label = resource.custom ? resource.author || resource.title : resource.source;
+  const style = resource.tag+(resource.search?' · Search':' · Direct');
+  return '<div class="lesson-actions"><a class="watch-lesson" target="_blank" rel="noopener noreferrer" href="'+
+    esc(resource.url)+'">'+icon('video')+'<span>Watch Video Lesson<span class="lesson-source">'+esc(label)+
+    '</span><small>'+esc(style)+'</small></span>'+icon('arrow-up-right')+'</a>'+
+    '<a class="animation-lesson" target="_blank" rel="noopener noreferrer" href="'+esc(animationUrl(title))+
+    '">'+icon('spark')+'Visual Animation Walkthrough'+icon('arrow-up-right')+'</a></div>';
 }
 function matchesLevel(resource) {
   return state.level === 'all' || [resource.level].flat().includes(state.level);
@@ -500,6 +531,7 @@ function resourceCards(resources,section) {
   if (!displayedResources.length) return '<div class="empty">No resources at this difficulty. ' +
     '<button class="text-button" type="button" data-level-reset>Show all levels ' + icon('arrow') + '</button></div>';
   return '<div class="resource-grid">' + displayedResources.map((resource,index) => {
+    const lesson = resource.kind==='video' && youtubeUrl(resource.url);
     const linkLabel = resource.search ? 'Open search' : {
       video:'Watch video', book:resource.companion ? 'Open companion reading' : 'Read section', paper:'Open reference', sim:'Launch simulation'
     }[resource.kind];
@@ -510,11 +542,13 @@ function resourceCards(resources,section) {
       'arXiv Paper' : resource.kind === 'sim' && !resource.search ? 'Interactive Sim' : kinds[resource.kind];
     return '<article class="resource-card kind-' + resource.kind + '"><div class="resource-top"><span class="resource-icon">' +
       icon(resource.kind) + '</span><span class="resource-type">' + esc(badge) + '</span></div>' +
-      '<h4>' + esc(resource.title) + '</h4><p class="resource-source">' + esc(resource.source) + '</p>' +
+      '<h4>' + esc(resource.title) + '</h4>' +
+      (lesson ? '' : '<p class="resource-source">' + esc(resource.source) + '</p>') +
       (resource.description ? '<p class="resource-description">' + esc(resource.description) + '</p>' : '') +
       (section && resource.kind==='sim' && !resource.custom ? simulationGuide(section) : '') +
-      '<span class="resource-tag">' + esc(resource.tag) + '</span><div class="resource-actions">' +
-      (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + linkLabel + icon('arrow-up-right') + '</a>' : '') +
+      (lesson ? '' : '<span class="resource-tag">' + esc(resource.tag) + '</span>') +
+      '<div class="resource-actions">' +
+      (lesson ? lessonActions(resource,section?.title || state.query) : url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + linkLabel + icon('arrow-up-right') + '</a>' : '') +
       (resource.fullBook ? '<a class="pdf-link" href="' + esc(resource.fullBook.url) +
         '" target="_blank" rel="noopener noreferrer" aria-label="Open full-book PDF">Full-book PDF ' + icon('download') + '</a>' : '') +
       '<button class="icon-button" type="button" data-copy="' + index + '" aria-label="Copy citation for ' + esc(resource.title) + '" title="Copy citation">' + icon('copy') + '</button>' +
@@ -682,14 +716,14 @@ workspace.addEventListener('click',event=>{
   copy($('#prompt-preview').value+(question?'\n\nAddress my question first. '+question:''));
 });
 
-function resourcesPanel(topic,section) {
+function resourcesPanel(topic,section,resources) {
   const linked = section.resources.some(resource=>resource.kind==='sim');
   const model = linked ? '' : '<article class="resource-card kind-sim"><div class="resource-top">'+
     '<span class="resource-icon">'+icon('sim')+'</span><span class="resource-type">Interactive Sim</span></div>'+
     '<h4>'+esc(section.short)+'</h4><p class="resource-source">Built-in equation plot · Works offline</p>'+
     simulationGuide(section)+'<div class="resource-actions"><button class="button" type="button" data-model>Launch Simulation '+icon('arrow')+'</button></div></article>';
   return '<div class="resources-heading"><h3>Resources &amp; Textbooks</h3>'+levelSelect()+'</div>'+
-    readingDownloads()+resourceCards(resourcesFor(topic,section),section)+model+
+    readingDownloads()+resourceCards(resources,section)+model+
     (curatorEnabled ? '<button type="button" class="button add-resource" data-add>'+icon('plus')+' Add custom resource</button>' : '');
 }
 function simulationGuide(section) {
@@ -702,12 +736,14 @@ function renderConcept() {
   const tabs = studyTabs.map(([id,symbol,label,title])=>
     '<button role="tab" type="button" data-tab="'+id+'" id="tab-'+id+'" aria-controls="study-'+id+'" aria-selected="'+
     (state.tab===id)+'" tabindex="'+(state.tab===id?0:-1)+'">'+icon(symbol)+'<span>'+label+'</span><span>'+title+'</span></button>').join('');
+  const resources = resourcesFor(topic,section);
+  const video = resources.find(resource=>resource.kind==='video');
   const physics = '<article class="explanation panel"><h3>Governing equation</h3>'+
     '<p class="equation">'+esc(section.equation)+'</p><p>'+esc(section.condition)+'</p>'+
-    workedExample(section)+'<p class="exam-trap"><strong>Common exam trap</strong> '+esc(section.trap)+'</p></article>';
+    lessonActions(video,section.title)+workedExample(section)+'<p class="exam-trap"><strong>Common exam trap</strong> '+esc(section.trap)+'</p></article>';
   return breadcrumb(section)+'<article class="case-page"><h2 class="case-title" tabindex="-1">'+esc(section.title)+'</h2>'+
     '<div role="tablist" aria-label="Study tools">'+tabs+'</div>'+
-    studyPanel('physics',physics)+studyPanel('resources',resourcesPanel(topic,section))+
+    studyPanel('physics',physics)+studyPanel('resources',resourcesPanel(topic,section,resources))+
     studyPanel('assistant',assistantPanel(topic,section)+promptDock(topic,section))+
     '<button class="button primary" id="ask-floating" type="button" aria-controls="study-assistant" aria-label="Ask Physics Assistant"'+
     (state.tab==='assistant'?' hidden':'')+'>'+icon('spark')+'<span>Ask Physics Assistant</span></button></article>';
@@ -1011,7 +1047,9 @@ function openResourceForm(resource = null) {
 $('#resource-form').addEventListener('submit',event => {
   event.preventDefault();
   if (!curatorEnabled || !resourceDialog.open) return;
-  const item = customResource(Object.fromEntries(new FormData(event.currentTarget)));
+  const fields = Object.fromEntries(new FormData(event.currentTarget));
+  if (fields.url===editedResource?.url) fields.author = editedResource.author;
+  const item = customResource(fields);
   const error = $('#resource-error');
   if (!item) {
     error.textContent = 'Enter a title and a valid HTTP or HTTPS URL.';
@@ -1052,7 +1090,7 @@ function download(content,filename,type) {
 }
 $('#export-resources').addEventListener('click', () => {
   if (!curatorEnabled || !backupDialog.open) return;
-  const resources = state.custom.map(({title,url,target,kind,level}) => ({title,url,target,kind,level}));
+  const resources = state.custom.map(({title,url,target,kind,level,author}) => ({title,url,target,kind,level,author}));
   download(JSON.stringify({version:1,resources},null,2),'physics-router-resources.json','application/json');
 });
 $('#import-resources').addEventListener('change',async event => {
@@ -1111,10 +1149,11 @@ document.addEventListener('click',event => {
   if (data.add !== undefined) openResourceForm();
   if (curatorEnabled && data.editResource !== undefined) {
     const resource = displayedResources[Number(data.editResource)];
-    if (resource?.custom) openResourceForm(resource);
+    if (resource?.custom) openResourceForm(resource.original || resource);
   }
   if (curatorEnabled && data.removeResource !== undefined) {
-    const resource = displayedResources[Number(data.removeResource)];
+    const displayed = displayedResources[Number(data.removeResource)];
+    const resource = displayed?.original || displayed;
     if (!resource?.custom || !state.custom.includes(resource)) return;
     const next = state.custom.filter(item => item !== resource);
     if (!saveStorage('custom',next)) return announce('Your browser could not remove this resource.');

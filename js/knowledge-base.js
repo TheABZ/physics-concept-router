@@ -1,7 +1,7 @@
 'use strict';
 
 // Each case specifies the regime, equation, common error, and source IDs.
-// Video searches include the exact subtopic and a selected instructor or channel.
+// Video searches include the exact subtopic and the concept and recommended educator.
 window.PhysicsCatalog = (() => {
   const domains = {
     all: 'All',
@@ -253,27 +253,161 @@ window.PhysicsCatalog = (() => {
   };
 
   const catalog = [];
-  const channels = {
-    mit: ['MIT OpenCourseWare', '@mitocw', 'Full University Lecture'],
-    khan: ['Khan Academy', '@khanacademy', 'Exam Problem Walkthrough'],
-    visual: ['Eugene Khutoryansky', '@EugeneKhutoryansky', 'Intuitive Visual'],
-    three: ['3Blue1Brown', '@3blue1brown', 'Intuitive Visual'],
-    veritasium: ['Veritasium', '@veritasium', 'Intuitive Visual'],
-    org: ['The Organic Chemistry Tutor', '@TheOrganicChemistryTutor', 'Exam Problem Walkthrough']
+  // Keys are stable case IDs. MIT IDs come from the listed courses' published
+  // video_metadata.youtube_id fields at github.com/mitocwcontent.
+  const lessons = {
+    // MIT 8.03SC (Fall 2016)
+    'far-field-apertures':['FY6iXM9X5Fo','Diffraction and Resolution'],
+    'thin-films':['VkbtIDSHfSc','Interference and Soap Bubbles'],
+    'linear-polarizers':['TjxR7lAwWhI','Polarization and Polarizers'],
+    'jones-vectors':['Dlhma3z57SA','Wave Plates and Radiation'],
+    'brewster-angle':['sBKHUPDUI1o','Waves in a Medium and Brewster’s Angle'],
+    'reflection':['_kKIQ1h9UuA','2D and 3D Waves, Reflection and Snell’s Law'],
+    'refraction':['_kKIQ1h9UuA','2D and 3D Waves, Reflection and Snell’s Law'],
+    'critical-angle':['TjxR7lAwWhI','Polarization and Polarizers · Total Internal Reflection Demo'],
+    'mechanical-resonance':['FCFpaKcpuXQ','Driven Oscillators, Transient Phenomena and Resonance'],
+    'damped-response':['T2n6fVybLcU','Damped Free Oscillators'],
+    'string-modes':['1JeBWHzrRD4','Wave Equation, Standing Waves and Fourier Series'],
+    'air-columns':['RhIh1zw0-BM','Sound Waves · Standing Waves in a Tube'],
+    'electromagnetic-waves':['8kcvyoHsXrw','Maxwell’s Equations and Electromagnetic Waves'],
+
+    // MIT 8.01SC (Fall 2016)
+    'force-balance':['89SjJv30kGU','Newton’s First and Second Laws'],
+    'friction-and-inclines':['mLLUgcvQLgY','Static Friction'],
+    'centripetal-acceleration':['_0PrwAbgoMA','Circular Motion and Acceleration'],
+    'work-energy-theorem':['i2_731Gi9bg','Work–Kinetic Energy Theorem in 2D and 3D'],
+    'potential-energy':['cwO5KdgBQh0','Reading Potential Energy Diagrams'],
+    'energy-bookkeeping':['z5JfWSocZUQ','Mechanical Energy and Energy Conservation'],
+    'impulse':['1GvCIlHihEA','Momentum and Impulse'],
+    'collision-types':['4ZnijNan49U','Kinetic Energy in Collisions'],
+    'rocket-equation':['UPnqIKBAMaQ','Rocket Problem · Solution for No External Forces'],
+    'fixed-axis-rotation':['O_M8asN10oQ','Relationship Between Torque and Angular Acceleration'],
+    'rolling-constraint':['1UD560RQ684','Rolling Without Slipping, Slipping and Skidding'],
+    'angular-momentum-balance':['x5WavAj2M8A','How Torque Changes Angular Momentum in a System of Particles'],
+    'gravitational-field':['NiCMMn12CIs','Universal Law of Gravitation'],
+
+    // MIT 8.04 (Spring 2016 and Spring 2013), 8.05 (Fall 2013), 8.06 (Spring 2018)
+    'threshold-frequency':['byEaU9ILHmw','The Photoelectric Effect'],
+    'stopping-potential':['byEaU9ILHmw','The Photoelectric Effect'],
+    'compton-scattering':['WR88_Vzfcx4','Compton Scattering'],
+    'spectral-series':['8cRnBhBaSOo','Energy Levels and Diagram for Hydrogen'],
+    'atomic-transitions':['fFSii5VxO4I','Einstein Coefficients, Lifetimes and Selection Rules'],
+    'barrier-transmission':['yqrMAZkQOwI','Wavepackets with Energy Below the Barrier'],
+    'time-evolution':['TWpyhsPAK14','Time Evolution and the Schrödinger Equation'],
+    'infinite-square-well':['gMHkf-107Sw','Infinite Square Well Energy Eigenstates'],
+    'oscillator-eigenstates':['xmjvqbYvY9o','Excited States of the Harmonic Oscillator'],
+    'position-momentum':['NN2txluv1PY','Expectations, Momentum and Uncertainty'],
+    'spin-measurements':['8rAQBnhbjms','Uncertainty Principle and Compatible Observables'],
+    'spin-observable':['BWM0RXg-uvI','Spin One-Half, Bras, Kets and Operators'],
+
+    // MIT 3.091SC (Fall 2010), 5.60 (Spring 2008), 6.002 (Spring 2007), 6.003 (Fall 2011)
+    'bragg-x-ray-diffraction':['fFg4uXMpnV0','X-Ray Diffraction Techniques'],
+    'bohr-energy-levels':['Io_4ZckeQ1k','Atomic Models · Rutherford and Bohr'],
+    'cubic-plane-spacing':['FVzaznYPCes','Crystallographic Notation and X-Rays'],
+    'energy-conservation':['TDqx8Zv1rRo','Work, Heat and the First Law'],
+    'expansion-paths':['rWLeg-W4EF0','Adiabatic Changes'],
+    'thermodynamic-entropy':['DqEmrt_xQTg','Entropy and the Clausius Inequality'],
+    'node-currents':['2vHGYdepKLw','Basic Circuit Analysis · Kirchhoff’s Laws'],
+    'loop-voltages':['2vHGYdepKLw','Basic Circuit Analysis · Kirchhoff’s Laws'],
+    'rc-transients':['COdQmA9g9S8','Capacitors and First-Order Systems'],
+    'nyquist-condition':['1El4znkRH0g','Sampling'],
+
+    // MIT 18.02SC (Fall 2010), 18.03SC (Fall 2011)
+    'gradient':['XZ1QwS1IKgw','Gradient and Directional Derivative'],
+    'divergence-theorem':['CCoTAyZ14XM','Flux and the Divergence Theorem'],
+    'stokes-theorem':['2ieG1ka5pBw','Stokes’ Theorem'],
+    'causal-convolution':['IGk-7EKR35A','Convolution and Green’s Formula'],
+    'euler-step':['X5-ucBtneVM','Euler’s Method'],
+
+    // MIT 8.286 (Fall 2013), 8.701 (Fall 2020), 22.01 (Fall 2016)
+    'light-doppler-shift':['tJ2AJJMcQXs','The Doppler Effect and Special Relativity'],
+    'cosmological-redshift':['45RQrWHzovU','Cosmological Redshift and the Dynamics of Homogeneous Expansion'],
+    'energy-and-momentum':['vrLClnmpaeA','Relativistic Kinematics'],
+    'microscopic-cross-section':['JSlXpd9zm6Q','Cross Sections'],
+    'vacuum-oscillation-probability':['nXzur-2hbkI','Neutrino Mixing'],
+    'radioactive-half-life':['jJSwWRaU9rA','Numerical Examples of Activity, Half-Life and Series Decay'],
+    'mass-defect':['SgM2wxELF4U','Binding Energy and the Nuclear Liquid Drop Model'],
+    'fission-q-value':['kZAFntUFx8I','The Q-Equation for Nuclear Reactions'],
+
+    // 3Blue1Brown lesson front matter (github.com/3b1b/3Blue1Brown.com)
+    'fourier-bandwidth':['MBnnXbOM5S4','The More General Uncertainty Principle, Regarding Fourier Transforms','three',2018],
+    'fourier-integral':['spUNpyF58BY','But what is the Fourier Transform? A visual introduction.','three',2018],
+    'fourier-coefficients':['r6sGWTCMz2k','But what is a Fourier series? From heat flow to drawing with circles','three',2019],
+    'discrete-fourier-transform':['g8RkArhtCc4','What is a Discrete Fourier Transform?','three',2020],
+    'local-continuity':['rB83DpBJQsE','Divergence and Curl · Maxwell’s Equations and Fluid Flow','three',2018]
   };
-  const yt = (channel, query) => 'https://www.youtube.com/' + channel + '/search?query=' + encodeURIComponent(query);
+
+  const educators = {
+    mit:['MIT OpenCourseWare','Full University Lecture'],
+    khan:['Khan Academy','Exam Problem Walkthrough'],
+    visual:['Eugene Khutoryansky','Intuitive Visual'],
+    three:['3Blue1Brown','Intuitive Visual'],
+    veritasium:['Veritasium','Intuitive Visual'],
+    org:['The Organic Chemistry Tutor','Exam Problem Walkthrough'],
+    space:['PBS Space Time','Intuitive Visual']
+  };
+  const handles = {mitocw:'mit',khanacademy:'khan',eugenekhutoryansky:'visual','3blue1brown':'three',
+    veritasium:'veritasium',theorganicchemistrytutor:'org',pbsspacetime:'space'};
+  function youtubeUrl(value) {
+    if (!value) return null;
+    try {
+      const url = new URL(value);
+      return /^https?:$/.test(url.protocol) && !url.username && !url.password &&
+        /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)\.?$/i.test(url.hostname) ? url : null;
+    } catch { return null; }
+  }
+  function lessonSearch(terms) {
+    return 'https://www.youtube.com/results?' + new URLSearchParams({search_query:terms});
+  }
+  function animationUrl(title) {
+    return lessonSearch(title+' physics animation visualization');
+  }
+  function lessonEducator(resource,url=youtubeUrl(resource.url)) {
+    const handle = url?.pathname.match(/^\/(?:@|c\/|user\/)([\w.-]+)/i)?.[1];
+    if (handle) return educators[handles[handle.toLowerCase()]]?.[0] || handle;
+    return resource.author || (!resource.custom && resource.source) || educators.mit[0];
+  }
+  // Only emit a canonical watch link or a search scoped to this exact case.
+  // YouTube channel searches can silently lose their query in the mobile app.
+  function resolveVideoLessonUrl(resource,subCase,concept) {
+    const url = youtubeUrl(resource.url);
+    if (url) {
+      const path = url.pathname;
+      const id = path==='/watch' ? url.searchParams.get('v') :
+        /(^|\.)youtu\.be\.?$/.test(url.hostname) ? path.slice(1) :
+        path.match(/^\/(?:embed|shorts|live|v)\/([^/]+)\/?$/)?.[1];
+      if (/^[a-zA-Z0-9_-]{11}$/.test(id)) return 'https://www.youtube.com/watch?v='+id;
+    }
+    const terms = [subCase.title,concept?.name,lessonEducator(resource,url),'physics lecture'];
+    return lessonSearch(terms.filter(Boolean).join(' '));
+  }
+
+  function videoResource(title,short,condition,conceptName,channel,query) {
+    const [videoId,label,instructor='mit',year] = lessons[slug(short)] || [];
+    const key = videoId ? instructor : channel;
+    const [creator,tag] = educators[key];
+    const resource = {
+      kind:'video',title:label || query,author:creator,source:creator,
+      tag:videoId && key==='mit' ? 'University Lesson' : tag,
+      level:['khan','org'].includes(key) ? 'foundation' : 'undergraduate',
+      description:condition,search:!videoId
+    };
+    if (year) resource.year = year;
+    if (videoId) resource.url = 'https://www.youtube.com/watch?v='+videoId;
+    resource.url = resolveVideoLessonUrl(resource,{title},{name:conceptName});
+    resource.citation = creator+'. '+(year?'('+year+'). ':'')+resource.title+
+      (videoId?' [Video]. YouTube.':' [YouTube lesson search].');
+    return resource;
+  }
   const slug = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
   function concept(id, domain, name, description, aliases, rows) {
     const cases = rows.trim().split('\n').map(line => {
       const [title, short, equation, condition, trap, book, reference, simulation, channel = 'mit', query = short] = line.trim().split('|');
-      const level = {khan:'foundation',org:'foundation'}[channel] || 'undergraduate';
-      const [creator, handle, tag] = channels[channel];
       const [bookSource, bookTitle, bookUrl, bookAuthor] = books[book];
       const [refTitle, refAuthor, year, refUrl, refTag] = references[reference];
       const resources = [
-        {kind:'video', title: query, source:creator, author:creator, tag, level, url:yt(handle, query),
-          description: condition, citation:creator + '. ' + query + ' [YouTube channel search].', search:true},
+        videoResource(title,short,condition,name,channel,query),
         {kind:'book', title:bookTitle, source:bookSource, author:bookAuthor, tag:'Textbook Reference', level:'undergraduate',
           description:'Read the section alongside the case equation and check its assumptions.', url:bookUrl, citation:bookAuthor + ' ' + bookSource + '. ' + bookTitle + '.'},
         {kind:'paper', title:refTitle, source:refAuthor + (year ? ' · ' + year : ''), author:refAuthor, year, tag:refTag,
@@ -471,17 +605,14 @@ Thermal Radiation Between Surfaces|Radiative exchange|Q̇ = εσA(Tₛ⁴ − T�
     graphene: arxiv('The electronic properties of graphene','0709.1163','Castro Neto et al.',2009),
     symplectic: openReference('Geometric Numerical Integration','https://www.unige.ch/~hairer/preprints.html')
   };
-  channels.space = ['PBS Space Time','@pbsspacetime','Intuitive Visual'];
   const readOpen = (title,slug) => ({title:title.replaceAll('_',' ').replaceAll('%27', '’'),url:'https://en.wikipedia.org/wiki/' + (slug || title.replaceAll(' ','_')),tag:'Open Reference'});
   function expanded(id, domain, name, description, aliases, prerequisites, book, rows) {
     const [bookSource, bookTitle, bookUrl, bookAuthor] = book;
     const cases = rows.trim().split('\n').map(line => {
       const [title, short, equation, latex, regime, condition, trap, reference, simulation, channel = 'mit', query = short] = line.trim().split('|');
-      const [creator, handle, tag] = channels[channel];
       const source = referencesExtra[reference] || readOpen(reference);
       const resources = [
-        {kind:'video',title:query,source:creator,author:creator,tag,level:channel === 'khan' ? 'foundation' : 'undergraduate',
-          url:yt(handle,query),search:true,description:condition,citation:creator + '. ' + query + ' [YouTube channel search].'},
+        videoResource(title,short,condition,name,channel,query),
         {kind:'book',title:bookTitle,source:bookSource,author:bookAuthor,tag:'Textbook Reference',level:'undergraduate',
           url:bookUrl,description:'Chapter citation and online reading.',citation:bookAuthor.replace(/\.$/,'') + '. ' + bookSource + '.'},
         {kind:'paper',...source,source:source.author || 'Open reference',author:source.author || source.title,
@@ -858,18 +989,6 @@ B_\nu=(2h\nu^3/c^2)/(e^{h\nu/(k_BT)}-1)|\lambda_{\max}T\simeq2.898\times10^{-3}\
     });
   });
 
-  function directVideo(topicId,index,title,videoId,year,description) {
-    const resource = catalog.find(topic => topic.id === topicId).cases[index].resources[0];
-    Object.assign(resource,{
-      title,description,year,url:'https://www.youtube.com/watch?v=' + videoId,search:false,
-      citation:resource.author + '. (' + year + '). ' + title + ' [Video]. YouTube.'
-    });
-  }
-  directVideo('uncertainty',1,'But what is the Fourier Transform? A visual introduction.','spUNpyF58BY',2018,
-    'The winding animation shows how a signal breaks down into its constituent frequencies.');
-  directVideo('fourier',1,'But what is the Fourier Transform? A visual introduction.','spUNpyF58BY',2018,
-    'The winding animation shows how a signal breaks down into its constituent frequencies.');
-
   function replaceReading(topicId,index,reading) {
     const resource = catalog.find(topic => topic.id === topicId).cases[index].resources.find(item => item.kind === 'book');
     const [source,title,url,author] = reading;
@@ -912,5 +1031,5 @@ B_\nu=(2h\nu^3/c^2)/(e^{h\nu/(k_BT)}-1)|\lambda_{\max}T\simeq2.898\times10^{-3}\
     }
   }
 
-  return {catalog, domains, summaries, levels, regimeNames, openstaxDownloads, mitNotes};
+  return {catalog, domains, summaries, levels, regimeNames, openstaxDownloads, mitNotes, resolveVideoLessonUrl, animationUrl, youtubeUrl, lessonEducator};
 })();
