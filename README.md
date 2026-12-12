@@ -8,14 +8,37 @@ Physics Concept Router is a dependency-free static reference desk for physics st
 
 From the repository root, run `python3 -m http.server 3000` and open the served root page. The site uses local HTML, CSS, JavaScript, SVG and [Inter](fonts/Inter-LICENSE.txt). There is no package installation, build step, or API key.
 
+## Four-page course navigation
+
+The address bar follows each level. Bookmark a workspace, share its URL or use browser Back and Forward to retrace your path. All routes work from the GitHub Pages project root without server rewrites.
+
+| Page | Hash route | What opens |
+| --- | --- | --- |
+| Course folders | `#/courses` | Eleven course summaries with topic and case counts |
+| Course topics | `#/course/<courseId>` | Topic descriptions and direct sub-case links |
+| Sub-case selector | `#/course/<courseId>/<conceptId>` | Equation previews, applicability conditions, Quick Compare and sheet downloads |
+| Sub-case workspace | `#/course/<courseId>/<conceptId>/<subCaseId>` | A full-width page dedicated to one physical case |
+
+Try [Optics & Waves](https://theabz.github.io/physics-concept-router/#/course/waves), [Diffraction](https://theabz.github.io/physics-concept-router/#/course/waves/diffraction) or the [Single-Slit & Circular Aperture workspace](https://theabz.github.io/physics-concept-router/#/course/waves/diffraction/far-field-apertures). Older `#course/…` and `#case/<conceptId>/<subCaseId>` links resolve to the new pages.
+
+The sticky workspace header links back to the concept and keeps **Pin to Study Queue** and **Download Offline Sheet** available. Use the three tabs to switch between core physics and a worked example, full-width resources with a simulation guide, and AI study tools. Sibling cases stay on the selector page. Search, the Formula Index, the Practice Bank and the Study Queue can open a workspace directly.
+
+## Offline Physics Study Assistant
+
+Open **AI Prompts & Physics Assistant** (**AI Study** on smaller screens) or use the floating **Ask Physics Assistant** button. Type a question or choose a suggestion for a derivation, applicability limits, a worked example, comparison with sibling cases or SI units and dimensions. Each response ends with a question to check your understanding.
+
+The offline assistant matches question wording to case-specific notes, derivation steps, unit checks and examples in the local catalog. Unrecognized questions bring up the physical intuition for the current case. It uses no API keys or remote model and does not solve arbitrary new problems. Run `node tests/ai-tutor.cjs` to check coverage.
+
+For an external tutor, **Copy & Open in HuggingChat (Open-Source AI)** copies the selected prompt and your typed or last submitted question, then opens [HuggingChat](https://huggingface.co/chat/) in a new tab. **Copy Prompt for Gemini / ChatGPT** copies the same text without opening a site. Review the text and paste it yourself. The chat sites require a connection.
+
 ## Study views
 
 - **Course Library** groups the 67 topics into 11 course folders. Open a topic to compare sub-cases, then choose one for the governing equation, explanation and worked example. Bookmark a case or use the browser Back button to return to its topic.
-- **Action Dock** opens the textbook, video, reference and simulation, pins a case or downloads a sheet. Each simulation has a two-sentence guide. The 80 linked applets require a connection. The original 104 offline simulations and 18 new fluid models provide 122 interactive equation plots that work offline.
+- **Resources & Textbooks** provides lectures, textbook chapters, PDFs, references and simulations. Each simulation has a two-sentence guide. The 80 linked applets require a connection. The original 104 offline simulations and 18 new fluid models provide 122 interactive equation plots that work offline.
 - **Global search** matches course names, topics, aliases, equations and individual sub-cases from any view. Unlisted searches query OpenAlex anonymously and offer targeted source searches when it is unavailable.
 - **Prerequisite Map** traces the dependencies of all 67 concepts across five physics pillars. Scroll or zoom to explore and select a node to open its concept.
 - **Formula Index** searches all 202 equations and filters by domain or regime. Copy Unicode or LaTeX or jump to the full case.
-- **[Quick Self-Check](https://theabz.github.io/physics-concept-router/#quiz)** opens the 1,100-question Practice Bank. Each of the 11 courses has 100 numbered questions.
+- **[Quick Self-Check](https://theabz.github.io/physics-concept-router/#/quiz)** opens the 1,100-question Practice Bank. Each of the 11 courses has 100 numbered questions.
 - **Study Queue** estimates study time and shows the topic distribution for pinned cases. Copy or download a Markdown or HTML study guide, APA or IEEE references, or a LaTeX BibTeX file. Curator attribution is on by default for study guides and can be toggled for each export.
 - **Resource backup** exports or merges your custom resources as JSON. The theme, queue, and custom resources are stored per browser and site.
 
@@ -38,9 +61,9 @@ Run `node tests/prompt-engine.cjs` to check all 808 case and mode combinations, 
 
 ## Fluid Dynamics
 
-[Open Fluid Dynamics](https://theabz.github.io/physics-concept-router/#course/fluids) for 18 sub-cases across six topics. Study hydrostatics and buoyancy, continuity and incompressible flow, Bernoulli’s principle and Venturi/Pitot measurements, viscous flow and Reynolds number, Hagen–Poiseuille flow and Stokes’ drag, and Navier–Stokes equations and boundary layers.
+[Open Fluid Dynamics](https://theabz.github.io/physics-concept-router/#/course/fluids) for 18 sub-cases across six topics. Study hydrostatics and buoyancy, continuity and incompressible flow, Bernoulli’s principle and Venturi/Pitot measurements, viscous flow and Reynolds number, Hagen–Poiseuille flow and Stokes’ drag, and Navier–Stokes equations and boundary layers.
 
-[Practice Fluid Dynamics](https://theabz.github.io/physics-concept-router/#quiz/fluids) adds 100 questions (FD-001 through FD-100) to the original 1,000-question Practice Bank. Existing question IDs, progress and bookmarked mechanics cases remain valid.
+[Practice Fluid Dynamics](https://theabz.github.io/physics-concept-router/#/quiz/fluids) adds 100 questions (FD-001 through FD-100) to the original 1,000-question Practice Bank. Existing question IDs, progress and bookmarked mechanics cases remain valid.
 
 ## Practice Bank
 
@@ -63,7 +86,7 @@ The bank uses the catalog for case identification, assumptions and equations, de
 
 - **/** focuses global search.
 - **↑ / ↓** and **Enter** navigate and choose a suggestion.
-- **1–4** select a case in the expanded or current topic outside form fields.
+- **1–4** select a case from the selector or current workspace outside form fields.
 - **Esc** clears global search or dismisses an open dialog.
 - **Tab** moves between map controls and nodes. **Enter** or **Space** opens a focused node.
 
@@ -79,7 +102,7 @@ In **Settings → Pages**, choose **Deploy from a branch**, then select **main**
 
 ## Offline study and curator editing
 
-Visit once over HTTPS (or local development on localhost) and wait for **Offline ready** in the footer. The service worker stores the app, including all 67 concepts, 202 sub-cases, the prompt engine, 122 built-in simulations and 1,100 questions with worked solutions. HTML, JavaScript and CSS load from the network first and fall back to the saved copies when offline. New workers take control once the updated assets are cached. Reload an already open tab to display the latest page. External references and live searches still need a connection.
+Visit once over HTTPS (or local development on localhost) and wait for **Offline ready** in the footer. The service worker stores the app, including all 67 concepts, 202 sub-cases, the prompt engine, the offline Physics Study Assistant, 122 built-in simulations and 1,100 questions with worked solutions. HTML, JavaScript and CSS load from the network first and fall back to the saved copies when offline. New workers take control once the updated assets are cached. Reload an already open tab to display the latest page. External references and live searches still need a connection.
 
 Use **Download Offline Sheet** on a case or in the Study Queue to save self-contained HTML. Open the saved file in any browser and use its print dialog to print or save as PDF. The packet includes equations, intuition, applicability limits, worked steps, pitfalls, and reference links.
 

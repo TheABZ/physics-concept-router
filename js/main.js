@@ -296,47 +296,69 @@ function revealMobileResults() {
 function openViewCase(id,index) {
   const topic = byId.get(id);
   if (index === undefined) navigate('course/' + topic.domain + '/' + id);
-  else if (topic.cases[index]) navigate('case/' + caseKey(topic,topic.cases[index]));
+  else if (topic.cases[index]) navigate(casePath(topic,topic.cases[index]));
 }
 function chooseMatch(match) {
   if (match.topic) openViewCase(match.topic.id,match.index);
   else navigate('course/' + match.domain);
 }
+function casePath(topic,section) {
+  return 'course/' + topic.domain + '/' + caseKey(topic,section);
+}
+// Keep bookmarked case links and stored Practice Bank routes working.
+function resolveRoute(path) {
+  const [view,id,slug,caseId] = path.split('/');
+  if (view === 'case') {
+    const entry = caseIndex.get(id+'/'+slug);
+    if (entry) return casePath(entry.topic,entry.section);
+  }
+  if (view === 'course' && courses.has(id)) {
+    const topic = byId.get(slug);
+    if (topic?.domain !== id) return 'course/'+id;
+    const entry = caseIndex.get(slug+'/'+caseId);
+    return entry ? casePath(topic,entry.section) : 'course/'+id+'/'+slug;
+  }
+  return ['map','formulas','quiz'].includes(view) ? path : 'courses';
+}
 function navigate(route) {
-  if (location.hash !== '#' + route) history.pushState(null,'','#' + route);
+  const hash = '#/'+resolveRoute(route);
+  if (location.hash !== hash) history.pushState(null,'',hash);
   showRoute();
 }
+const siteTitle = document.title;
 function showRoute({initial = false} = {}) {
-  const [view,...parts] = location.hash.slice(1).split('/');
-  const [id,slug] = parts;
-  const entry = view === 'case' && caseIndex.get(id + '/' + slug);
-  const course = view === 'course' && courses.get(id);
-  const expanded = course && course.topics.find(topic=>topic.id === slug);
-  const sameCourse = course && state.domain === id && state.index === -1 && !state.query && views.isDirectory();
+  const route = resolveRoute(location.hash.replace(/^#\/?/,''));
+  if (location.hash !== '#/'+route) history.replaceState(null,'','#/'+route);
+  const [view,...parts] = route.split('/');
+  const [id,slug,caseId] = parts;
+  const topic = view === 'course' ? byId.get(slug) : null;
+  const index = topic ? topic.cases.findIndex(section=>section.id===caseId) : -1;
   cancelLookup();
   clearSuggestions();
   search.value = '';
   $('#clear-search').hidden = true;
   Object.assign(state,{
-    domain:entry ? entry.topic.domain : course ? id : 'all',
-    topic:entry?.topic || expanded || null,
-    index:entry ? entry.topic.cases.indexOf(entry.section) : -1,
-    compare:false, query:'', lookup:''
+    domain:view === 'course' ? id : 'all', topic:topic || null, index,
+    compare:false, query:'', lookup:'', tab:'physics', question:''
   });
+  const title = topic?.cases[index]?.title || topic?.name || domains[state.domain];
+  document.title = title ? title+' — Physics Concept Router' : siteTitle;
   views.show(['map','formulas','quiz'].includes(view) ? view : 'directory',parts);
   render();
-  const selected = course ? workspace.querySelector('[data-topic][aria-expanded="true"]') : null;
-  if (!initial && !sameCourse) window.scrollTo(0,0);
-  selected?.closest('.topic').scrollIntoView({block:'nearest'});
   if (initial) return;
-  const heading = views.isDirectory() ? selected || workspace.querySelector('h2') || $('#hero-title') : $('#alternate-view h2');
-  heading?.focus({preventScroll:true});
-  if (!sameCourse && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
-    (views.isDirectory() ? workspace : $('#alternate-view')).animate(
-      [{opacity:.3,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:190});
+  window.scrollTo(0,0);
+  const page = views.isDirectory() ? workspace : $('#alternate-view');
+  (page.querySelector('h2') || $('#hero-title')).focus({preventScroll:true});
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    page.animate([{opacity:.4},{opacity:1}],{duration:160});
   }
 }
-window.addEventListener('popstate',()=>showRoute());
+history.scrollRestoration = 'manual';
+window.addEventListener('hashchange',()=>showRoute());
+$('.skip').addEventListener('click',event=>{
+  event.preventDefault();
+  $('#view-switcher button').focus();
+});
 $('#view-switcher').addEventListener('click',event=>{
   const view = event.target.closest('[data-view]')?.dataset.view;
   if (view) navigate(view === 'directory' ? 'courses' : view);
@@ -410,42 +432,49 @@ function courseInfo(id) {
 }
 function library() {
   return '<div class="course-grid">' + [...courses.keys()].map(id =>
-    '<button type="button" class="course-card" data-course="' + id + '" data-color="' + id + '">' +
-    courseInfo(id) + '<span class="course-action">Open Course Folder ' + icon('arrow') + '</span></button>'
+    '<a href="#/course/'+id+'" class="course-card" data-course="' + id + '" data-color="' + id + '">' +
+    courseInfo(id) + '<span class="course-action">Open Course Folder ' + icon('arrow') + '</span></a>'
   ).join('') + '</div>';
 }
 function breadcrumb(section) {
   const {domain,topic} = state;
-  const home = '<button type="button" data-course="all">All Courses</button>';
-  const parent = '<button type="button" data-course="' + domain + '">' + esc(domains[domain]) + '</button>';
-  const target = section ? 'data-topic="' + topic.id + '"' : 'data-course="all"';
-  return '<nav class="breadcrumbs" aria-label="Breadcrumb"><button type="button" class="back" ' +
-    target + '>' + icon('arrow') + (section ? 'Back to Topics' : 'Back to Courses') + '</button><div>' + home + icon('chevron') +
-    (section ? parent + icon('chevron') + '<button type="button" data-topic="' + topic.id + '">' + esc(topic.name) +
-    '</button>' + icon('chevron') + '<span aria-current="page">' + esc(section.title) + '</span>' :
-    '<span aria-current="page">' + esc(domains[domain]) + '</span>') + '</div></nav>';
+  const trail = [['courses','All Courses'],['course/'+domain,domains[domain]]];
+  if (topic) trail.push(['course/'+domain+'/'+topic.id,topic.name]);
+  if (section) trail.push([casePath(topic,section),section.title]);
+  const [path,parent] = trail.at(-2);
+  const links = trail.map(([url,label],i)=>i===trail.length-1 ?
+    '<span aria-current="page">'+esc(label)+'</span>' : '<a href="#/'+url+'">'+esc(label)+'</a>');
+  const pinned = section && state.queue.includes(caseKey(topic,section));
+  return '<header class="page-tools"><div class="tool-row"><a class="back" href="#/'+path+'">'+icon('arrow')+
+    'Back to '+esc(topic ? parent : 'Courses')+'</a>'+(section ?
+    '<div class="case-tools"><button type="button" class="button primary" data-pin aria-pressed="'+pinned+'">'+
+    icon(pinned?'check':'plus')+(pinned?'In Study Queue':'Pin to Study Queue')+'</button>'+
+    '<button type="button" class="button" data-case-sheet="'+state.index+'">'+icon('download')+'Download Offline Sheet</button></div>' : '')+
+    '</div><nav class="breadcrumbs" aria-label="Breadcrumb">'+links.join(icon('chevron'))+'</nav></header>';
 }
 function courseView() {
   const {domain} = state;
   return breadcrumb() + '<div data-color="' + domain + '"><div class="overview"><h2 tabindex="-1">' +
     courseInfo(domain) + '</h2></div><h3 class="topics-heading">Course topics</h3><div class="topics">' +
-    courses.get(domain).topics.map(topic => {
-      const active = topic === state.topic;
-      return '<div class="topic"><button type="button" class="topic-toggle" data-topic="' + topic.id +
-        '" aria-expanded="' + active + '">' + icon('book') + '<span>' + esc(topic.name) + '</span><small>' +
-        topic.cases.length + ' sub-cases</small>' + icon('down') + '</button>' +
-        (active ? topicCases(topic) : '') + '</div>';
-    }).join('') + '</div></div>';
+    courses.get(domain).topics.map(topic =>
+      '<article class="topic"><h4><a class="topic-link" data-topic="'+topic.id+'" href="#/course/'+domain+'/'+topic.id+'">'+
+      icon('book')+esc(topic.name)+icon('arrow')+'</a></h4><p>'+esc(topic.description)+'</p>'+
+      '<div class="case-links">'+topic.cases.map(section=>'<a href="#/'+casePath(topic,section)+'">'+
+      esc(section.title)+'</a>').join('')+'</div></article>'
+    ).join('')+'</div></div>';
 }
 function topicCases(topic) {
-  return '<div class="topic-body"><p>' + esc(topic.description) + '</p>' + topic.cases.map((option,index) =>
-    '<div class="case-option"><button type="button" class="case-button" data-case="' + index +
-    '"><kbd>' + (index + 1) + '</kbd><span>' + esc(option.title) + '</span>' + icon('chevron') +
-    '</button><button type="button" class="icon-button case-sheet-icon" data-case-sheet="' + index +
-    '" title="Download Offline Study Sheet" aria-label="Download Offline Study Sheet for ' + esc(option.title) +
-    '">' + icon('download') + '</button></div>').join('') +
-    '<button class="button compare-button" type="button" data-compare aria-expanded="' + state.compare + '">' +
-    icon('compare') + ' Quick Compare Table</button>' + (state.compare ? compareTable(topic) : '') + '</div>';
+  return breadcrumb()+'<div data-color="'+topic.domain+'"><div class="selector-heading"><div>'+
+    '<h2 class="case-title" tabindex="-1">'+esc(topic.name)+'</h2><p>'+esc(topic.description)+'</p></div>'+
+    '<button class="button compare-button" type="button" data-compare aria-expanded="'+state.compare+'">'+
+    icon('compare')+' Quick Compare Table</button></div>'+(state.compare ? compareTable(topic) : '')+
+    '<h3 class="topics-heading">Choose a sub-case</h3><div class="case-options">'+topic.cases.map((option,index) =>
+      '<article class="case-option panel"><a class="case-button" data-case="'+index+'" href="#/'+casePath(topic,option)+'">'+
+      '<h4><kbd>'+(index+1)+'</kbd>'+esc(option.title)+'</h4><p class="equation">'+esc(option.equation)+'</p>'+
+      '<p>'+esc(option.condition)+'</p><span>Open Sub-Case Workspace '+icon('arrow')+'</span></a>'+
+      '<button type="button" class="icon-button case-sheet-icon" data-case-sheet="'+index+
+      '" title="Download Offline Study Sheet" aria-label="Download Offline Study Sheet for '+esc(option.title)+
+      '">'+icon('download')+'</button></article>').join('')+'</div></div>';
 }
 function compareTable(topic) {
   return '<div class="comparison" tabindex="0" role="region" aria-label="Case comparison"><table><caption>Compare ' + esc(topic.name) + ' cases</caption><thead><tr><th scope="col">Case</th><th scope="col">Key equation</th><th scope="col">When to use it</th><th scope="col">Common exam trap</th></tr></thead><tbody>' +
@@ -466,7 +495,7 @@ function levelSelect() {
       esc(value === 'foundation' ? levels.foundation : label) + '</option>').join('') + '</select></label>';
 }
 let displayedResources = [];
-function resourceCards(resources) {
+function resourceCards(resources,section) {
   displayedResources = resources.filter(matchesLevel);
   if (!displayedResources.length) return '<div class="empty">No resources at this difficulty. ' +
     '<button class="text-button" type="button" data-level-reset>Show all levels ' + icon('arrow') + '</button></div>';
@@ -483,6 +512,7 @@ function resourceCards(resources) {
       icon(resource.kind) + '</span><span class="resource-type">' + esc(badge) + '</span></div>' +
       '<h4>' + esc(resource.title) + '</h4><p class="resource-source">' + esc(resource.source) + '</p>' +
       (resource.description ? '<p class="resource-description">' + esc(resource.description) + '</p>' : '') +
+      (section && resource.kind==='sim' && !resource.custom ? simulationGuide(section) : '') +
       '<span class="resource-tag">' + esc(resource.tag) + '</span><div class="resource-actions">' +
       (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + linkLabel + icon('arrow-up-right') + '</a>' : '') +
       (resource.fullBook ? '<a class="pdf-link" href="' + esc(resource.fullBook.url) +
@@ -494,13 +524,12 @@ function resourceCards(resources) {
         '" title="Remove custom resource">' + icon('close') + '</button>' : '') + '</div></article>';
   }).join('') + '</div>';
 }
-function workedExample(section,collapsible = false) {
+function workedExample(section) {
   const {intuition,limit,steps} = section.breakdown;
   const list = '<ol>' + steps.map(step => '<li>' + esc(step) + '</li>').join('') + '</ol>';
   return '<div class="breakdown-body"><div><h4>Physical intuition</h4><p>' + esc(intuition) +
     '</p></div><div><h4>When to use it and when it fails</h4><p>' + esc(limit) + '</p></div>' +
-    (collapsible ? '<details class="worked" data-key="' + section.id + '"><summary>Worked example</summary>' +
-      list + '</details>' : '<div><h4>Mini worked example</h4>' + list + '</div>') + '</div>';
+    '<div class="worked"><h4>Worked example</h4>' + list + '</div></div>';
 }
 function readingDownloads() {
   const link = ({label,url}) => '<a href="' + esc(url) +
@@ -567,35 +596,121 @@ workspace.addEventListener('click',event=>{
   if (button.hasAttribute('data-copy-prompt')) copyPrompt(button,$('#prompt-preview').value);
 });
 
-function dock(topic,section) {
-  const pinned = state.queue.includes(caseKey(topic,section));
-  const labels = {book:'Open Textbook / Free PDF',video:'Watch Video Explanation',paper:'Read Reference Paper',sim:'Launch Simulation'};
-  const actions = Object.entries(labels).map(([kind,label])=>{
-    const resource = section.resources.find(item=>item.kind === kind);
-    const link = resource ? 'a href="' + esc(safeUrl(resource.url)) + '" target="_blank" rel="noopener noreferrer" title="' +
-      esc(resource.title) + '"' : 'button type="button" data-model';
-    return '<' + link + ' class="action kind-' + kind + '">' + icon(kind) + label +
-      icon(resource ? 'arrow-up-right' : 'chevron') + (resource ? '</a>' : '</button>');
-  }).join('');
-  const guide = section.guide || PhysicsModels.guide(section);
-  return '<aside class="action-dock panel"><h3>Action Dock</h3>' + actions +
-    '<div class="guide"><h4>Interactive Simulation Guide</h4><p class="guide-label">What to tweak &amp; observe</p><p>' +
-    esc(guide) + '</p></div><button type="button" class="action pin-button" data-pin aria-pressed="' + pinned + '">' +
-    icon(pinned ? 'check' : 'plus') + (pinned ? 'In Study Queue' : 'Add to Study Queue') +
-    '</button><button type="button" class="action" data-case-sheet="' + state.index + '">' +
-    icon('download') + 'Download Offline Sheet</button></aside>' + promptDock(topic,section);
+const studyTabs = [
+  ['physics','formula','Core Physics','Core Physics & Worked Example'],
+  ['resources','book','Resources','Resources & Textbooks'],
+  ['assistant','spark','AI Study','AI Prompts & Physics Assistant']
+];
+function studyPanel(id,body) {
+  return '<section role="tabpanel" id="study-'+id+'" aria-labelledby="tab-'+id+'" tabindex="0"'+
+    (id===state.tab?'':' hidden')+'>'+body+'</section>';
+}
+function selectStudyTab(id) {
+  state.tab = id;
+  for (const [name] of studyTabs) {
+    const active = name===id;
+    const tab = $('#tab-'+name);
+    tab.setAttribute('aria-selected',String(active));
+    tab.tabIndex = active ? 0 : -1;
+    $('#study-'+name).hidden = !active;
+  }
+  $('#ask-floating').hidden = id==='assistant';
+}
+function assistantAnswer(topic,section) {
+  if (!state.question) return '';
+  const {heading,steps,check} = PhysicsTutor.answer(topic,section,state.question);
+  return '<article class="tutor-response"><p>'+esc(state.question)+'</p><h4>'+esc(heading)+'</h4><ol>'+
+    steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><p><strong>Check yourself</strong> '+esc(check)+'</p></article>';
+}
+function assistantPanel(topic,section) {
+  return '<section class="panel tutor" id="tutor"><div class="prompt-head"><h3>Physics Study Assistant</h3>'+
+    '<span class="local-badge">Offline Q&amp;A</span></div>'+
+    '<p>Ask about '+esc(section.title)+'. Answers use this case’s built-in notes.</p>'+
+    '<form id="tutor-form"><label for="tutor-question">Ask Physics Assistant</label><div>'+
+    '<input id="tutor-question" required maxlength="500" autocomplete="off" placeholder="What would you like to understand?">'+
+    '<button class="button primary">Ask '+icon('arrow')+'</button></div></form>'+
+    '<div class="tutor-chips">'+PhysicsTutor.questions.map(question=>'<button type="button" data-ask>'+esc(question)+'</button>').join('')+
+    '</div><div id="tutor-answer" role="status" tabindex="-1">'+assistantAnswer(topic,section)+'</div>'+
+    '<div class="handoff"><p>Continue with another tutor</p><p>Copy the prompt below with your question, then paste it into your chosen chat. Nothing is sent automatically.</p>'+
+    '<div><a class="button" data-handoff href="https://huggingface.co/chat/" target="_blank" rel="noopener noreferrer">'+
+    icon('arrow-up-right')+'Copy &amp; Open in HuggingChat (Open-Source AI)</a>'+
+    '<button type="button" class="button" data-handoff>'+icon('copy')+'Copy Prompt for Gemini / ChatGPT</button></div></div></section>';
+}
+function revealTutorPart(element) {
+  const top = scrollY + element.getBoundingClientRect().top - $('.page-tools').offsetHeight - 12;
+  window.scrollTo(0,top);
+}
+function askTutor(question) {
+  if (!question.trim()) return $('#tutor-question').focus();
+  state.question = question.trim();
+  $('#tutor-question').value = '';
+  const answer = $('#tutor-answer');
+  answer.innerHTML = assistantAnswer(state.topic,state.topic.cases[state.index]);
+  answer.focus({preventScroll:true});
+  revealTutorPart(answer);
+}
+workspace.addEventListener('submit',event=>{
+  if (event.target.id!=='tutor-form') return;
+  event.preventDefault();
+  askTutor($('#tutor-question').value);
+});
+workspace.addEventListener('keydown',event=>{
+  const tab = event.target.closest('[data-tab]');
+  if (!tab) return;
+  const i = studyTabs.findIndex(([name])=>name===tab.dataset.tab);
+  const n = studyTabs.length;
+  const next = {ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[event.key];
+  if (next===undefined) return;
+  event.preventDefault();
+  const [name] = studyTabs[next];
+  selectStudyTab(name);
+  $('#tab-'+name).focus();
+});
+workspace.addEventListener('click',event=>{
+  const action = event.target.closest('[data-tab],[data-ask],[data-handoff],#ask-floating');
+  if (!action) return;
+  if (action.dataset.tab) return selectStudyTab(action.dataset.tab);
+  if (action.id==='ask-floating') {
+    selectStudyTab('assistant');
+    $('#tutor-question').focus({preventScroll:true});
+    revealTutorPart($('#tutor'));
+    return;
+  }
+  if (action.hasAttribute('data-ask')) return askTutor(action.textContent);
+  // Start the clipboard write within the click gesture, before the link opens.
+  const question = $('#tutor-question').value.trim() || state.question;
+  copy($('#prompt-preview').value+(question?'\n\nAddress my question first. '+question:''));
+});
+
+function resourcesPanel(topic,section) {
+  const linked = section.resources.some(resource=>resource.kind==='sim');
+  const model = linked ? '' : '<article class="resource-card kind-sim"><div class="resource-top">'+
+    '<span class="resource-icon">'+icon('sim')+'</span><span class="resource-type">Interactive Sim</span></div>'+
+    '<h4>'+esc(section.short)+'</h4><p class="resource-source">Built-in equation plot · Works offline</p>'+
+    simulationGuide(section)+'<div class="resource-actions"><button class="button" type="button" data-model>Launch Simulation '+icon('arrow')+'</button></div></article>';
+  return '<div class="resources-heading"><h3>Resources &amp; Textbooks</h3>'+levelSelect()+'</div>'+
+    readingDownloads()+resourceCards(resourcesFor(topic,section),section)+model+
+    (curatorEnabled ? '<button type="button" class="button add-resource" data-add>'+icon('plus')+' Add custom resource</button>' : '');
+}
+function simulationGuide(section) {
+  return '<div class="guide"><h4>Interactive Simulation Guide</h4><p class="guide-label">What to tweak &amp; observe</p><p>'+
+    esc(section.guide || PhysicsModels.guide(section))+'</p></div>';
 }
 function renderConcept() {
   const topic = state.topic;
   const section = topic.cases[state.index];
-  return breadcrumb(section) + '<h2 class="case-title" tabindex="-1">' + esc(section.title) + '</h2>' +
-    '<div class="case-layout"><section class="explanation panel"><h3>Governing equation</h3>' +
-    '<p class="equation">' + esc(section.equation) + '</p><p>' + esc(section.condition) + '</p>' +
-    workedExample(section,true) + '<p class="exam-trap"><strong>Exam trap</strong> ' + esc(section.trap) +
-    '</p></section>' + dock(topic,section) + '</div>' +
-    '<div class="resources-heading"><h3>References &amp; citations</h3>' + levelSelect() + '</div>' +
-    readingDownloads() + resourceCards(resourcesFor(topic,section)) + (curatorEnabled ? '<button type="button" class="button add-resource" data-add>' +
-    icon('plus') + ' Add custom resource</button>' : '');
+  const tabs = studyTabs.map(([id,symbol,label,title])=>
+    '<button role="tab" type="button" data-tab="'+id+'" id="tab-'+id+'" aria-controls="study-'+id+'" aria-selected="'+
+    (state.tab===id)+'" tabindex="'+(state.tab===id?0:-1)+'">'+icon(symbol)+'<span>'+label+'</span><span>'+title+'</span></button>').join('');
+  const physics = '<article class="explanation panel"><h3>Governing equation</h3>'+
+    '<p class="equation">'+esc(section.equation)+'</p><p>'+esc(section.condition)+'</p>'+
+    workedExample(section)+'<p class="exam-trap"><strong>Common exam trap</strong> '+esc(section.trap)+'</p></article>';
+  return breadcrumb(section)+'<article class="case-page"><h2 class="case-title" tabindex="-1">'+esc(section.title)+'</h2>'+
+    '<div role="tablist" aria-label="Study tools">'+tabs+'</div>'+
+    studyPanel('physics',physics)+studyPanel('resources',resourcesPanel(topic,section))+
+    studyPanel('assistant',assistantPanel(topic,section)+promptDock(topic,section))+
+    '<button class="button primary" id="ask-floating" type="button" aria-controls="study-assistant" aria-label="Ask Physics Assistant"'+
+    (state.tab==='assistant'?' hidden':'')+'>'+icon('spark')+'<span>Ask Physics Assistant</span></button></article>';
 }
 function renderWorkspace() {
   const home = state.domain === 'all' && !state.query;
@@ -604,10 +719,10 @@ function renderWorkspace() {
     workspace.replaceChildren();
     return;
   }
-  const opened = workspace.querySelector('.worked[open]')?.dataset.key;
-  workspace.innerHTML = state.query ? renderLookup() : home ? library() : state.index < 0 ? courseView() : renderConcept();
-  const example = workspace.querySelector('.worked');
-  if (example && opened === example.dataset.key) example.open = true;
+  const draft = workspace.dataset.activeCase===state.topic?.cases[state.index]?.id && $('#tutor-question')?.value;
+  workspace.dataset.activeCase = state.topic?.cases[state.index]?.id || '';
+  workspace.innerHTML = state.query ? renderLookup() : home ? library() : !state.topic ? courseView() : state.index < 0 ? topicCases(state.topic) : renderConcept();
+  if (draft && $('#tutor-question')) $('#tutor-question').value = draft;
 }
 function render() {
   renderWorkspace();
@@ -974,14 +1089,6 @@ document.addEventListener('click',event => {
   const button = event.target.closest('button');
   if (!button) return;
   const data = button.dataset;
-  if (data.topic) {
-    const topic = byId.get(data.topic);
-    const collapse = state.index === -1 && state.topic === topic;
-    navigate('course/' + topic.domain + (collapse ? '' : '/' + topic.id));
-    if (collapse) workspace.querySelector('[data-topic="' + topic.id + '"]').focus({preventScroll:true});
-  }
-  if (data.course) navigate(data.course === 'all' ? 'courses' : 'course/' + data.course);
-  if (data.case !== undefined) openViewCase(state.topic.id,Number(data.case));
   if (data.model !== undefined) PhysicsModels.launch(state.topic.cases[state.index]);
   if (data.compare !== undefined) {
     state.compare = !state.compare;
