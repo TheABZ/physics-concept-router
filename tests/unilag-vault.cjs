@@ -11,15 +11,35 @@ assert.deepEqual(levels.map(level=>courses.filter(item=>item.level===level).leng
 assert.equal(byId.size,23);
 
 const counts = {
-  'phy-101':5, 'phy-103':6, 'phs-121':2, 'phs-122':1,
+  'phy-101':6, 'phy-103':7, 'phs-121':2, 'phs-122':1, 'phs-123':1,
   'phs-213':3, 'phs-216':5, 'phs-222':1, 'phs-225':3, 'phs-229':1,
   'phs-302':1, 'phs-331':1, 'phs-411':1, 'phs-420':17, 'phs-427':1, 'phs-429':2
 };
+const folders = {
+  'phy-101':'1Wt75P7KwC5Y784mM55FUwW_StndKAz6L',
+  'phy-103':'1JvzopUB71ZIybM5Dy4Ca5LAxYhFbUR6V',
+  'phs-121':'1EpWrYv-ZVVZRIO7e5udh_42DELkoV8Uh?usp=drive_link',
+  'phs-122':'1rVDsQfpE57qpWx7QdZxAjuyFbbnW1JXd?usp=drive_link',
+  'phs-123':'1qRE4uSqPH4UmgZhWOsNijvWalHGP9lIb?usp=sharing'
+};
+for (const [id,folder] of Object.entries(folders)) {
+  assert.equal(byId.get(id).driveUrl,'https://drive.google.com/drive/folders/'+folder);
+}
+assert.ok(byId.get('phy-101').materials.some(m=>m.url===byId.get('phs-121').driveUrl &&
+  m.title==='PHS 121 Course Drive Folder & Lecture Materials'));
+assert.deepEqual(byId.get('phy-103').materials[0],{
+  title:'PAST QUESTIONS — PHY 103 Folder', type:'Past Questions',
+  url:'https://drive.google.com/drive/folders/1X0908T0q4DR5wGDuBT_i9b8-nX4LqsWy'
+});
 const urls = new Set();
 const types = new Set();
 for (const item of courses) {
   assert.equal(item.materials.length,counts[item.id] || 0,item.code);
-  assert.equal(item.driveUrl,item.materials[0]?.url || '');
+  if (item.id!=='phy-103') assert.equal(item.driveUrl,item.materials[0]?.url || '');
+  if (item.driveUrl) {
+    assert.equal(driveUrl(item.driveUrl),item.driveUrl);
+    urls.add(item.driveUrl);
+  }
   for (const material of item.materials) {
     assert.ok(material.title.trim() && material.url);
     assert.equal(driveUrl(material.url),material.url);
@@ -29,7 +49,7 @@ for (const item of courses) {
     types.add(material.type);
   }
 }
-assert.equal(urls.size,50);
+assert.equal(urls.size,53);
 assert.deepEqual(types,new Set(materialTypes));
 const topics = new Map(catalog.map(topic=>[topic.id,topic]));
 const covered = new Set();
@@ -69,4 +89,4 @@ for (const url of ['javascript:alert(1)','http://drive.google.com/open?id=a','ht
   assert.equal(driveUrl(url),'');
   assert.equal(route('vault/phs-121?drive='+encodeURIComponent(url)),'vault/phs-121');
 }
-console.log('Verified 23 UNILAG courses, 50 Drive and Docs links, '+covered.size+' linked cases, level routes and Drive URL validation.');
+console.log('Verified 23 UNILAG courses, 53 Drive and Docs links, '+covered.size+' linked cases, level routes and Drive URL validation.');

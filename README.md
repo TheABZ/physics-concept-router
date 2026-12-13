@@ -25,11 +25,11 @@ The sticky workspace header links back to the concept and keeps **Pin to Study Q
 
 ## UNILAG Physics Curriculum Vault (100L–400L)
 
-The [UNILAG Vault](https://theabz.github.io/physics-concept-router/#/vault) maps **23 courses** to the Physics Concept Router. **15 courses** include **50 published materials** available from the regular site. Select **All** to expand any level, or filter by year.
+The [UNILAG Vault](https://theabz.github.io/physics-concept-router/#/vault) maps **23 courses** to the Physics Concept Router. **16 courses** include **53 published materials** available from the regular site. Select **All** to expand any level, or filter by year.
 
 | Level | Courses with Drive materials | Courses awaiting links |
 | --- | --- | --- |
-| 100L | PHY 101 / PHS 101, PHY 103, PHS 121, PHS 122 | PHS 123 |
+| 100L | PHY 101 / PHS 101, PHY 103, PHS 121, PHS 122, PHS 123 | — |
 | 200L | PHS 213, PHS 216 / PHS 206, PHS 222, PHS 225, PHS 229 | PHS 207 |
 | 300L | PHS 302 / 312, PHS 331 | PHS 307/317, PHS 310/320, PHS 313, PHS 325 |
 | 400L | PHS 411, PHS 420, PHS 427, PHS 429 | PHS 442, APH 421/PHS 425 |
@@ -44,7 +44,7 @@ In [Curator Mode](#offline-study-and-curator-editing), use **Edit main link** to
 
 These edits stay in the current browser. **Copy student link** shares a local main link in the URL fragment without the curator parameter. Anyone with that link can read the Drive address. To revoke access to a previously shared file, change its permissions in Drive.
 
-For site-wide updates, edit the course’s materials array in `js/unilag-vault.js`. The first item sets the primary `driveUrl`. Bump the version in `sw.js` and `index.html` together and run `node tests/unilag-vault.cjs` to check mappings, material types, routing and URL validation.
+For site-wide updates, edit the course’s materials array in `js/unilag-vault.js`. The first item sets the primary `driveUrl` by default. For a separate course folder, pass its URL after the materials array as in PHY 103. Bump the version in `sw.js` and `index.html` together and run `node tests/unilag-vault.cjs` to check mappings, material types, routing and URL validation.
 
 ## Offline Physics Study Assistant
 

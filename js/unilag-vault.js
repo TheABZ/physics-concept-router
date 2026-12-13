@@ -1,15 +1,15 @@
 'use strict';
 
 // A topic ID includes all its cases. Add /caseId for narrower syllabus matches.
-// The first material in each course is its public primary link.
+// Default to the first material unless the course has a separate primary folder.
 window.UnilagVault = (() => {
-  function course(code,title,synopsis,notes,questions,matches,materials=[]) {
+  function course(code,title,synopsis,notes,questions,matches,materials=[],driveUrl=materials[0]?.url || '') {
     const id = code.split('/')[0].trim().toLowerCase().replace(' ','-');
     const level = Number(code.match(/\d/)[0])*100;
-    return {id,level,code,title,synopsis,notes,questions,matches:matches.split(' '),
-      driveUrl:materials[0]?.url || '',materials};
+    return {id,level,code,title,synopsis,notes,questions,matches:matches.split(' '),driveUrl,materials};
   }
 
+  const phs121Folder = 'https://drive.google.com/drive/folders/1EpWrYv-ZVVZRIO7e5udh_42DELkoV8Uh?usp=drive_link';
   const courses = [
     course('PHY 101 / PHS 101','Mechanics, Properties of Matter & Momentum',
       'Connect forces to motion and use energy and momentum conservation to analyze collisions.',
@@ -24,12 +24,15 @@ window.UnilagVault = (() => {
         {title:"PHY 101 Module 3 — 30 MCQ Questions", type:'MCQ Set',
           url:'https://docs.google.com/document/d/1QN_aLLp_sjBMIzJHPFheNbmICZg1sSzsH0WFt-q5vsg/edit'},
         {title:"PHY 101 Module 3 — MCQ Answers & Explanations", type:'Solutions',
-          url:'https://docs.google.com/document/d/15eWt328LAfRsb4NupvhSDi6iB8rTvdLrx2WQo3_YZ5k/edit'}
+          url:'https://docs.google.com/document/d/15eWt328LAfRsb4NupvhSDi6iB8rTvdLrx2WQo3_YZ5k/edit'},
+        {title:"PHS 121 Course Drive Folder & Lecture Materials", type:'Folder', url:phs121Folder}
       ]),
     course('PHY 103','Fluid Mechanics, Hydrostatics, Surface Tension & Viscosity',
       'Study pressure and buoyancy in fluids at rest, then compare flow, surface tension and viscous drag.',
       'Hydrostatics and fluid flow','Viscosity and surface tension',
       'hydrostatics continuity bernoulli flow-meters viscous-flow creeping-flow navier-stokes', [
+        {title:"PAST QUESTIONS — PHY 103 Folder", type:'Past Questions',
+          url:'https://drive.google.com/drive/folders/1X0908T0q4DR5wGDuBT_i9b8-nX4LqsWy'},
         {title:"PHY 103 Module 6 — Hydrostatics & Fluid Flow Notes", type:'Lecture Notes',
           url:'https://docs.google.com/document/d/1agVwWOIRq725MfSxnTq7k14sgvbi-hqYPbhQtZiu93w/edit'},
         {title:"PHY 103 Module 6 — 30 MCQ Questions", type:'MCQ Set',
@@ -42,13 +45,12 @@ window.UnilagVault = (() => {
           url:'https://docs.google.com/document/d/1mVfG76fheScB864ePe8oo2q_HzhrIMntHBgNGWh7LTQ/edit'},
         {title:"PHY 103 Module 7 — Answers & Worked Solutions", type:'Solutions',
           url:'https://docs.google.com/document/d/1MNJXntbOYtIHsDY6wO9LtL7eGw8YGeNmCgPe_tmKS74/edit'}
-      ]),
+      ], 'https://drive.google.com/drive/folders/1JvzopUB71ZIybM5Dy4Ca5LAxYhFbUR6V'),
     course('PHS 121','Waves, Optics & Modern Physics',
       'Explore how waves propagate and interfere, then use photons to explain atomic spectra and electron emission.',
       'Wave motion and optics','Interference and stopping potentials',
       'standing-waves resonance/mechanical-resonance doppler/acoustic-doppler refraction interference diffraction/far-field-apertures polarization/linear-polarizers photoelectric bohr', [
-        {title:"PHS 121 Main Course Folder", type:'Folder',
-          url:'https://drive.google.com/drive/folders/1EpWrYv-ZVVZRIO7e5udh_42DELkoV8Uh'},
+        {title:"PHS 121 Main Course Folder", type:'Folder', url:phs121Folder},
         {title:"PHS 121 Lecture Slides & Subfolder", type:'Folder',
           url:'https://drive.google.com/drive/folders/164aEYQtBHjwJxMSx3Pzhb0K0-6RdlBcD'}
       ]),
@@ -56,13 +58,16 @@ window.UnilagVault = (() => {
       'Relate charge to electric fields and potential, then follow currents through circuits and coils.',
       'Electric flux, capacitance and induction','Gauss’s law and capacitor networks',
       'electrostatics capacitance kirchhoff faraday', [
-        {title:"PHS 122 Course Folder", type:'Folder',
-          url:'https://drive.google.com/file/d/16NM_2_nRShibvZ3L9oTe4USW57UvlsUJ/view'}
+        {title:"PHS 122 Main Course Folder", type:'Folder',
+          url:'https://drive.google.com/drive/folders/1rVDsQfpE57qpWx7QdZxAjuyFbbnW1JXd?usp=drive_link'}
       ]),
     course('PHS 123','Practical Physics I',
       'Use measured slopes, repeated readings and uncertainty estimates to test physical laws.',
       'Plotting data and estimating uncertainty','String vibrations, refraction and RC discharge',
-      'standing-waves/string-modes refraction/refraction kirchhoff/rc-transients newton/friction-and-inclines'),
+      'standing-waves/string-modes refraction/refraction kirchhoff/rc-transients newton/friction-and-inclines', [
+        {title:"PHS 123 Main Course Folder & Lab Guides", type:'Folder',
+          url:'https://drive.google.com/drive/folders/1qRE4uSqPH4UmgZhWOsNijvWalHGP9lIb?usp=sharing'}
+      ]),
 
     course('PHS 229','Theoretical Physics I',
       'Use scalar and vector fields, integral theorems and series to model physical systems.',
