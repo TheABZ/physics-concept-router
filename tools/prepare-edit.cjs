@@ -46,7 +46,7 @@ function updateVault(edits,input) {
     course.driveUrl = url;
   } else if (action==='Add material') {
     const type = category==='Keep current' ? 'Lecture Notes' : category;
-    materials.push({title,type,url});
+    materials.push({title,type,url,added:new Date().toISOString().slice(0,10)});
     if (!course.driveUrl) course.driveUrl = url;
   } else if (action==='Edit material' || action==='Remove material') {
     const index = materials.findIndex(m=>m.url===current);

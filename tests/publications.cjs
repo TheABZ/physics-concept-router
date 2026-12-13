@@ -30,3 +30,12 @@ assert.equal(vault.route('vault/phs-111'),'vault/phs-111');
 assert.equal(vault.route('vault/phs-307'),'vault');
 assert.equal(window.PhysicsQuestionBank.courses.quantum[0].prompt,question.prompt);
 console.log('Verified Vault and practice form handling, validation, alias routing and publication.');
+
+const bank=window.PhysicsQuestionBank.courses.quantum;
+const first=bank[0];
+const extra={...first,prompt:'Additional practice exercise',caseKey:first.route.slice(5)};
+assert.throws(()=>apply({courses:{},questions:{'QM-102':extra}}));
+apply({courses:{},questions:{'QM-101':extra}});
+assert.equal(bank[100].number,101);
+assert.equal(bank[100].route,first.route);
+assert.equal(bank[100].moduleNumber,11);
