@@ -123,13 +123,15 @@ const unpublished = 'https://drive.google.com/file/d/unpublished/view';
 const view = sandbox.createVaultView({
   catalog, esc:String, icon:()=>'', canEdit:()=>true, readStorage:()=>unpublished
 });
-const pane = {};
+const fields = {querySelectorAll:()=>[{value:''},{value:''},{value:''}]};
+const results = {};
+const pane = {querySelector:selector=>selector==='#vault-results'?results:fields};
 for (const course of courses) {
   const path = route('vault/'+course.id+'?drive='+encodeURIComponent(unpublished));
   view.show(pane,path.split('/').slice(1));
-  assert.ok(!pane.innerHTML.includes(unpublished));
-  assert.doesNotMatch(pane.innerHTML,/<form|vault-editor|vault-tools/);
-  if (course.driveUrl) assert.ok(pane.innerHTML.includes('vault-primary" href="'+course.driveUrl+'"'));
+  assert.ok(!results.innerHTML.includes(unpublished));
+  assert.doesNotMatch(results.innerHTML,/<form|vault-editor|vault-tools/);
+  if (course.driveUrl) assert.ok(results.innerHTML.includes('vault-primary" href="'+course.driveUrl+'"'));
 }
 const index = fs.readFileSync(require.resolve('../index.html'),'utf8');
 assert.doesNotMatch(index,/type="password"|id="(?:curator-lock|curator-dialog|resource-dialog|open-backup)"/);

@@ -46,12 +46,18 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
       '</p><h2 tabindex="-1">' + title + '</h2><p>' + description + '</p></div></div>';
   }
   function show(view,parts=[]) {
-    if (!navigation.querySelector('[data-view="' + view + '"]')) return;
+    cbt.leave();
+    if (view!=='curator' && !navigation.querySelector('[data-view="' + view + '"]')) return;
     active = view;
     for (const button of navigation.querySelectorAll('[data-view]')) button.setAttribute('aria-pressed',String(button.dataset.view === view));
     directory.hidden = view !== 'directory';
     pane.hidden = !directory.hidden;
     if (view === 'directory') { pane.replaceChildren(); return; }
+    if (view==='dashboard') showDashboard(pane);
+    if (view==='revision') showRevision(pane,parts);
+    if (view==='cbt') cbt.show(parts);
+    if (view==='calculator') PhysicsCalculator.show(pane);
+    if (view==='curator') admin.show(pane);
     if (view === 'map') renderMap();
     if (view === 'formulas') renderFormulas();
     if (view === 'quiz') renderPractice(parts);
@@ -141,6 +147,7 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
     const options = (entries,selected) => Object.entries(entries).map(([key,label]) =>
       '<option value="' + key + '"' + (key === selected ? ' selected' : '') + '>' + esc(label) + '</option>').join('');
     pane.innerHTML = heading('GOVERNING EQUATIONS','Formula Index','Find an equation and check where it applies before using it.') +
+      '<a href="#/calculator" class="button primary">Physics Calculator →</a>'+
       '<div class="formula-controls"><label>Search formulas<input id="formula-search" type="search" placeholder="Concept, equation, or condition…" value="' + esc(formulaQuery) +
       '"></label><label>Domain<select id="formula-domain">' + options(domains,formulaDomain) + '</select></label>' +
       '<label>Regime<select id="formula-regime">' + options({all:'All regimes',...regimeNames},formulaRegime) + '</select></label></div>' +
@@ -218,7 +225,8 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
       '<progress aria-label="Questions completed" max="'+list.length+'" value="'+done+'"></progress>';
   }
   function practiceHome() {
-    return heading('QUICK SELF-CHECK','Practice Bank','1,100 questions across 11 courses. Choose a course to start or continue.')+
+    return heading('QUICK SELF-CHECK','Practice Bank',study.questions.length.toLocaleString('en-US')+' questions across '+courseIds.length+' courses. Choose a course to start or continue.')+
+      '<a class="button primary" href="#/cbt">Start a CBT exam →</a>'+
       '<div class="bank-grid">'+courseIds.map(id=>
         '<button type="button" class="course-card bank-course" data-color="'+id+'" data-practice-route="quiz/'+id+'">'+
         '<span class="course-icon">'+icon(id)+'</span><span class="course-art">'+PhysicsArt.tile(id)+'</span>'+
@@ -242,11 +250,11 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
     return '<nav class="practice-trail" aria-label="Practice navigation">'+
       routeButton('quiz','Practice Bank')+icon('chevron')+
       (q ? routeButton('quiz/'+id,esc(domains[id]))+icon('chevron')+'<span>Module '+q.moduleNumber+'</span>'+
-      icon('chevron')+'<span>Question '+q.number+' of 100</span>' : '<span>'+esc(domains[id])+'</span>')+'</nav>';
+      icon('chevron')+'<span>Question '+q.number+' of '+bank.courses[id].length+'</span>' : '<span>'+esc(domains[id])+'</span>')+'</nav>';
   }
   function topicOptions(id) {
     const option = (value,label)=>'<option value="'+value+'">'+esc(label)+' ('+selection(id,value).length+')</option>';
-    return '<option value="all">All questions (100)</option>'+catalog.filter(t=>t.domain===id).map(t=>
+    return '<option value="all">All questions ('+bank.courses[id].length+')</option>'+catalog.filter(t=>t.domain===id).map(t=>
       '<optgroup label="'+esc(t.name)+'">'+option(t.id,'All of '+t.name)+
       t.cases.map(s=>option('case-'+s.id,s.title)).join('')+'</optgroup>').join('');
   }
@@ -275,10 +283,11 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
       '<button type="button" class="button primary" data-start="selection">Start practice '+icon('arrow')+'</button></div>'+
       '<div class="set-heading"><h3>10-question sets</h3>'+
       (next && next.number>1 ? '<button type="button" class="text-button" data-start="resume">Continue at Q'+next.number+' '+icon('arrow')+'</button>' : '')+
-      '</div><div class="set-grid">'+bank.modules.map((name,i)=>{
+      '</div><div class="set-grid">'+Array.from({length:Math.ceil(all.length/10)},(_,i)=>{
+        const name=bank.modules[i] || 'Additional questions';
         const scope = 'set-'+(i+1);
         return '<button type="button" class="practice-set" data-start="'+scope+'"><span class="set-range">Set '+(i+1)+
-          ' · Q'+(i*10+1)+'–'+(i*10+10)+'</span><strong>'+esc(name)+'</strong>'+icon('chevron')+meter(selection(id,scope))+'</button>';
+          ' · Q'+(i*10+1)+'–'+Math.min(all.length,i*10+10)+'</span><strong>'+esc(name)+'</strong>'+icon('chevron')+meter(selection(id,scope))+'</button>';
       }).join('')+'</div><div class="practice-record"><details><summary>Score history ('+progress[id].history.length+
       ')</summary>'+scoreHistory(id)+'</details><button class="text-button" type="button" data-reset>Reset Course Progress</button></div>';
   }
@@ -333,7 +342,7 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
     const next = list[index+1];
     const {done,correct} = counts(list);
     return courseTrail(id,q)+'<div class="question-area"><div class="drill-heading"><h2 tabindex="-1">'+
-      esc(bank.modules[q.moduleNumber-1])+'</h2><span>'+(seed?'Shuffled · ':'')+done+' / '+list.length+' completed · '+correct+' correct</span></div>'+
+      esc(bank.modules[q.moduleNumber-1] || 'Additional questions')+'</h2><span>'+(seed?'Shuffled · ':'')+done+' / '+list.length+' completed · '+correct+' correct</span></div>'+
       questionStrip()+'<article class="question-card panel"><div class="question-meta"><span class="difficulty-badge '+q.difficulty+'">'+
       q.difficulty+'</span><button type="button" data-flag aria-pressed="'+marked+'">'+icon('bookmark')+
       (marked?'Marked for review':'Mark for review')+'</button></div><h3 class="question-prompt">'+esc(q.prompt)+'</h3>'+
@@ -392,6 +401,7 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
     const record = progress[id];
     if ('quizOption' in data) {
       const choice = Number(data.quizOption);
+      study.record(q,choice===q.answerIndex);
       record.answers[q.id] = choice;
       record.history.push({id:q.id,choice,time:Date.now(),revision:record.revisions.get(q.id)});
       persist(id);

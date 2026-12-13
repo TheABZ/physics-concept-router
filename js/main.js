@@ -3,6 +3,13 @@
 const {catalog, domains, summaries, levels, regimeNames, openstaxDownloads, mitNotes, resolveVideoLessonUrl, animationUrl, youtubeUrl} = window.PhysicsCatalog;
 const $ = selector => document.querySelector(selector);
 const icons = {
+  exam:'<rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m8 14 3 3 5-6"/>',
+  dashboard:'<path d="M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z"/>',
+  calculator:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h1m3 0h.2m3 0h.2M8 15h1m3 0h.2m3 0h.2M8 19h1m3 0h.2m3 0h.2"/>',
+  revision:'<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6m3-3v6l3 2"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  leaf:'<path d="M20 3C14 7 2 3 5 18 20 22 21 10 20 3ZM3 21l12-11"/>',
+  lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/>',
   drive:'<path d="M8 3h8l7 12-4 6H5l-4-6L8 3Zm0 0 11 18M16 3 5 21m-4-6h22"/>',
   vault:'<path d="M2 9 12 3l10 6H2Zm3 3v5m5-5v5m4-5v5m5-5v5M3 20h18"/>',
   spark:'<path d="M10 3q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6M19 16v5m-2.5-2.5h5"/>',
@@ -71,7 +78,7 @@ const vault = createVaultView({catalog,esc,icon,topicCard});
 const views = createPhysicsViews({vault,catalog,domains,regimeNames,esc,normalize:normalizeText,copy,openCase:openViewCase,icon,
   navigate,updateQueue,isPinned:key=>state.queue.includes(key),readStorage,saveStorage,announce});
 const curator = {
-  name:'Gabriel C. Unomah — CEO, THEABZBRAND',
+  name:'Powered by THEABZBRAND | Gabriel C. Unomah — Founder & CEO',
   links:[
     {label:'GitHub',handle:'TheABZ',url:'https://github.com/TheABZ'},
     {label:'X',handle:'X.com/TheABZBRAND',url:'https://x.com/TheABZBRAND'},
@@ -254,15 +261,66 @@ function resolveRoute(path) {
     const entry = caseIndex.get(slug+'/'+caseId);
     return entry ? casePath(topic,entry.section) : 'course/'+id+'/'+slug;
   }
-  return ['map','formulas','quiz'].includes(view) ? path : 'courses';
+  return toolViews.includes(view) && (view!=='curator' || admin.enabled()) ? path : 'courses';
 }
 function navigate(route) {
   const hash = '#/'+resolveRoute(route);
   if (location.hash !== hash) history.pushState(null,'',hash);
   showRoute();
 }
-// Retire old bookmarked access parameters without redirecting away from a lesson.
+const toolViews=['vault','map','formulas','quiz','cbt','dashboard','revision','calculator','curator'];
+const study=createStudyLog();
+const cbt=createCBT();
+const admin=createCurator();
+const menu=$('#menu');
+function openMenu(open) {
+  document.body.classList.toggle('menu-open',open);
+  menu.setAttribute('aria-expanded',String(open));
+}
+menu.onclick=()=>openMenu(!document.body.classList.contains('menu-open'));
+document.addEventListener('click',e=>{
+  if (!e.target.closest('#menu,#view-switcher')) openMenu(false);
+});
+document.addEventListener('keydown',e=>{
+  if (e.key==='Escape' && document.body.classList.contains('menu-open')) {
+    openMenu(false);menu.focus();e.preventDefault();
+  }
+});
+const scaler=$('#font-size');
+scaler.value=readStorage('size','100%');
+function scale() {
+  document.documentElement.style.fontSize=scaler.value || '100%';
+}
+scaler.onchange=()=>{scale();saveStorage('size',scaler.value);};
+scale();
+let saver=readStorage('saver',false);
+let offlineReady=false;
+function saverState() {
+  $('#data-saver').setAttribute('aria-pressed',String(saver));
+  document.documentElement.classList.toggle('saving',saver);
+  $('#offline-status').textContent=saver || !navigator.onLine?'Offline Ready (0 KB Data)':'Offline ready';
+  $('#offline-status').hidden=!offlineReady;
+}
+$('#data-saver').onclick=()=>{
+  saver=!saver;
+  if (saver) {
+    cancelLookup();
+    if (state.query && state.lookup==='loading') {
+      state.lookup='offline';
+      renderWorkspace();
+    }
+  }
+  saveStorage('saver',saver);
+  saverState();
+  announce(saver?'Data-Saver Mode on. Live paper searches paused.':'Data-Saver Mode off.');
+};
+saverState();
+
 const pageURL = new URL(location.href);
+if (pageURL.searchParams.get('curator')==='theabz') {
+  admin.unlock();
+  if (!pageURL.hash) pageURL.hash='#/curator';
+}
 if (pageURL.searchParams.has('curator')) {
   pageURL.searchParams.delete('curator');
   history.replaceState(history.state,'',pageURL);
@@ -283,9 +341,17 @@ function showRoute({initial = false} = {}) {
     domain:view === 'course' ? id : 'all', topic:topic || null, index,
     compare:false, query:'', lookup:'', tab:'physics', question:''
   });
-  const title = view === 'vault' ? 'UNILAG Vault' : topic?.cases[index]?.title || topic?.name || domains[state.domain];
+  const title = $('#view-switcher [data-view="'+view+'"]')?.textContent.trim() ||
+    (view==='curator'?'Curator Mode':topic?.cases[index]?.title || topic?.name || domains[id]);
   document.title = title ? title+' — Physics Concept Router' : siteTitle;
-  views.show(['map','formulas','quiz','vault'].includes(view) ? view : 'directory',parts);
+  openMenu(false);
+  document.querySelectorAll('.mobile-tools a').forEach(a=>a.setAttribute('aria-current',String(a.hash==='#/'+view)));
+  if (index>=0) study.visit(route,topic.cases[index].title,[topic.id]);
+  if (view==='vault' && UnilagVault.byId.has(id)) {
+    const course=UnilagVault.byId.get(id);
+    study.visit('vault/'+id,course.code+' · '+course.title);
+  }
+  views.show(toolViews.includes(view) ? view : 'directory',parts);
   render();
   const target = view === 'vault' && $('.vault-card[aria-current]');
   if (target) {
@@ -305,6 +371,7 @@ history.scrollRestoration = 'manual';
 window.addEventListener('hashchange',()=>showRoute());
 $('.skip').addEventListener('click',event=>{
   event.preventDefault();
+  if (menu.offsetWidth) openMenu(true);
   $('#view-switcher button').focus();
 });
 $('#view-switcher').addEventListener('click',event=>{
@@ -670,6 +737,7 @@ function renderConcept() {
     '<p class="equation">'+esc(section.equation)+'</p><p>'+esc(section.condition)+'</p>'+
     lessonActions(video,section.title)+workedExample(section)+'<p class="exam-trap"><strong>Common exam trap</strong> '+esc(section.trap)+'</p></article>';
   return breadcrumb(section)+'<article class="case-page"><h2 class="case-title" tabindex="-1">'+esc(section.title)+'</h2>'+
+    (section.note?'<aside class="sheet explain"><b>Study note</b><p>'+esc(section.note)+'</p></aside>':'')+
     vault.badges(topic,section)+
     '<div role="tablist" aria-label="Study tools">'+tabs+'</div>'+
     studyPanel('physics',physics)+studyPanel('resources',resourcesPanel(topic,section,resources))+
@@ -721,7 +789,7 @@ async function startLookup(query,{keepSuggestions = false} = {}) {
     if (!keepSuggestions) revealMobileResults();
     return;
   }
-  if (!navigator.onLine) {
+  if (saver || !navigator.onLine) {
     state.lookup = 'offline';
     renderWorkspace();
     if (!keepSuggestions) revealMobileResults();
@@ -756,7 +824,7 @@ function renderLookup() {
   const message = {
     loading:'Searching OpenAlex for open-access physics papers…',
     editing:'Update the search to look up a different topic.',
-    offline:'The built-in concept library is available offline. These external links need internet access.',
+    offline:saver?'Data-Saver Mode is on. Live paper searches are paused.':'The built-in concept library is available offline. These external links need internet access.',
     limited:'OpenAlex limited anonymous requests. The source searches below are available.',
     unavailable:'OpenAlex is temporarily unreachable. Try one of the source searches below.',
     done:state.results.length ? 'Open-access papers and targeted source searches.' : 'OpenAlex found no matching open-access papers. Try the source searches below.'
@@ -912,11 +980,12 @@ function studyGuide(entries,format,includeCurator) {
     '.equation{display:block;background:#f1f4f7;border:1px solid #bac5d2;padding:.6rem;overflow-wrap:anywhere;break-inside:avoid}' +
     '.curator-links a{display:inline-block;margin-right:.6rem}@media print{@page{margin:16mm}body{max-width:none;padding:0;font-size:10.5pt}' +
     '.print-hint{display:none}a{color:#142235}ol li,ul li{break-inside:avoid}}' +
-    '</style></head><body><header><p class="label">Physics Concept Router</p><h1>' + esc(title) +
+    '</style></head><body><header><p class="label">Physics Concept Router 2.0 · THEABZBRAND</p><h1>' + esc(title) +
     '</h1><p>Estimated time: ' + minutes + ' minutes</p><p class="print-hint">Use your browser’s Print command to print or save as PDF. Reference links open online.</p></header><main>' +
     entries.map(({topic,section}) => '<section><p class="label">' + esc(topic.name) + '</p><h2>' + esc(section.title) +
       '</h2><p class="equation">' + esc(section.equation) + '</p><p><strong>Applies when</strong> ' +
       esc(section.condition) + '</p><p><strong>Common trap</strong> ' + esc(section.trap) + '</p>' +
+      (section.note?'<p><b>Study note</b> '+esc(section.note)+'</p>':'') +
       workedExample(section) + '<h3>References</h3><ul>' + uniqueSources(resourcesFor(topic,section)).map(resource =>
         '<li><a href="' + esc(safeUrl(resource.url)) + '">' + esc(resource.citation || resource.title) + '</a>' +
         (resource.fullBook ? ' · <a href="' + esc(resource.fullBook.url) + '">Full-book PDF</a>' : '') +
@@ -1016,10 +1085,9 @@ changeTheme();
 showRoute({initial:true});
 
 if ('serviceWorker' in navigator && window.isSecureContext) {
-  const offlineStatus = $('#offline-status');
   function showOfflineStatus() {
-    offlineStatus.textContent = navigator.onLine ? 'Offline ready' : 'Offline library';
-    offlineStatus.hidden = false;
+    offlineReady=true;
+    saverState();
   }
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(() => navigator.serviceWorker.ready)
     .then(() => {

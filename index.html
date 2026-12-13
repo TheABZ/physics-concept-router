@@ -3,26 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The catalog links out to media. Never preload third-party images or players. -->
+  <meta http-equiv="Content-Security-Policy" content="img-src 'self' data: blob:; frame-src 'none'; media-src 'self' blob:">
   <meta name="description" content="Disambiguate physics concepts and find curated lectures, textbook sections, papers, and simulations.">
   <meta name="theme-color" content="#f5f8fd">
-  <title>Physics Concept Router — Direct Academic &amp; Visual Resource Accessor</title>
+  <title>PHYSICS CONCEPT ROUTER 2.0 — The Complete Physics Learning &amp; Examination Companion</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="assets/abz-brand-logo.png">
   <link rel="icon" type="image/png" href="assets/abz-brand-logo.png">
-  <link rel="stylesheet" href="./css/style.css?v=pcr-v15-01eb5e8">
-  <script defer src="./js/breakdowns.js?v=pcr-v15-01eb5e8"></script>
-  <script defer src="./js/knowledge-base.js?v=pcr-v15-01eb5e8"></script>
-  <script defer src="./js/live-lookup.js?v=pcr-v15-01eb5e8"></script>
-  <script defer src="./js/question-bank.js?v=pcr-v15-01eb5e8"></script>
-  <script defer src="./js/views.js?v=pcr-v15-01eb5e8"></script>
-  <script defer src="./js/illustrations.js?v=pcr-v15-01eb5e8"></script>
-  <script defer src="./js/models.js?v=pcr-v15-01eb5e8"></script>
-  <script defer src="./js/prompt-engine.js?v=pcr-v15-01eb5e8"></script>
-  <script defer src="./js/ai-tutor.js?v=pcr-v15-01eb5e8"></script>
-  <script defer src="./js/unilag-vault.js?v=pcr-v15-01eb5e8"></script>
-  <script defer src="./js/edits.js?v=pcr-v15-01eb5e8"></script>
-  <script defer src="./js/publications.js?v=pcr-v15-01eb5e8"></script>
-  <script defer src="./js/main.js?v=pcr-v15-01eb5e8"></script>
+  <link rel="stylesheet" href="./css/style.css?v=pcr-v2.0.0">
+  <link rel="stylesheet" href="./css/companion.css?v=pcr-v2.0.0">
+  <script defer src="./js/breakdowns.js?v=pcr-v2.0.0"></script>
+  <script defer src="./js/knowledge-base.js?v=pcr-v2.0.0"></script>
+  <script defer src="./js/live-lookup.js?v=pcr-v2.0.0"></script>
+  <script defer src="./js/question-bank.js?v=pcr-v2.0.0"></script>
+  <script defer src="./js/views.js?v=pcr-v2.0.0"></script>
+  <script defer src="./js/illustrations.js?v=pcr-v2.0.0"></script>
+  <script defer src="./js/models.js?v=pcr-v2.0.0"></script>
+  <script defer src="./js/prompt-engine.js?v=pcr-v2.0.0"></script>
+  <script defer src="./js/ai-tutor.js?v=pcr-v2.0.0"></script>
+  <script defer src="./js/unilag-vault.js?v=pcr-v2.0.0"></script>
+  <script defer src="./js/edits.js?v=pcr-v2.0.0"></script>
+  <script defer src="./js/publications.js?v=pcr-v2.0.0"></script>
+  <script defer src="./js/dashboard.js?v=pcr-v2.0.0"></script>
+  <script defer src="./js/revision.js?v=pcr-v2.0.0"></script>
+  <script defer src="./js/cbt-engine.js?v=pcr-v2.0.0"></script>
+  <script defer src="./js/calculator.js?v=pcr-v2.0.0"></script>
+  <script defer src="./js/curator-admin.js?v=pcr-v2.0.0"></script>
+  <script defer src="./js/main.js?v=pcr-v2.0.0"></script>
 </head>
 <body>
   <a class="skip" href="#view-switcher">Skip to study views</a>
@@ -30,29 +38,43 @@
     <div class="wrap topbar-inner">
       <a class="brand" href="#/courses" aria-label="Physics Concept Router home">
         <img class="brand-icon" src="assets/abz-brand-logo.png" width="34" height="34" alt="THE A.B.Z. BRAND">
-        <span>Physics<span class="brand-accent"> Concept Router</span></span>
+        <span>Physics<span class="brand-accent"> Concept Router 2.0</span></span>
       </a>
       <nav id="view-switcher" class="view-switcher" aria-label="Study views">
         <button type="button" data-view="directory" aria-pressed="true"><span data-icon="library"></span> Course Library</button>
         <button type="button" data-view="map" aria-pressed="false"><span data-icon="network"></span> Prerequisite Map</button>
         <button type="button" data-view="formulas" aria-pressed="false"><span data-icon="formula"></span> Formula Index</button>
         <button type="button" data-view="quiz" aria-pressed="false"><span data-icon="quiz"></span> Quick Self-Check</button>
-        <button type="button" data-view="vault" aria-pressed="false"><span data-icon="vault"></span> UNILAG Vault</button>
+        <button type="button" data-view="vault" aria-pressed="false"><span data-icon="vault"></span> UNILAG Vault 2.0</button>
+        <button data-view="cbt" aria-pressed="false"><span data-icon="exam"></span>CBT Exam</button>
+        <button data-view="calculator" aria-pressed="false"><span data-icon="calculator"></span>Physics Calculator</button>
+        <button data-view="revision" aria-pressed="false"><span data-icon="revision"></span>Smart Revision</button>
+        <button data-view="dashboard" aria-pressed="false"><span data-icon="dashboard"></span>My Dashboard</button>
       </nav>
       <div class="header-actions">
+        <button id="data-saver" class="button" aria-pressed="false" aria-label="Data-Saver Mode" title="Data-Saver Mode"><span data-icon="leaf"></span><span>Data-Saver Mode</span></button>
+        <select id="font-size" aria-label="Text size"><option>90%</option><option selected>100%</option><option>110%</option><option>120%</option></select>
         <button id="theme" class="icon-button" type="button" aria-label="Switch to dark theme" title="Switch theme"></button>
         <button id="open-queue" aria-label="Study Queue" class="button queue-button" type="button"><span data-icon="bookmark"></span> <span><span class="study">Study </span>Queue</span> <span id="queue-count" class="count">0</span></button>
       </div>
     </div>
   </header>
 
+  <nav class="mobile-tools" aria-label="Quick access">
+    <a href="#/courses"><span data-icon="library"></span>Library</a>
+    <a href="#/vault"><span data-icon="vault"></span>Vault</a>
+    <a href="#/cbt"><span data-icon="exam"></span>CBT</a>
+    <a href="#/dashboard"><span data-icon="dashboard"></span>Dashboard</a>
+    <button id="menu" aria-expanded="false" aria-controls="view-switcher"><span data-icon="menu"></span>More</button>
+  </nav>
   <main>
     <section class="hero" aria-label="Search the library">
       <div class="hero-art" aria-hidden="true"></div>
       <div class="hero-content wrap">
         <img class="hero-logo" src="assets/abz-brand-logo.png" width="96" height="96" alt="THE A.B.Z. BRAND">
-        <h1 id="hero-title" tabindex="-1">PHYSICS CONCEPT ROUTER</h1>
-        <p class="curator-badge">Curated by Gabriel C. Unomah — CEO, THEABZBRAND</p>
+        <h1 id="hero-title" tabindex="-1">PHYSICS CONCEPT ROUTER <span>2.0</span></h1>
+        <p class="tagline">The Complete Physics Learning &amp; Examination Companion</p>
+        <p class="curator-badge">Powered by THEABZBRAND | Gabriel C. Unomah — Founder &amp; CEO</p>
         <p class="intro"></p>
         <div class="search-area">
           <form id="search-form" class="search-form" role="search" autocomplete="off">
@@ -83,9 +105,10 @@
     <div class="dialog-content" id="model-content"></div>
   </dialog>
   <footer class="wrap footer">
-    <span><span class="footer-brand" data-icon="orbit"></span> Physics Concept Router</span>
+    <span><span class="footer-brand" data-icon="orbit"></span> Physics Concept Router 2.0</span>
     <span id="catalog-count"></span>
     <div class="footer-tools">
+      <button id="draft-access" class="icon-button" title="Local curator drafts" aria-label="Curator Mode"><span data-icon="lock"></span></button>
       <span id="offline-status" class="offline-status" role="status" hidden></span>
     </div>
     <div id="curator-signature" class="curator-signature"></div>

@@ -354,60 +354,116 @@ function createVaultView({catalog,esc,icon,topicCard}) {
       }).join('')+'</div>';
   }
 
-  function materialList(item) {
-    const {materials} = item;
-    if (!materials.length) return '';
-    const groups = item.level===200 ? materialGroups :
-      [{title:'Course materials',icon:'book',types:materialTypes}];
-    return groups.map(group=>{
-      const rows = materials.filter(material=>group.types.includes(material.type)).map(({url,title,type})=>
-        '<li><a href="'+esc(url)+'"'+external+'><span class="vault-type" data-type="'+type+'">'+type+
-        '</span><span>'+esc(title)+'</span>'+icon('arrow-up-right')+'</a></li>');
-      if (!rows.length) return '';
-      return '<details class="vault-materials" data-group="'+group.icon+'"><summary>'+icon(group.icon)+
-        esc(group.title)+' <span>'+rows.length+'</span>'+icon('down')+'</summary><ul>'+rows.join('')+'</ul></details>';
-    }).join('');
+  const tabs=['Lecture Notes','Past Questions','Assignments & Tutorials','MCQ Drills'];
+  function category(m) {
+    if (m.type==='MCQ Set' || /MCQ/i.test(m.title)) return 3;
+    if (m.type==='Past Questions' || /past questions/i.test(m.title)) return 1;
+    if (['Solutions','Assignment'].includes(m.type) || /tutorial/i.test(m.title)) return 2;
+    return 0;
+  }
+  function metadata(c) {
+    const people=c.materials.flatMap(m=>m.title.match(/(?:Dr|Prof)\.\s+[\p{L}-]+/gu)||[]);
+    if (c.lecturer) people.push(c.lecturer);
+    const first=c.materials.some(m=>/1st semester|first semester/i.test(m.title));
+    // Course numbers are only a fallback filter, never an official timetable.
+    const semester=c.semester || (first?'1':Number(c.id.at(-1))%2?'1':'2');
+    return {people:[...new Set(people)],semester:String(semester),estimated:!c.semester && !first};
+  }
+  const clean=s=>s.toLowerCase().replace(/[^\p{L}\d]/gu,'');
+  function card(item,selected,query='') {
+    const {people,semester,estimated}=metadata(item);
+    const label=item.driveUrl.includes('/folders/') || item.id==='phs-121'?'Open Course Drive Folder':'Open Main Resource';
+    const url=item.driveUrl;
+    const groups=tabs.map((_,i)=>item.materials.filter(m=>category(m)===i));
+    const matched=item.materials.find(m=>query && clean(m.title).includes(clean(query)));
+    const active=matched?category(matched):groups.findIndex(g=>g.length);
+    const recent=m=>{
+      const date=Date.parse(m.added || (item.level===200?'2026-12-13':''));
+      return date<=Date.now() && Date.now()-date<30*86400000;
+    };
+    const buttons=groups.map((list,i)=>!list.length?'':`<button data-group="${i}" aria-pressed="${i===active}">${tabs[i]} · ${list.length}</button>`).join('');
+    return `<article class="panel vault-card" data-vault-course="${item.id}" tabindex="-1" ${selected?'aria-current="location"':''}>
+      <a class="vault-code" href="#/vault/${item.id}">${esc(item.code)}</a>
+      <small>${semester==='1'?'1st':'2nd'} Semester${estimated?' (estimated)':''}${people.length?' · '+esc(people.join(', ')):''}</small>
+      <h4>${esc(item.title)}</h4><p>${esc(item.synopsis)}</p>
+      ${!item.materials.length && item.notes?`<dl><dt>Suggested reading</dt><dd>${esc(item.notes)}</dd>
+        <dt>Practice topics</dt><dd>${esc(item.questions)}</dd></dl>`:''}
+      <div class="vault-drive">
+      ${url?`<a class="button primary vault-primary" href="${esc(url)}"${external}>${icon('drive')}${label}${icon('arrow-up-right')}</a>`:''}
+      ${buttons?`<div class="vault-tabs" role="group" aria-label="Course materials">${buttons}</div>`:''}
+      ${groups.map((list,i)=>!list.length?'':`<ul class="vault-materials" data-list="${i}" ${i===active?'':'hidden'}>
+        ${list.map(m=>`<li><a href="${esc(m.url)}"${external}><span>${esc(m.title)}
+        ${recent(m)?'<small class="recent">Recently Added</small>':''}</span>${icon('arrow-up-right')}</a></li>`).join('')}</ul>`).join('')}
+      ${!url || groups.some(g=>!g.length)?`<a class="vault-empty" href="https://wa.me/2348131010817?text=${encodeURIComponent('I have material for '+item.code)}"${external}>Missing material? Contribute a link ↗</a>`:''}
+      </div><a class="button" href="#/cbt/${item.id}">Launch course CBT mock →</a>
+      <a class="vault-jump" href="#/vault/${item.id}/concepts">Jump to Matching Concepts in Router ${icon('arrow')}</a>
+    </article>`;
   }
 
-  function drivePanel(item) {
-    const url = item.driveUrl;
-    const courseDrive = url.includes('/folders/') || item.id==='phs-121';
-    const label = courseDrive ? 'Open Course Drive Folder' : 'Open Main Resource';
-    const link = url ? '<a class="button primary vault-primary" href="'+esc(url)+'"'+external+'>'+
-      icon('drive')+label+icon('arrow-up-right')+'</a>' : '<span class="vault-empty">Drive materials pending</span>';
-    return link+materialList(item);
-  }
-
-  function card(item,selected) {
-    const suggestions = item.materials.length || !item.notes ? '' :
-      '<dl><dt>'+icon('book')+'Suggested reading</dt><dd>'+esc(item.notes)+'</dd>'+
-      '<dt>'+icon('paper')+'Practice topics</dt><dd>'+esc(item.questions)+'</dd></dl>';
-    return '<article class="panel vault-card" data-vault-course="'+item.id+'" tabindex="-1"'+
-      (selected?' aria-current="location"':'')+'><a class="vault-code" href="#/vault/'+item.id+'">'+esc(item.code)+'</a>'+
-      '<h4>'+esc(item.title)+'</h4><p>'+esc(item.synopsis)+'</p>'+suggestions+
-      '<div class="vault-drive">'+drivePanel(item)+'</div>'+
-      '<a class="vault-jump" href="#/vault/'+item.id+'/concepts">Jump to Matching Concepts in Router '+icon('arrow')+'</a></article>';
-  }
-
+  let filtersToKeep;
   function show(pane,[id,action]) {
-    const selected = byId.get(id);
-    if (action==='concepts') {
-      pane.innerHTML = concepts(selected);
-      return;
+    const selected=byId.get(id);
+    if (action==='concepts') { pane.innerHTML=concepts(selected); return; }
+    const filter=selected?.level || levels.find(level=>id===level+'l');
+    const people=[...new Set(courses.flatMap(c=>metadata(c).people))];
+    const filters=[0,...levels].map(level=>`<a href="#/vault${level?'/'+level+'l':''}" ${level===(filter||0)?'aria-current="page"':''}>${level?level+'L':'All'}</a>`).join('');
+    pane.innerHTML=`<div class="vault"><header class="vault-head"><div><p class="eyebrow">${icon('vault')} UNIVERSITY OF LAGOS</p>
+      <h2 tabindex="-1">UNILAG Vault 2.0 <span>(100L–400L)</span></h2></div>
+      <nav aria-label="Filter by level">${filters}</nav></header>
+      <div class="tool-form vault-filters"><label>Search courses and materials<input type="search" placeholder="Course code, lecturer or topic" id="vault-search"></label>
+      <label>Semester<select id="semester"><option value="">All semesters</option><option value="1">1st Semester</option><option value="2">2nd Semester</option></select></label>
+      <label>Lecturer<select id="lecturer"><option value="">All lecturers</option>${people.map(name=>`<option>${esc(name)}</option>`).join('')}</select></label></div>
+      <p class="filter-note">Estimated semesters use course number parity. Confirm with your timetable.</p>
+      <div id="vault-results"></div></div>`;
+
+    const results=pane.querySelector('#vault-results');
+    const fields=pane.querySelector('.vault-filters');
+    function refresh() {
+      const [input,semester,lecturer]=fields.querySelectorAll('input,select');
+      const query=input.value.trim();
+      const filtering=query || semester.value || lecturer.value;
+      const groups=levels.filter(l=>!filter || l===filter).map(l=>{
+        const list=courses.filter(c=>{
+          if (c.level!==l) return false;
+          const meta=metadata(c);
+          if (semester.value && semester.value!==meta.semester || lecturer.value && !meta.people.includes(lecturer.value)) return false;
+          const codes=c.code.split('/').map(v=>clean(v.trim().replace(/^(?=\d)/,c.code.split(' ')[0])));
+          const remaining=query.replace(/\b([a-z]{2,5})[ -]?(\d{3})\b/ig,(_,prefix,n)=>
+            codes.includes(clean(prefix+n))?'':'∅');
+          if (remaining.includes('∅')) return false;
+          const topics=c.matches.map(k=>catalog.find(t=>t.id===k.split('/')[0])?.name);
+          const text=clean([c.code,c.title,c.synopsis,c.notes,c.questions,...topics,...meta.people,
+            ...c.materials.flatMap(m=>[m.title,m.type])].join(' '));
+          return remaining.split(/\s+/).every(word=>text.includes(clean(word)));
+        });
+        if (!list.length) return '';
+        return `<details class="vault-level" ${filtering || filter || l===levels[0]?'open':''}><summary>
+          ${icon('chevron')}<h3>${l} Level</h3><span>${list.length} courses</span></summary>
+          <div class="course-grid">${list.map(item=>card(item,item===selected,query)).join('')}</div></details>`;
+      });
+      results.innerHTML=groups.join('') || '<p class="sheet">No matching courses. Try another keyword or level.</p>';
     }
-    const filter = selected?.level || levels.find(level=>id===level+'l');
-    const filters = [0,...levels].map(level=>'<a href="#/vault'+(level?'/'+level+'l':'')+'"'+
-      (level===(filter || 0)?' aria-current="page"':'')+'>'+(level?level+'L':'All')+'</a>').join('');
-    pane.innerHTML = '<div class="vault"><header class="vault-head"><div><p class="eyebrow">'+icon('vault')+
-      ' UNIVERSITY OF LAGOS</p><h2 tabindex="-1">UNILAG Vault <span>(100L–400L)</span></h2>'+
-      '<p>Browse lecture notes, past questions, MCQs and worked solutions across '+courses.length+' courses.</p></div>'+
-      '<nav aria-label="Filter by level">'+filters+'</nav></header>'+
-      levels.filter(level=>!filter || filter===level).map(level=>{
-        const group = courses.filter(item=>item.level===level);
-        return '<details class="vault-level"'+(filter || level===levels[0]?' open':'')+'><summary>'+
-          icon('chevron')+'<h3>'+level+' Level</h3><span>'+group.length+' courses</span></summary>'+
-          '<div class="course-grid">'+group.map(item=>card(item,item===selected)).join('')+'</div></details>';
-      }).join('')+'</div>';
+    if (filtersToKeep && !selected) {
+      fields.querySelectorAll('input,select').forEach((f,i)=>f.value=filtersToKeep[i]);
+    }
+    filtersToKeep=null;
+    pane.querySelector('.vault-head nav').onclick=e=>{
+      const link=e.target.closest('a');
+      if (!link || e.ctrlKey || e.metaKey || location.hash===link.hash) return;
+      filtersToKeep=[...fields.querySelectorAll('input,select')].map(f=>f.value);
+    };
+    fields.oninput=refresh;
+    results.onclick=e=>{
+      const course=e.target.closest('[data-vault-course]')?.dataset.vaultCourse;
+      if (!course) return;
+      study.visit('vault/'+course,byId.get(course).code+' · '+byId.get(course).title);
+      const tab=e.target.closest('[data-group]');
+      if (!tab) return;
+      const parent=tab.closest('.vault-drive');
+      parent.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',String(b===tab)));
+      parent.querySelectorAll('[data-list]').forEach(g=>g.hidden=g.dataset.list!==tab.dataset.group);
+    };
+    refresh();
   }
   return {show,badges};
 }
