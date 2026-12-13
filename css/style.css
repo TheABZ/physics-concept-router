@@ -130,8 +130,6 @@ select { border:1px solid var(--border); border-radius:7px; background:var(--sur
 .resource-actions a svg { width:14px; height:14px; }
 .resource-actions .icon-button { width:28px; min-height:28px; color:var(--muted); }
 .resource-actions .icon-button svg { width:14px; height:14px; }
-.add-resource { margin-top:12px; font-size:12px; }
-.add-resource svg { width:15px; }
 .empty { padding:15px; color:var(--muted); }
 .text-button { color:var(--muted); display:inline-flex; align-items:center; gap:4px; }
 .text-button svg { width:14px; height:14px; }
@@ -158,13 +156,7 @@ tbody td { color:var(--muted); }
 .dialog-foot { grid-template-columns:minmax(0,1fr); border-top:1px solid var(--border); padding:14px 19px; display:grid; gap:10px; }
 .dialog-foot label { display:flex; gap:8px; align-items:center; justify-content:space-between; }
 .stack { display:grid; gap:11px; }
-.stack label:not(.button) { display:grid; gap:4px; color:var(--muted); font-size:12px; }
-.stack input:not([type=file]) { min-height:37px; border:1px solid var(--border); border-radius:7px; padding:7px; background:var(--input); color:var(--text); }
 .stack p { color:var(--muted); }
-.stack .form-error { color:var(--video); }
-.file-button { position:relative; cursor:pointer; }
-.file-button:focus-within { outline:2px solid var(--accent); outline-offset:3px; }
-.file-button input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; }
 .queue-list { list-style:none; display:grid; gap:7px; padding:0; margin:0; }
 .queue-list li { background:var(--surface); border:1px solid var(--border); border-radius:7px; padding:7px; display:flex; align-items:center; gap:7px; }
 .queue-item { flex:1; text-align:left; display:grid; padding:3px; }
@@ -231,9 +223,6 @@ svg.map-canvas { display:block; max-width:none; }
 }
 
 .footer-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-.curator-lock { width:29px; min-height:29px; color:var(--subtle); }
-.curator-lock svg { width:15px; height:15px; }
-.curator-lock[aria-pressed="true"] { color:var(--accent); border-color:var(--accent-border); }
 .offline-status { color:var(--sim); border:1px solid var(--border); border-radius:5px; padding:2px 6px; }
 .case-sheet-icon { width:32px; min-height:34px; color:var(--accent); }
 .case-sheet-icon svg { width:15px; height:15px; }
@@ -737,7 +726,7 @@ body:has(#ask-floating:not([hidden])) .footer { padding-bottom:85px; }
 
 /* UNILAG curriculum directory */
 .vault-head,.vault-level > summary,.vault-head nav,.vault-head a,.vault-code,.vault-card dt,
-.vault-jump,.vault-drive,.vault-editor summary,.vault-badges,.vault-badges a {
+.vault-jump,.vault-drive,.vault-badges,.vault-badges a {
   display:flex; align-items:center; gap:8px;
 }
 .vault-head { justify-content:space-between; flex-wrap:wrap; gap:18px; margin:32px 0 22px; }
@@ -755,7 +744,7 @@ body:has(#ask-floating:not([hidden])) .footer { padding-bottom:85px; }
 .vault-level > summary svg { color:var(--accent); transition:transform .15s; }
 .vault-level[open] > summary svg { transform:rotate(90deg); }
 .vault-level h3 { font-size:20px; }
-.vault-level > summary span,.vault-empty,.vault-editor,.vault-drive .button { font-size:13px; }
+.vault-level > summary span,.vault-empty,.vault-drive .button { font-size:13px; }
 .vault-level > summary span { color:var(--muted); margin-left:auto; }
 .vault-level .course-grid { margin-bottom:26px; align-items:start; }
 .vault-card { display:flex; flex-direction:column; padding:clamp(16px,1.6vw,23px); }
@@ -772,7 +761,7 @@ body:has(#ask-floating:not([hidden])) .footer { padding-bottom:85px; }
 .vault-drive,.vault-badges { flex-wrap:wrap; }
 .vault-drive { margin:18px 0 14px; }
 .vault-drive .vault-primary { width:100%; white-space:normal; text-align:center; min-height:43px; padding:9px; }
-.vault-materials,.vault-tools { width:100%; min-width:0; }
+.vault-materials { width:100%; min-width:0; }
 .vault-materials summary,.vault-materials a,.vault-materials li,.vault-quick {
   display:flex; align-items:center; gap:8px;
 }
@@ -792,25 +781,16 @@ body:has(#ask-floating:not([hidden])) .footer { padding-bottom:85px; }
 .vault-type[data-type="Past Questions"] { color:var(--paper); background:var(--paper-bg); }
 .vault-type[data-type="MCQ Set"] { color:var(--video); background:var(--video-bg); }
 .vault-type[data-type="Textbook"],.vault-type[data-type="Assignment"],.vault-type[data-type="Solutions"] { color:var(--sim); background:var(--sim-bg); }
-.vault-tools { font-size:12px; }
-.vault-tools > p { margin-top:6px; }
-.vault-tools .form-error { color:var(--video); }
-.vault-tools select { background:var(--input); border-radius:7px; padding:8px; border:1px solid var(--border); }
-.vault-tools form div { display:flex; flex-wrap:wrap; gap:5px; }
 .vault-quick { flex-basis:100%; flex-wrap:wrap; }
 .vault-quick a { display:inline-flex; font-size:12px; padding:5px 9px; color:var(--sim); background:var(--sim-bg); gap:6px; }
 .vault-quick a:hover { text-decoration:underline; }
 .vault-quick a svg { flex:none; }
-.vault-editor summary,.vault-manage { font-weight:600; color:var(--accent); min-height:34px; }
-.vault-editor form { margin-top:8px; }
-.vault-editor label,.vault-editor input { min-width:0; width:100%; }
-.vault-editor input { font-size:16px; }
 .vault-badges { margin:-7px 0 21px; font-weight:550; font-size:13px; color:var(--muted); }
 .vault-badges span { display:inline-flex; gap:6px; align-items:center; }
 .vault-badges a { font-weight:560; font-size:13px; }
 .vault-badges svg { width:15px; }
 .vault-badges a:hover,.vault-code:hover { border-color:var(--accent-border); }
-.vault-jump:hover,.vault-manage:hover,.vault-editor summary:hover { text-decoration:underline; }
+.vault-jump:hover { text-decoration:underline; }
 @media (max-width:740px) {
   .vault-head { margin:16px 0; }
   .vault-head nav { width:100%; gap:1px; }

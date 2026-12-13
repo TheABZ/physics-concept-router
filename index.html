@@ -9,18 +9,18 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="assets/abz-brand-logo.png">
   <link rel="icon" type="image/png" href="assets/abz-brand-logo.png">
-  <link rel="stylesheet" href="./css/style.css?v=pcr-v13-7c91db6">
-  <script defer src="./js/breakdowns.js?v=pcr-v13-7c91db6"></script>
-  <script defer src="./js/knowledge-base.js?v=pcr-v13-7c91db6"></script>
-  <script defer src="./js/live-lookup.js?v=pcr-v13-7c91db6"></script>
-  <script defer src="./js/question-bank.js?v=pcr-v13-7c91db6"></script>
-  <script defer src="./js/views.js?v=pcr-v13-7c91db6"></script>
-  <script defer src="./js/illustrations.js?v=pcr-v13-7c91db6"></script>
-  <script defer src="./js/models.js?v=pcr-v13-7c91db6"></script>
-  <script defer src="./js/prompt-engine.js?v=pcr-v13-7c91db6"></script>
-  <script defer src="./js/ai-tutor.js?v=pcr-v13-7c91db6"></script>
-  <script defer src="./js/unilag-vault.js?v=pcr-v13-7c91db6"></script>
-  <script defer src="./js/main.js?v=pcr-v13-7c91db6"></script>
+  <link rel="stylesheet" href="./css/style.css?v=pcr-v14-f5c86bb">
+  <script defer src="./js/breakdowns.js?v=pcr-v14-f5c86bb"></script>
+  <script defer src="./js/knowledge-base.js?v=pcr-v14-f5c86bb"></script>
+  <script defer src="./js/live-lookup.js?v=pcr-v14-f5c86bb"></script>
+  <script defer src="./js/question-bank.js?v=pcr-v14-f5c86bb"></script>
+  <script defer src="./js/views.js?v=pcr-v14-f5c86bb"></script>
+  <script defer src="./js/illustrations.js?v=pcr-v14-f5c86bb"></script>
+  <script defer src="./js/models.js?v=pcr-v14-f5c86bb"></script>
+  <script defer src="./js/prompt-engine.js?v=pcr-v14-f5c86bb"></script>
+  <script defer src="./js/ai-tutor.js?v=pcr-v14-f5c86bb"></script>
+  <script defer src="./js/unilag-vault.js?v=pcr-v14-f5c86bb"></script>
+  <script defer src="./js/main.js?v=pcr-v14-f5c86bb"></script>
 </head>
 <body>
   <a class="skip" href="#view-switcher">Skip to study views</a>
@@ -85,8 +85,6 @@
     <span id="catalog-count"></span>
     <div class="footer-tools">
       <span id="offline-status" class="offline-status" role="status" hidden></span>
-      <button type="button" class="text-button" id="open-backup" hidden>Resource backup <span data-icon="arrow-up-right"></span></button>
-      <button type="button" class="icon-button curator-lock" id="curator-lock" aria-label="Unlock Curator Mode" title="Unlock Curator Mode" aria-pressed="false"><span data-icon="lock"></span></button>
     </div>
     <div id="curator-signature" class="curator-signature"></div>
   </footer>
@@ -101,36 +99,6 @@
         <button id="copy-bibliography" type="button" class="button"><span data-icon="copy"></span> Copy export</button>
         <button id="download-queue" type="button" class="button"><span data-icon="download"></span> Download export</button>
       </div>
-    </div>
-  </dialog>
-  <dialog id="curator-dialog" class="dialog modal" aria-labelledby="curator-heading">
-    <div class="dialog-head"><h2 id="curator-heading">Curator Mode</h2><form method="dialog"><button class="icon-button" aria-label="Close Curator Mode dialog"><span data-icon="close"></span></button></form></div>
-    <form id="curator-form" class="dialog-content stack">
-      <p>Unlock resource editing in this browser.</p>
-      <label>Curator passcode <input name="passcode" type="password" required autocomplete="off"></label>
-      <p class="form-error" id="curator-error" role="alert" hidden>That passcode did not match.</p>
-      <button type="submit" class="button primary">Unlock</button>
-    </form>
-  </dialog>
-  <dialog id="resource-dialog" class="dialog modal" aria-labelledby="resource-heading">
-    <div class="dialog-head"><div><p class="eyebrow">YOUR LIBRARY</p><h2 id="resource-heading">Add custom resource</h2></div><form method="dialog"><button class="icon-button" aria-label="Close form"><span data-icon="close"></span></button></form></div>
-    <form id="resource-form" class="dialog-content stack">
-      <label>Attach to <select id="resource-target" name="target" required></select></label>
-      <label>Title <input name="title" required maxlength="120" placeholder="e.g. Diffraction revision notes"></label>
-      <label>URL <input name="url" type="url" required maxlength="2000" placeholder="https://…"></label>
-      <label>Resource type <select name="kind"><option value="video">Video</option><option value="book">Textbook or notes</option><option value="paper">Paper</option><option value="sim">Simulation</option></select></label>
-      <label>Difficulty <select id="resource-level" name="level"></select></label>
-      <p class="form-error" id="resource-error" role="alert" hidden></p>
-      <button type="submit" class="button primary"><span data-icon="plus"></span> Save resource</button>
-    </form>
-  </dialog>
-  <dialog id="backup-dialog" class="dialog modal" aria-labelledby="backup-heading">
-    <div class="dialog-head"><div><p class="eyebrow">YOUR LIBRARY</p><h2 id="backup-heading">Resource backup</h2></div><form method="dialog"><button class="icon-button" aria-label="Close backup"><span data-icon="close"></span></button></form></div>
-    <div class="dialog-content stack">
-      <p>Export your custom resources to a JSON file or merge a previous backup into this browser.</p>
-      <button type="button" class="button" id="export-resources"><span data-icon="download"></span> Export JSON</button>
-      <label class="button file-button"><span data-icon="upload"></span> Import JSON <input id="import-resources" type="file" accept=".json,application/json"></label>
-      <p id="backup-status" role="status" hidden></p>
     </div>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

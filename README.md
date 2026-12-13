@@ -40,13 +40,15 @@ For other levels, open the main resource directly or expand **Course materials**
 
 Choose **Jump to Matching Concepts in Router** for a course’s topics and sub-cases. In a workspace, select a **UNILAG Course Reference** badge to return to the card or use its Drive shortcut to open the main resource. The directory, material titles and curriculum links work offline. Opening Google Drive and Docs requires a connection and the appropriate Google sharing permissions.
 
-### Curator links
+### Publishing as the owner
 
-In [Curator Mode](#offline-study-and-curator-editing), use **Edit main link** to override the default or **Add main link** to fill an empty slot. Paste an HTTPS Google Drive or Google Docs URL and save. **Restore default** removes a local override. **Add material** saves a title, type and URL alongside the published list. Use the remove button beside a local entry to delete it.
+The public site is read-only. Vault links come from the published catalog. Old access codes, bookmarked link overrides and browser-local resource edits no longer affect the site. Existing local edits remain on the original device.
 
-These edits stay in the current browser. **Copy student link** shares a local main link in the URL fragment without the curator parameter. Anyone with that link can read the Drive address. To revoke access to a previously shared file, change its permissions in Drive.
+1. Sign in to GitHub as **TheABZ**. Protect the account with [two-factor authentication](https://github.com/settings/security) and review [repository access](https://github.com/TheABZ/physics-concept-router/settings/access).
+2. [Edit Vault materials](https://github.com/TheABZ/physics-concept-router/edit/main/js/unilag-vault.js) or [edit concept resources](https://github.com/TheABZ/physics-concept-router/edit/main/js/knowledge-base.js). The first material supplies the primary Drive link unless a separate URL follows the materials array, as in PHY 103. Check sharing permissions in Google Drive separately.
+3. Update the cache version in `sw.js` and `index.html` together. Run `node tests/unilag-vault.cjs` to check the Vault. Review and commit the changes to `main` for GitHub Pages to publish.
 
-For site-wide updates, edit the course’s materials array in `js/unilag-vault.js`. The first item sets the primary `driveUrl` by default. For a separate course folder, pass its URL after the materials array as in PHY 103. Bump the version in `sw.js` and `index.html` together and run `node tests/unilag-vault.cjs` to check mappings, material types, routing and URL validation.
+GitHub enforces write access. Anyone can read public files and commit history, so keep credentials out of the repository and retire the former public passcode everywhere it was used.
 
 ## Offline Physics Study Assistant
 
@@ -65,7 +67,7 @@ For an external tutor, **Copy & Open in HuggingChat (Open-Source AI)** copies th
 - **Formula Index** searches all 202 equations and filters by domain or regime. Copy Unicode or LaTeX or jump to the full case.
 - **[Quick Self-Check](https://theabz.github.io/physics-concept-router/#/quiz)** opens the 1,100-question Practice Bank. Each of the 11 courses has 100 numbered questions.
 - **Study Queue** estimates study time and shows the topic distribution for pinned cases. Copy or download a Markdown or HTML study guide, APA or IEEE references, or a LaTeX BibTeX file. Curator attribution is on by default for study guides and can be toggled for each export.
-- **Resource backup** exports or merges your custom resources as JSON. The theme, queue, and custom resources are stored per browser and site.
+- Your theme and Study Queue are saved in this browser.
 
 ## Copy-Ready AI Study Prompt Dock
 
@@ -125,10 +127,8 @@ In **Settings → Pages**, choose **Deploy from a branch**, then select **main**
 
 [GitHub · TheABZ](https://github.com/TheABZ) · [X · X.com/TheABZBRAND](https://x.com/TheABZBRAND) · [Telegram · @AnonymousBoliviaZica](https://t.me/AnonymousBoliviaZica) · [WhatsApp · +2348131010817](https://wa.me/2348131010817)
 
-## Offline study and curator editing
+## Offline study
 
 Visit once over HTTPS (or local development on localhost) and wait for **Offline ready** in the footer. The service worker stores the app, including the UNILAG Vault, all 67 concepts, 202 sub-cases, the prompt engine, the offline Physics Study Assistant, 122 built-in simulations and 1,100 questions with worked solutions. HTML, JavaScript and CSS load from the network first and fall back to the saved copies when offline. New workers take control once the updated assets are cached. Reload an already open tab to display the latest page. External references and live searches still need a connection.
 
 Use **Download Offline Sheet** on a case or in the Study Queue to save self-contained HTML. Open the saved file in any browser and use its print dialog to print or save as PDF. The packet includes equations, intuition, applicability limits, worked steps, pitfalls, and reference links.
-
-To enable **Curator Mode** for the current tab, append `?curator=theabz` to the site URL before any `#` route, or select the footer lock and enter `THEABZ2026`. The curator can add, edit, and remove local resources, and import or export a JSON backup. This is a browser UI gate on a public static site. Changes stay in local storage and do not publish to the shared catalog.

@@ -3,7 +3,7 @@
 // Bump the version here and in index.html when precached files change.
 const scope = new URL(self.registration.scope);
 const legacyPrefix = 'physics-router:' + scope.pathname + ':';
-const cacheName = 'pcr-v13-7c91db6';
+const cacheName = 'pcr-v14-f5c86bb';
 const assetNames = [
   'fonts/inter.woff2', 'js/illustrations.js', 'js/models.js',
   'index.html', 'css/style.css', 'js/breakdowns.js', 'js/knowledge-base.js',
@@ -60,7 +60,7 @@ self.addEventListener('fetch',event => {
   const url = new URL(event.request.url);
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
   // Keep the original request for the network, but share one offline copy
-  // across asset versions, hash routes and the curator query parameter.
+  // across asset versions, hash routes and query parameters.
   url.search = '';
   url.hash = '';
   const key = url.href === scope.href ? indexURL : url.href;

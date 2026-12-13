@@ -46,7 +46,7 @@ for (const item of courses) {
     assert.ok(material.title.trim() && material.url);
     assert.equal(driveUrl(material.url),material.url);
     const share = 'vault/'+item.id+'?drive='+encodeURIComponent(material.url);
-    assert.equal(route(share),share);
+    assert.equal(route(share),'vault/'+item.id);
     urls.add(material.url);
     types.add(material.type);
   }
@@ -102,7 +102,7 @@ for (const path of ['file/d/example_id/view?usp=sharing','drive/u/1/folders/fold
   const url = 'https://drive.google.com/'+path;
   assert.equal(driveUrl(url),url);
   const share = 'vault/phs-122?drive='+encodeURIComponent(url);
-  assert.equal(route(share),share);
+  assert.equal(route(share),'vault/phs-122');
 }
 for (const url of ['javascript:alert(1)','http://drive.google.com/open?id=a','https://drive.google.com',
     'https://docs.google.com.example.org/document/d/abc/edit','https://docs.google.com/document/d/',
@@ -113,3 +113,24 @@ for (const url of ['javascript:alert(1)','http://drive.google.com/open?id=a','ht
   assert.equal(route('vault/phs-121?drive='+encodeURIComponent(url)),'vault/phs-121');
 }
 console.log('Verified 23 UNILAG courses, 74 distinct Drive and Docs links, '+covered.size+' linked cases, level routes and Drive URL validation.');
+
+// A visitor with old settings and a shared link still gets the published catalog.
+const fs = require('node:fs');
+const vm = require('node:vm');
+const sandbox = {window:{},URL,URLSearchParams};
+vm.runInNewContext(fs.readFileSync(require.resolve('../js/unilag-vault.js'),'utf8'),sandbox);
+const unpublished = 'https://drive.google.com/file/d/unpublished/view';
+const view = sandbox.createVaultView({
+  catalog, esc:String, icon:()=>'', canEdit:()=>true, readStorage:()=>unpublished
+});
+const pane = {};
+for (const course of courses) {
+  const path = route('vault/'+course.id+'?drive='+encodeURIComponent(unpublished));
+  view.show(pane,path.split('/').slice(1));
+  assert.ok(!pane.innerHTML.includes(unpublished));
+  assert.doesNotMatch(pane.innerHTML,/<form|vault-editor|vault-tools/);
+  if (course.driveUrl) assert.ok(pane.innerHTML.includes('vault-primary" href="'+course.driveUrl+'"'));
+}
+const index = fs.readFileSync(require.resolve('../index.html'),'utf8');
+assert.doesNotMatch(index,/type="password"|id="(?:curator-lock|curator-dialog|resource-dialog|open-backup)"/);
+console.log('Verified read-only Vault rendering and removal of public editing controls.');

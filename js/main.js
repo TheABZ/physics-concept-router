@@ -1,15 +1,12 @@
 'use strict';
 
-const {catalog, domains, summaries, levels, regimeNames, openstaxDownloads, mitNotes, resolveVideoLessonUrl, animationUrl, youtubeUrl, lessonEducator} = window.PhysicsCatalog;
+const {catalog, domains, summaries, levels, regimeNames, openstaxDownloads, mitNotes, resolveVideoLessonUrl, animationUrl, youtubeUrl} = window.PhysicsCatalog;
 const $ = selector => document.querySelector(selector);
 const icons = {
   drive:'<path d="M8 3h8l7 12-4 6H5l-4-6L8 3Zm0 0 11 18M16 3 5 21m-4-6h22"/>',
   vault:'<path d="M2 9 12 3l10 6H2Zm3 3v5m5-5v5m4-5v5m5-5v5M3 20h18"/>',
   spark:'<path d="M10 3q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6M19 16v5m-2.5-2.5h5"/>',
   fluids:'<path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13ZM8 15a4 4 0 0 0 4 4"/>',
-  lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
-  unlock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2m-3.5 9v3"/>',
-  edit:'<path d="m15 5 4 4M5 19l4-.5L20 7l-3-3L6 15z"/>',
   network:'<path d="M6 6h6m6 3v6m-6 3H6m-2-2V8m3 8 9-8"/><circle cx="4" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="4" cy="18" r="2"/>',
   formula:'<path d="M18 4H6l6 8-6 8h12m0-16v3m0 10v3"/>',
   math:'<path d="M18 4H6l6 8-6 8h12m0-16v3m0 10v3"/>',
@@ -44,7 +41,6 @@ const icons = {
   plus:'<path d="M12 5v14M5 12h14"/>',
   check:'<path d="m5 12 5 5 9-10"/>',
   download:'<path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/>',
-  upload:'<path d="M12 15V3m-4 4 4-4 4 4M4 16v4h16v-4"/>'
 };
 const icon = name => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (icons[name] || icons.orbit) + '</svg>';
 document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = icon(node.dataset.icon); });
@@ -71,7 +67,7 @@ const search = $('#search');
 const searchForm = $('#search-form');
 const suggestions = $('#suggestions');
 const workspace = $('#workspace');
-const vault = createVaultView({catalog,esc,icon,topicCard,readStorage,saveStorage,canEdit:()=>curatorEnabled,announce,copy});
+const vault = createVaultView({catalog,esc,icon,topicCard});
 const views = createPhysicsViews({vault,catalog,domains,regimeNames,esc,normalize:normalizeText,copy,openCase:openViewCase,icon,
   navigate,updateQueue,isPinned:key=>state.queue.includes(key),readStorage,saveStorage,announce});
 const curator = {
@@ -90,94 +86,16 @@ function curatorMarkup() {
 }
 $('#curator-signature').innerHTML = curatorMarkup();
 const queueDialog = $('#queue-dialog');
-const resourceDialog = $('#resource-dialog');
-const backupDialog = $('#backup-dialog');
-const curatorDialog = $('#curator-dialog');
-let curatorEnabled = new URL(location.href).searchParams.get('curator') === 'theabz';
-let editedResource = null;
-
-function renderCuratorMode() {
-  const lock = $('#curator-lock');
-  const label = curatorEnabled ? 'Lock Curator Mode' : 'Unlock Curator Mode';
-  lock.setAttribute('aria-label', label);
-  lock.setAttribute('aria-pressed', String(curatorEnabled));
-  lock.title = label;
-  lock.innerHTML = icon(curatorEnabled ? 'unlock' : 'lock');
-  $('#open-backup').hidden = !curatorEnabled;
-}
-function setCuratorMode(enabled) {
-  curatorEnabled = enabled;
-  if (!enabled) {
-    const url = new URL(location.href);
-    url.searchParams.delete('curator');
-    history.replaceState(history.state,'',url);
-    if (resourceDialog.open) resourceDialog.close();
-    if (backupDialog.open) backupDialog.close();
-    editedResource = null;
-  }
-  renderCuratorMode();
-  vault.refreshEditors();
-  renderWorkspace();
-  announce(enabled ? 'Curator Mode enabled for this tab.' : 'Curator Mode locked.');
-}
-$('#curator-lock').addEventListener('click',() => {
-  if (curatorEnabled) {
-    setCuratorMode(false);
-    return;
-  }
-  $('#curator-form').reset();
-  $('#curator-error').hidden = true;
-  curatorDialog.showModal();
-  $('#curator-form').elements.passcode.focus();
-});
-$('#curator-form').addEventListener('submit',event => {
-  event.preventDefault();
-  if (event.currentTarget.elements.passcode.value !== 'THEABZ2026') {
-    $('#curator-error').hidden = false;
-    return;
-  }
-  event.currentTarget.reset();
-  curatorDialog.close();
-  setCuratorMode(true);
-});
-renderCuratorMode();
 const byId = new Map(catalog.map(topic => [topic.id, topic]));
 const caseKey = (topic, section) => topic.id + '/' + section.id;
 const caseIndex = new Map(catalog.flatMap(topic => topic.cases.map(section => [caseKey(topic, section), {topic, section}])));
-const validTargets = new Set([...byId.keys(), ...caseIndex.keys()]);
 const state = {
   domain:'all', topic:null, index:-1, level:'all', compare:false, query:'',
   results:[], lookup:'', suggestions:[], highlight:-1,
-  queue:[], custom:[], theme:readStorage('theme','light') === 'light' ? 'light' : 'dark'
+  queue:[], theme:readStorage('theme','light') === 'light' ? 'light' : 'dark'
 };
 const storedQueue = readStorage('queue', []);
 if (Array.isArray(storedQueue)) state.queue = [...new Set(storedQueue.filter(key => caseIndex.has(key)))];
-
-function customResource(item) {
-  if (!item || typeof item !== 'object' ||
-      typeof item.title !== 'string' || !item.title.trim() || item.title.length > 120 ||
-      typeof item.url !== 'string' || item.url.length > 2000 ||
-      !validTargets.has(item.target) || !Object.hasOwn(kinds,item.kind) || !Object.hasOwn(levels,item.level)) return null;
-  const url = safeUrl(item.url);
-  if (!url) return null;
-  const resource = {title:item.title.trim(), url, target:item.target, kind:item.kind, level:item.level,
-    source:'Your library', tag:'Custom Resource', custom:true, citation:item.title.trim() + '.'};
-  if (youtubeUrl(url)) {
-    const entry = caseIndex.get(item.target);
-    const topic = entry?.topic || byId.get(item.target);
-    resource.kind = 'video';
-    // Store a safe concept-level search for shared entries. resourcesFor
-    // specializes it to each workspace without changing the saved target.
-    if (typeof item.author==='string') resource.author = item.author.trim().slice(0,120);
-    resource.url = resolveVideoLessonUrl(resource,entry?.section || {title:topic.name},entry && topic);
-    resource.search = resource.url.includes('/results?');
-    if (resource.search) resource.author = lessonEducator({...resource,url});
-    else delete resource.author;
-  }
-  return resource;
-}
-const storedCustom = readStorage('custom',[]);
-if (Array.isArray(storedCustom)) state.custom = storedCustom.map(customResource).filter(Boolean);
 
 function normalizeText(value) {
   return value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/[’']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -342,6 +260,12 @@ function navigate(route) {
   const hash = '#/'+resolveRoute(route);
   if (location.hash !== hash) history.pushState(null,'',hash);
   showRoute();
+}
+// Retire old bookmarked access parameters without redirecting away from a lesson.
+const pageURL = new URL(location.href);
+if (pageURL.searchParams.has('curator')) {
+  pageURL.searchParams.delete('curator');
+  history.replaceState(history.state,'',pageURL);
 }
 const siteTitle = document.title;
 function showRoute({initial = false} = {}) {
@@ -508,20 +432,16 @@ function compareTable(topic) {
     '</tbody></table></div>';
 }
 function resourcesFor(topic,section) {
-  const custom = curatorEnabled ? state.custom.filter(item =>
-    item.target === topic.id || item.target === caseKey(topic,section)) : [];
-  // Resolve shared curator entries separately for every case, including in
-  // queue exports. Keep their original identity for editing and removal.
-  return [...section.resources,...custom].map(resource=>{
+  return section.resources.map(resource=>{
     if (!youtubeUrl(resource.url)) return resource;
     const url = resolveVideoLessonUrl(resource,section,topic);
     if (url===resource.url && resource.kind==='video') return resource;
-    return {...resource,kind:'video',url,search:url.includes('/results?'),original:resource};
+    return {...resource,kind:'video',url,search:url.includes('/results?')};
   });
 }
 
 function lessonActions(resource,title) {
-  const label = resource.custom ? resource.author || resource.title : resource.source;
+  const label = resource.source;
   const style = resource.tag+(resource.search?' · Search':' · Direct');
   return '<div class="lesson-actions"><a class="watch-lesson" target="_blank" rel="noopener noreferrer" href="'+
     esc(resource.url)+'">'+icon('video')+'<span>Watch Video Lesson<span class="lesson-source">'+esc(label)+
@@ -549,7 +469,7 @@ function resourceCards(resources,section) {
     }[resource.kind];
     const url = safeUrl(resource.url);
     const host = url ? new URL(url).hostname : '';
-    const badge = resource.custom ? 'Local resource' : resource.kind === 'video' && host.endsWith('youtube.com') ? 'YouTube' :
+    const badge = resource.kind === 'video' && host.endsWith('youtube.com') ? 'YouTube' :
       resource.openTextbook ? 'Free Textbook / PDF' : resource.kind === 'paper' && host === 'arxiv.org' && !resource.search ?
       'arXiv Paper' : resource.kind === 'sim' && !resource.search ? 'Interactive Sim' : kinds[resource.kind];
     return '<article class="resource-card kind-' + resource.kind + '"><div class="resource-top"><span class="resource-icon">' +
@@ -557,17 +477,14 @@ function resourceCards(resources,section) {
       '<h4>' + esc(resource.title) + '</h4>' +
       (lesson ? '' : '<p class="resource-source">' + esc(resource.source) + '</p>') +
       (resource.description ? '<p class="resource-description">' + esc(resource.description) + '</p>' : '') +
-      (section && resource.kind==='sim' && !resource.custom ? simulationGuide(section) : '') +
+      (section && resource.kind==='sim' ? simulationGuide(section) : '') +
       (lesson ? '' : '<span class="resource-tag">' + esc(resource.tag) + '</span>') +
       '<div class="resource-actions">' +
       (lesson ? lessonActions(resource,section?.title || state.query) : url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + linkLabel + icon('arrow-up-right') + '</a>' : '') +
       (resource.fullBook ? '<a class="pdf-link" href="' + esc(resource.fullBook.url) +
         '" target="_blank" rel="noopener noreferrer" aria-label="Open full-book PDF">Full-book PDF ' + icon('download') + '</a>' : '') +
       '<button class="icon-button" type="button" data-copy="' + index + '" aria-label="Copy citation for ' + esc(resource.title) + '" title="Copy citation">' + icon('copy') + '</button>' +
-      (curatorEnabled && resource.custom ? '<button class="icon-button" type="button" data-edit-resource="' + index +
-        '" aria-label="Edit ' + esc(resource.title) + '" title="Edit custom resource">' + icon('edit') + '</button>' : '') +
-      (curatorEnabled && resource.custom ? '<button class="icon-button" type="button" data-remove-resource="' + index + '" aria-label="Remove ' + esc(resource.title) +
-        '" title="Remove custom resource">' + icon('close') + '</button>' : '') + '</div></article>';
+      '</div></article>';
   }).join('') + '</div>';
 }
 function workedExample(section) {
@@ -735,8 +652,7 @@ function resourcesPanel(topic,section,resources) {
     '<h4>'+esc(section.short)+'</h4><p class="resource-source">Built-in equation plot · Works offline</p>'+
     simulationGuide(section)+'<div class="resource-actions"><button class="button" type="button" data-model>Launch Simulation '+icon('arrow')+'</button></div></article>';
   return '<div class="resources-heading"><h3>Resources &amp; Textbooks</h3>'+levelSelect()+'</div>'+
-    readingDownloads()+resourceCards(resources,section)+model+
-    (curatorEnabled ? '<button type="button" class="button add-resource" data-add>'+icon('plus')+' Add custom resource</button>' : '');
+    readingDownloads()+resourceCards(resources,section)+model;
 }
 function simulationGuide(section) {
   return '<div class="guide"><h4>Interactive Simulation Guide</h4><p class="guide-label">What to tweak &amp; observe</p><p>'+
@@ -1036,63 +952,6 @@ $('#download-queue').addEventListener('click',() => {
   download(queueExport(),'physics-study-pack.' + extension,format === 'HTML' ? 'text/html;charset=utf-8' : 'text/plain;charset=utf-8');
 });
 
-function openResourceForm(resource = null) {
-  if (!curatorEnabled || !state.topic || (resource && !state.custom.includes(resource))) return;
-  editedResource = resource;
-  const topic = state.topic;
-  const form = $('#resource-form');
-  form.reset();
-  $('#resource-heading').textContent = resource ? 'Edit custom resource' : 'Add custom resource';
-  $('#resource-error').hidden = true;
-  const target = $('#resource-target');
-  target.replaceChildren(new Option(topic.name + ' (all cases)',topic.id),
-    ...topic.cases.map(section => new Option(section.title,caseKey(topic,section))));
-  target.value = caseKey(topic,topic.cases[state.index]);
-  const level = $('#resource-level');
-  level.replaceChildren(...Object.entries(levels).map(([id,label]) => new Option(label,id)));
-  level.value = state.level === 'all' ? 'undergraduate' : state.level;
-  if (resource) {
-    for (const field of ['title','url','target','kind','level']) form.elements[field].value = resource[field];
-  }
-  resourceDialog.showModal();
-  form.elements.title.focus();
-}
-$('#resource-form').addEventListener('submit',event => {
-  event.preventDefault();
-  if (!curatorEnabled || !resourceDialog.open) return;
-  const fields = Object.fromEntries(new FormData(event.currentTarget));
-  if (fields.url===editedResource?.url) fields.author = editedResource.author;
-  const item = customResource(fields);
-  const error = $('#resource-error');
-  if (!item) {
-    error.textContent = 'Enter a title and a valid HTTP or HTTPS URL.';
-    error.hidden = false;
-    return;
-  }
-  if (state.custom.some(resource => resource !== editedResource && resource.target === item.target && resource.url === item.url)) {
-    error.textContent = 'This URL is already saved to the selected case or concept.';
-    error.hidden = false;
-    return;
-  }
-  const next = editedResource ? state.custom.map(resource => resource === editedResource ? item : resource) : [...state.custom,item];
-  if (!saveStorage('custom',next)) {
-    error.textContent = 'Your browser could not save this resource.';
-    error.hidden = false;
-    return;
-  }
-  state.custom = next;
-  editedResource = null;
-  resourceDialog.close();
-  if (!matchesLevel(item)) state.level = 'all';
-  renderWorkspace();
-  workspace.querySelector('[data-add]')?.focus();
-  announce('Custom resource saved.');
-});
-$('#open-backup').addEventListener('click', () => {
-  if (!curatorEnabled) return;
-  $('#backup-status').hidden = true;
-  backupDialog.showModal();
-});
 function download(content,filename,type) {
   const href = URL.createObjectURL(new Blob([content],{type}));
   const link = document.createElement('a');
@@ -1101,41 +960,6 @@ function download(content,filename,type) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(href),1000);
 }
-$('#export-resources').addEventListener('click', () => {
-  if (!curatorEnabled || !backupDialog.open) return;
-  const resources = state.custom.map(({title,url,target,kind,level,author}) => ({title,url,target,kind,level,author}));
-  download(JSON.stringify({version:1,resources},null,2),'physics-router-resources.json','application/json');
-});
-$('#import-resources').addEventListener('change',async event => {
-  const input = event.currentTarget;
-  const file = input.files[0];
-  if (!file || !curatorEnabled || !backupDialog.open) { input.value = ''; return; }
-  const status = $('#backup-status');
-  status.hidden = false;
-  try {
-    if (file.size > 2_000_000) throw new Error('Backups must be smaller than 2 MB.');
-    let data;
-    try { data = JSON.parse(await file.text()); } catch { throw new Error('The selected file is not valid JSON.'); }
-    if (!curatorEnabled || !backupDialog.open) return;
-    if (data?.version !== 1 || !Array.isArray(data.resources)) throw new Error('Choose a Physics Concept Router version 1 backup.');
-    const resources = data.resources.map(customResource);
-    if (resources.includes(null)) throw new Error('The backup contains an invalid resource. No changes were saved.');
-    const next = [...state.custom];
-    const entries = new Set(next.map(item => item.target + '\n' + item.url));
-    for (const resource of resources) {
-      const key = resource.target + '\n' + resource.url;
-      if (!entries.has(key)) { next.push(resource); entries.add(key); }
-    }
-    const count = next.length - state.custom.length;
-    if (!saveStorage('custom',next)) throw new Error('Your browser could not save the imported resources.');
-    state.custom = next;
-    status.textContent = 'Imported ' + count + (count === 1 ? ' resource.' : ' resources.');
-    renderWorkspace();
-  } catch (error) {
-    status.textContent = error.message;
-  } finally { input.value = ''; }
-});
-
 document.addEventListener('click',event => {
   const button = event.target.closest('button');
   if (!button) return;
@@ -1158,22 +982,6 @@ document.addEventListener('click',event => {
     const topic = state.topic;
     const section = topic.cases[Number(data.caseSheet)];
     if (section) downloadStudySheet([{topic,section}],topic.id + '-' + section.id + '-study-sheet.html');
-  }
-  if (data.add !== undefined) openResourceForm();
-  if (curatorEnabled && data.editResource !== undefined) {
-    const resource = displayedResources[Number(data.editResource)];
-    if (resource?.custom) openResourceForm(resource.original || resource);
-  }
-  if (curatorEnabled && data.removeResource !== undefined) {
-    const displayed = displayedResources[Number(data.removeResource)];
-    const resource = displayed?.original || displayed;
-    if (!resource?.custom || !state.custom.includes(resource)) return;
-    const next = state.custom.filter(item => item !== resource);
-    if (!saveStorage('custom',next)) return announce('Your browser could not remove this resource.');
-    state.custom = next;
-    renderWorkspace();
-    workspace.querySelector('[data-add]')?.focus();
-    announce('Custom resource removed.');
   }
   if (data.levelReset !== undefined) {
     state.level = 'all';

@@ -3,7 +3,7 @@
 // A topic ID includes all its cases. Add /caseId for narrower syllabus matches.
 // Default to the first material unless the course has a separate primary folder.
 window.UnilagVault = (() => {
-  // Keep the original bookmark and local storage key for paired course codes.
+  // Keep original bookmarks working for paired course codes.
   const aliases = new Map([['phs-209','phs-229'],['phs-205','phs-225'],['phs-202','phs-222']]);
   function course(code,title,synopsis,notes,questions,matches,materials=[],driveUrl=materials[0]?.url || '') {
     const firstCode = code.split('/')[0].trim().toLowerCase().replace(' ','-');
@@ -310,39 +310,23 @@ window.UnilagVault = (() => {
     } catch { return ''; }
   }
 
-  // A student link carries a Drive URL in the fragment. It never writes to storage.
+  // A bookmark may select a course, but never supply its destination.
   function route(path) {
-    const [base,query] = path.split('?');
+    const [base] = path.split('?');
     const [,slug,action] = base.split('/');
     const id = aliases.get(slug) || slug;
     if (levels.some(level=>id===level+'l')) return 'vault/'+id;
     if (!byId.has(id)) return 'vault';
     if (action==='concepts') return 'vault/'+id+'/concepts';
-    const drive = driveUrl(new URLSearchParams(query).get('drive'));
-    return 'vault/'+id+(drive?'?drive='+encodeURIComponent(drive):'');
+    return 'vault/'+id;
   }
 
   return {courses,levels,byId,matches,driveUrl,materialGroups,materialTypes,route};
 })();
 
-function createVaultView({catalog,esc,icon,topicCard,readStorage,saveStorage,canEdit,announce,copy}) {
-  const {courses,levels,byId,matches,driveUrl,materialGroups,materialTypes} = window.UnilagVault;
-  const key = item => 'vault.'+item.id;
-  const savedLink = item => driveUrl(readStorage(key(item),''));
-
-  const extrasKey = item => key(item)+'.materials';
+function createVaultView({catalog,esc,icon,topicCard}) {
+  const {courses,levels,byId,matches,materialGroups,materialTypes} = window.UnilagVault;
   const external = ' target="_blank" rel="noopener noreferrer"';
-
-  function extraMaterials(item) {
-    const list = readStorage(extrasKey(item),[]);
-    if (!Array.isArray(list)) return [];
-    return list.filter(m=>typeof m?.title==='string' && m.title.trim() && m.title.length<=150 &&
-      materialTypes.includes(m.type) && driveUrl(m.url));
-  }
-
-  function primaryUrl(item,extras) {
-    return savedLink(item) || item.driveUrl || extras[0]?.url || '';
-  }
 
   function badges(topic,section) {
     const references = [];
@@ -350,7 +334,7 @@ function createVaultView({catalog,esc,icon,topicCard,readStorage,saveStorage,can
     for (const item of courses.filter(course=>matches(course,topic,section))) {
       references.push('<a href="#/vault/'+item.id+'" aria-label="UNILAG Course Reference: '+esc(item.code)+
         '" title="'+esc(item.title)+'">'+esc(item.code)+'</a>');
-      const url = primaryUrl(item,extraMaterials(item));
+      const url = item.driveUrl;
       if (url) drives.push('<a href="'+esc(url)+'"'+external+'>'+icon('drive')+
         'Open '+esc(item.code)+' Drive Materials'+icon('arrow-up-right')+'</a>');
     }
@@ -370,80 +354,47 @@ function createVaultView({catalog,esc,icon,topicCard,readStorage,saveStorage,can
       }).join('')+'</div>';
   }
 
-  function materialList(item,extras,editable) {
-    const materials = item.materials.concat(extras);
+  function materialList(item) {
+    const {materials} = item;
     if (!materials.length) return '';
     const groups = item.level===200 ? materialGroups :
       [{title:'Course materials',icon:'book',types:materialTypes}];
     return groups.map(group=>{
-      // Keep the original index for removing curator additions after grouping.
-      const rows = [];
-      materials.forEach(({url,title,type},index)=>{
-        if (!group.types.includes(type)) return;
-        const local = index-item.materials.length;
-        rows.push('<li><a href="'+esc(url)+'"'+external+'><span class="vault-type" data-type="'+type+'">'+type+
-          '</span><span>'+esc(title)+'</span>'+icon('arrow-up-right')+'</a>'+
-          (editable && local>=0?'<button class="icon-button" type="button" data-remove-material="'+local+
-            '" aria-label="Remove '+esc(title)+'">'+icon('close')+'</button>':'')+'</li>');
-      });
+      const rows = materials.filter(material=>group.types.includes(material.type)).map(({url,title,type})=>
+        '<li><a href="'+esc(url)+'"'+external+'><span class="vault-type" data-type="'+type+'">'+type+
+        '</span><span>'+esc(title)+'</span>'+icon('arrow-up-right')+'</a></li>');
       if (!rows.length) return '';
       return '<details class="vault-materials" data-group="'+group.icon+'"><summary>'+icon(group.icon)+
         esc(group.title)+' <span>'+rows.length+'</span>'+icon('down')+'</summary><ul>'+rows.join('')+'</ul></details>';
     }).join('');
   }
 
-  function editor(item,saved) {
-    const field = '<label>Google Drive or Docs URL<input type="url" name="drive" maxlength="2000" required '+
-      'placeholder="https://drive.google.com/…" ';
-    const error = '<p class="form-error" role="alert" hidden></p>';
-    const current = saved || item.driveUrl;
-    return '<div class="vault-tools"><details class="vault-editor"><summary>'+icon('edit')+
-      (current?'Edit':'Add')+' main link</summary><form class="stack" novalidate>'+
-      field+'value="'+esc(current)+'"></label>'+error+'<div><button class="button primary" type="submit">Save link</button>'+
-      (saved?' <button class="button" type="button" data-remove-drive>'+(item.driveUrl?'Restore default':'Remove link')+'</button>':'')+
-      '</div></form></details>'+
-      '<details class="vault-editor"><summary>'+icon('plus')+'Add material</summary>'+
-      '<form class="stack" data-extra><label>Title<input name="title" required maxlength="150"></label>'+
-      '<label>Material type<select name="type">'+materialTypes.map(type=>'<option>'+type+'</option>').join('')+
-      '</select></label>'+field+'></label>'+error+'<button type="submit" class="button primary">Save material</button></form></details>'+
-      (saved?'<button class="button" type="button" data-student-link>'+icon('copy')+'Copy student link</button>':'')+
-      '<p>Changes stay in this browser. A student link shares only your main link.</p></div>';
-  }
-
-  function drivePanel(item,shared) {
-    const extras = extraMaterials(item);
-    const url = shared || primaryUrl(item,extras);
-    // Keep the familiar PHS 121 course button when its default points directly to the file.
-    const courseDrive = url.includes('/folders/') || (item.id==='phs-121' && url===item.driveUrl);
-    const label = shared ? 'Open shared Drive link' :
-      (courseDrive?'Open Course Drive Folder':'Open Main Resource');
+  function drivePanel(item) {
+    const url = item.driveUrl;
+    const courseDrive = url.includes('/folders/') || item.id==='phs-121';
+    const label = courseDrive ? 'Open Course Drive Folder' : 'Open Main Resource';
     const link = url ? '<a class="button primary vault-primary" href="'+esc(url)+'"'+external+'>'+
       icon('drive')+label+icon('arrow-up-right')+'</a>' : '<span class="vault-empty">Drive materials pending</span>';
-    const editable = !shared && canEdit();
-    const controls = shared ? '<a class="vault-manage" href="#/vault/'+item.id+'">View local course</a>' :
-      (editable ? editor(item,savedLink(item)) : '');
-    return link+materialList(item,extras,editable)+controls;
+    return link+materialList(item);
   }
 
-  function card(item,selected,shared) {
+  function card(item,selected) {
     const suggestions = item.materials.length ? '' :
       '<dl><dt>'+icon('book')+'Suggested reading</dt><dd>'+esc(item.notes)+'</dd>'+
       '<dt>'+icon('paper')+'Practice topics</dt><dd>'+esc(item.questions)+'</dd></dl>';
     return '<article class="panel vault-card" data-vault-course="'+item.id+'" tabindex="-1"'+
       (selected?' aria-current="location"':'')+'><a class="vault-code" href="#/vault/'+item.id+'">'+esc(item.code)+'</a>'+
       '<h4>'+esc(item.title)+'</h4><p>'+esc(item.synopsis)+'</p>'+suggestions+
-      '<div class="vault-drive">'+drivePanel(item,selected && shared)+'</div>'+
+      '<div class="vault-drive">'+drivePanel(item)+'</div>'+
       '<a class="vault-jump" href="#/vault/'+item.id+'/concepts">Jump to Matching Concepts in Router '+icon('arrow')+'</a></article>';
   }
 
-  function show(pane,[part='',action]) {
-    const [id,query] = part.split('?');
+  function show(pane,[id,action]) {
     const selected = byId.get(id);
     if (action==='concepts') {
       pane.innerHTML = concepts(selected);
       return;
     }
-    const shared = driveUrl(new URLSearchParams(query).get('drive'));
     const filter = selected?.level || levels.find(level=>id===level+'l');
     const filters = [0,...levels].map(level=>'<a href="#/vault'+(level?'/'+level+'l':'')+'"'+
       (level===(filter || 0)?' aria-current="page"':'')+'>'+(level?level+'L':'All')+'</a>').join('');
@@ -455,76 +406,8 @@ function createVaultView({catalog,esc,icon,topicCard,readStorage,saveStorage,can
         const group = courses.filter(item=>item.level===level);
         return '<details class="vault-level"'+(filter || level===levels[0]?' open':'')+'><summary>'+
           icon('chevron')+'<h3>'+level+' Level</h3><span>'+group.length+' courses</span></summary>'+
-          '<div class="course-grid">'+group.map(item=>card(item,item===selected,shared)).join('')+'</div></details>';
+          '<div class="course-grid">'+group.map(item=>card(item,item===selected)).join('')+'</div></details>';
       }).join('')+'</div>';
-
-    const root = pane.querySelector('.vault');
-    function update(card,storageKey,value,message) {
-      if (!canEdit()) return;
-      if (!saveStorage(storageKey,value)) return announce('This browser could not save your changes.');
-      const panel = card.querySelector('.vault-drive');
-      const previousCount = panel.querySelectorAll('[data-remove-material]').length;
-      const expanded = new Set([...panel.querySelectorAll('.vault-materials[open]')].map(list=>list.dataset.group));
-      panel.innerHTML = drivePanel(byId.get(card.dataset.vaultCourse));
-      for (const list of panel.querySelectorAll('.vault-materials')) {
-        list.open = expanded.has(list.dataset.group);
-      }
-      const added = Array.isArray(value) && value.length>previousCount &&
-        panel.querySelector('[data-remove-material="'+(value.length-1)+'"]')?.closest('details');
-      if (added) added.open = true;
-      (added || panel).querySelector('summary').focus({preventScroll:true});
-      announce(message);
-    }
-    root.addEventListener('submit',event=>{
-      event.preventDefault();
-      if (!canEdit()) return;
-      const form = event.target;
-      const card = form.closest('.vault-card');
-      const item = byId.get(card.dataset.vaultCourse);
-      const url = driveUrl(form.elements.drive.value);
-      const error = form.querySelector('.form-error');
-      error.hidden = false;
-      if (!url) {
-        error.textContent = 'Paste an HTTPS Google Drive file, folder or Google Docs link.';
-        return;
-      }
-      if (!form.hasAttribute('data-extra')) {
-        update(card,key(item),url===item.driveUrl?'':url,'Main link saved.');
-        return;
-      }
-      const title = form.elements.title.value.trim();
-      const type = form.elements.type.value;
-      const extras = extraMaterials(item);
-      if (!title) error.textContent = 'Enter a material title.';
-      else if (item.materials.concat(extras).some(entry=>entry.url===url)) error.textContent = 'This link is already listed.';
-      else update(card,extrasKey(item),[...extras,{title,type,url}],'Material added.');
-    });
-    root.addEventListener('click',async event=>{
-      const button = event.target.closest('button');
-      if (!button || !canEdit()) return;
-      const card = button.closest('.vault-card');
-      const item = byId.get(card.dataset.vaultCourse);
-      if (button.hasAttribute('data-remove-drive')) update(card,key(item),'','Main link reset.');
-      if (button.hasAttribute('data-remove-material')) {
-        const extras = extraMaterials(item);
-        extras.splice(Number(button.dataset.removeMaterial),1);
-        update(card,extrasKey(item),extras,'Material removed.');
-      }
-      if (button.hasAttribute('data-student-link')) {
-        const url = new URL(location.pathname,location.origin);
-        url.hash = '/vault/'+item.id+'?drive='+encodeURIComponent(savedLink(item));
-        if (await copy(url.href,false)) announce('Student link copied.');
-      }
-    });
   }
-  // Keep expanded levels and keyboard focus intact when the footer lock changes.
-  function refreshEditors() {
-    for (const card of document.querySelectorAll('.vault-card')) {
-      const panel = card.querySelector('.vault-drive');
-      if (!panel.querySelector('.vault-manage')) {
-        panel.innerHTML = drivePanel(byId.get(card.dataset.vaultCourse));
-      }
-    }
-  }
-  return {show,badges,refreshEditors};
+  return {show,badges};
 }
