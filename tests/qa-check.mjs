@@ -61,7 +61,8 @@ assert.throws(()=>calc('Lorentz factor',299792458));
 assert.throws(()=>calc('Hydrogen Bohr levels',.5));
 console.log(equations.length+' equations, '+runs+' solve targets verified.');
 
-const mime={'.js':'text/javascript','.css':'text/css','.json':'application/json','.html':'text/html','.woff2':'font/woff2','.png':'image/png'};
+const mime={'.js':'text/javascript','.css':'text/css','.json':'application/json','.html':'text/html','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg'};
+let portraitFixture;
 const server=createServer((req,res)=>{
   const pathname=new URL(req.url,'http://localhost').pathname;
   const file=pathname.replace(/^\/physics-concept-router\//,'') || 'index.html';
@@ -69,7 +70,7 @@ const server=createServer((req,res)=>{
     res.writeHead(404);res.end();return;
   }
   res.setHeader('Content-Type',mime[extname(file)]);
-  res.end(readFileSync(file));
+  res.end(file==='assets/gabriel.jpg' && portraitFixture ? portraitFixture : readFileSync(file));
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const base=`http://127.0.0.1:${server.address().port}/physics-concept-router/`;
@@ -98,11 +99,19 @@ try {
     };
     await p.goto(base);
     await p.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
-    assert(await p.evaluate(async()=> (await caches.open('pcr-v2.0.1')).keys().then(keys=>
+    assert(await p.evaluate(async()=> (await caches.open('pcr-v2.0.2')).keys().then(keys=>
       ['dashboard','revision','cbt-engine','calculator','curator-admin','edits','publications','about'].every(m=>keys.some(k=>k.url.endsWith('/js/'+m+'.js'))))));
     assert.equal(await p.locator('#draft-form').count(),0);
     await click('.curator-badge');
     await p.waitForSelector('#creator-name');
+    const hasPortrait=await p.evaluate(async()=>{
+      const image=new Image();
+      image.src='assets/gabriel.jpg';
+      await image.decode();
+      return image.naturalWidth>1;
+    });
+    if (hasPortrait) await p.waitForSelector('.creator-portrait');
+    else assert.equal(await p.locator('.creator-portrait').count(),0);
     const destinations=[
       'https://github.com/TheABZ','https://substack.com/@gabrielunomah',
       'https://www.linkedin.com/in/gabriel-unomah-56730023a/','https://wa.me/2348131010817'
@@ -127,6 +136,25 @@ try {
       await check('about '+theme);
     }
     await click('#theme');
+    // Test an owner photo upload without putting a test portrait in the site.
+    if (!hasPortrait) {
+      const data=await p.evaluate(()=>{
+        const canvas=document.createElement('canvas');
+        canvas.width=718;
+        canvas.height=1080;
+        return canvas.toDataURL('image/jpeg').split(',')[1];
+      });
+      portraitFixture=Buffer.from(data,'base64');
+      await p.reload();
+      await p.waitForSelector('.creator-portrait');
+      await check('portrait');
+      await context.setOffline(true);
+      await p.reload();
+      await p.waitForSelector('.creator-portrait');
+      await check('portrait offline');
+      await context.setOffline(false);
+      portraitFixture=undefined;
+    }
     await click('.creator a[href="#/courses"]');
     await p.waitForSelector('.curator-badge');
     for (const view of ['directory','vault','quiz','cbt','calculator','revision','dashboard','formulas','map']) {
@@ -267,6 +295,7 @@ try {
       if (tab==='about') {
         await p.reload();
         await p.waitForSelector('#creator-name');
+        if (hasPortrait) await p.waitForSelector('.creator-portrait');
         assert(await p.evaluate(()=>document.querySelector('.creator .brand-icon').naturalWidth>0));
       }
       await check('offline '+tab);

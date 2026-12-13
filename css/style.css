@@ -849,6 +849,23 @@ body:has(#ask-floating:not([hidden])) .footer { padding-bottom:85px; }
   mask-image:linear-gradient(to right, transparent, black 55%);
 }
 .creator-art svg { width:100%; height:auto; stroke-width:.5; }
+.creator-hero:has(.creator-portrait) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(12rem,26vw,17rem);
+  align-items:center;
+  gap:var(--inset);
+  padding-block:clamp(1.6rem,4vw,2.65rem);
+}
+.creator-portrait {
+  display:block;
+  width:100%;
+  aspect-ratio:4/5;
+  object-fit:cover;
+  object-position:50% 42%;
+  border:1px solid #ffffff4d;
+  border-radius:14px;
+  box-shadow:0 12px 30px #02091d55;
+}
 .creator-story {
   background:var(--surface);
   border:1px solid var(--border);
@@ -883,6 +900,8 @@ body:has(.creator) .footer :is(.curator-links,a[href="#/about"]) { display:none;
 @media(max-width:760px) {
   .creator-connect>div { grid-template-columns:1fr; }
   .creator-art { opacity:.35; }
+  .creator-hero:has(.creator-portrait) { grid-template-columns:1fr; gap:1.5rem; }
+  .creator-portrait { width:min(100%,21rem); aspect-ratio:5/4; justify-self:center; }
   .creator-story p { font-size:1.08rem; line-height:1.65; }
   .creator-opening p:first-child { font-size:1.2rem; }
   .creator-kicker .brand-icon { width:46px; height:46px; }

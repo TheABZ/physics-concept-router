@@ -59,4 +59,15 @@ function renderAbout(pane,esc,icon) {
         <div>${connections}</div>
       </section>
     </article>`;
+
+  // The one-pixel file reserves the upload path without a broken-image request.
+  // Keep the wave illustration when the portrait is absent or cannot be decoded.
+  const hero=pane.querySelector('.creator-hero');
+  const portrait=new Image();
+  portrait.className='creator-portrait';
+  portrait.alt='Gabriel Chiazor Unomah';
+  portrait.onload=()=>{
+    if (portrait.naturalWidth>1 && portrait.naturalHeight>1) hero.append(portrait);
+  };
+  portrait.src='assets/gabriel.jpg';
 }

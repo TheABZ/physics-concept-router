@@ -169,6 +169,8 @@ In **Settings → Pages**, choose **Deploy from a branch**, then select **main**
 
 [GitHub](https://github.com/TheABZ) · [Substack](https://substack.com/@gabrielunomah) · [LinkedIn](https://www.linkedin.com/in/gabriel-unomah-56730023a/) · [WhatsApp · +2348131010817](https://wa.me/2348131010817)
 
+To publish a portrait, sign in as the owner, name the JPEG file `gabriel.jpg`, [upload it to the assets folder](https://github.com/TheABZ/physics-concept-router/upload/main/assets) and commit the replacement to `main`. The page keeps the wave illustration when this file is just one pixel. The service worker refreshes the photo on an online visit and caches it for offline use.
+
 ## Offline study
 
 Visit once over HTTPS (or local development on localhost) and wait for **Offline ready** in the footer. The service worker stores the app, including the UNILAG Vault, all 67 concepts, 202 sub-cases, the prompt engine, the offline Physics Study Assistant, 122 built-in simulations and 1,100 questions with worked solutions. HTML, JavaScript and CSS load from the network first and fall back to the saved copies when offline. New workers take control once the updated assets are cached. Reload an already open tab to display the latest page. External references and live searches still need a connection.
@@ -183,5 +185,5 @@ Use **Download Offline Sheet** on a case or in the Study Queue to save self-cont
 
 - `index.html`, `css/style.css` and `css/companion.css` provide the responsive shell. `js/main.js` handles hash routes and `js/views.js` coordinates practice, formulas, map and companion views.
 - `js/dashboard.js` stores activity and review dates. `js/cbt-engine.js`, `js/revision.js` and `js/calculator.js` run locally. `js/curator-admin.js` stages local patches and `js/publications.js` validates published changes.
-- `sw.js` precaches the modules, styles, fonts, icons and catalog under `pcr-v2.0.1`. It takes control after a successful install and updates HTML, JS and CSS network-first. Serve over HTTPS or localhost.
+- `sw.js` precaches the modules, styles, fonts, icons and catalog under `pcr-v2.0.2`. It takes control after a successful install and updates HTML, JS and CSS network-first. Serve over HTTPS or localhost.
 - Run `node tests/qa-check.mjs` at the repository root with Node, Playwright and Chromium available. Optionally set `CHROMIUM` to a browser executable. These are test tools only. The suite starts an ephemeral loopback server and checks syntax, bank integrity, equation solver round trips, representative physical values, Drive mappings, YouTube destinations, responsive tabs, CBT, downloads, drafts, progress and offline operation at 1440, 390 and 320 pixels. Structural validation and numerical checks do not replace an independent subject review of every worked solution.

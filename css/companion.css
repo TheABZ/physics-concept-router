@@ -11,7 +11,7 @@ h1 span,.weak a,.sheet a:not(.button),.sheet output {color:var(--accent)}
 .header-actions button[aria-pressed=true],.button[aria-pressed=true],.quiz-option[aria-pressed=true] {
   background:var(--accent-tint);color:var(--accent);border-color:var(--accent)
 }
-.saving :is(iframe,video,img:not(.brand-icon,.hero-logo)) {display:none}
+.saving :is(iframe,video,img:not(.brand-icon,.hero-logo,.creator-portrait)) {display:none}
 .saving .resource-card.kind-sim {order:-2}
 .saving .resource-card.kind-book {order:-1}
 .saving .offline-status {font-weight:650}
