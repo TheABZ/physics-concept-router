@@ -3,7 +3,7 @@
 // Bump the version here and in index.html when precached files change.
 const scope = new URL(self.registration.scope);
 const legacyPrefix = 'physics-router:' + scope.pathname + ':';
-const cacheName = 'pcr-v9-a891c2f';
+const cacheName = 'pcr-v10-a169624';
 const assetNames = [
   'fonts/inter.woff2', 'js/illustrations.js', 'js/models.js',
   'index.html', 'css/style.css', 'js/breakdowns.js', 'js/knowledge-base.js',

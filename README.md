@@ -25,26 +25,26 @@ The sticky workspace header links back to the concept and keeps **Pin to Study Q
 
 ## UNILAG Physics Curriculum Vault (100L–400L)
 
-Open the [UNILAG Vault](https://theabz.github.io/physics-concept-router/#/vault) to browse 21 courses. Select **All** to expand any level, or filter to **100L**, **200L**, **300L** or **400L**. Each card gives a syllabus overview and suggested lecture-note and past-question titles. **Drive materials pending** means no file or folder has been linked. These study suggestions are independent of any official exam archive.
+The [UNILAG Vault](https://theabz.github.io/physics-concept-router/#/vault) maps **23 courses** to the Physics Concept Router. **15 courses** include **50 published materials** available from the regular site. Select **All** to expand any level, or filter by year.
 
-| Level | Course codes |
-| --- | --- |
-| 100L | PHS 121, 122, 123 |
-| 200L | PHS 229, 225, 222, 213, 216, 207 |
-| 300L | PHS 331, 307/317, 302/312, 310/320, 313, 325 |
-| 400L | PHS 420, 429, 427, 411, 442, APH 421/PHS 425 |
+| Level | Courses with Drive materials | Courses awaiting links |
+| --- | --- | --- |
+| 100L | PHY 101 / PHS 101, PHY 103, PHS 121, PHS 122 | PHS 123 |
+| 200L | PHS 213, PHS 216 / PHS 206, PHS 222, PHS 225, PHS 229 | PHS 207 |
+| 300L | PHS 302 / 312, PHS 331 | PHS 307/317, PHS 310/320, PHS 313, PHS 325 |
+| 400L | PHS 411, PHS 420, PHS 427, PHS 429 | PHS 442, APH 421/PHS 425 |
 
-Choose **Jump to Matching Concepts in Router** to see a course’s topics and relevant sub-cases. Select a course code under **UNILAG Course Reference** in a workspace to return to the highlighted card. For example, bookmark [300 Level](https://theabz.github.io/physics-concept-router/#/vault/300l), [PHS 325](https://theabz.github.io/physics-concept-router/#/vault/phs-325) or [its matching concepts](https://theabz.github.io/physics-concept-router/#/vault/phs-325/concepts). The directory and concept links work offline after the first visit.
+Open a course’s folder or main resource directly, or expand **Course materials** for individual folders, lecture notes, past questions, MCQ sets and solutions. For example, [PHY 103](https://theabz.github.io/physics-concept-router/#/vault/phy-103) includes practice sets for Modules 6 and 7. [PHS 420](https://theabz.github.io/physics-concept-router/#/vault/phs-420) includes 17 materials.
 
-### Sharing course materials
+Choose **Jump to Matching Concepts in Router** for a course’s topics and sub-cases. In a workspace, select a **UNILAG Course Reference** badge to return to the card or use its Drive shortcut to open the main resource. The directory, material titles and curriculum links work offline. Opening Google Drive and Docs requires a connection and the appropriate Google sharing permissions.
 
-1. Enable [Curator Mode](#offline-study-and-curator-editing) and open **Add Drive link** on a course card.
-2. Paste a shareable HTTPS Google Drive file or folder URL and select **Save link**. Use a folder for several documents. **Edit Drive link** lets you replace or remove it.
-3. Choose **Copy student link** to share that course with its Drive URL. The link omits the curator parameter. Students still need a connection and permission to open the Drive files.
+### Curator links
 
-Edits stay in this browser and do not change the public directory. A student link contains the Drive address in the URL fragment and does not overwrite anyone’s local settings. Anyone with that link can read the address. To revoke access to a previously shared file, change its permissions in Drive.
+In [Curator Mode](#offline-study-and-curator-editing), use **Edit main link** to override the default or **Add main link** to fill an empty slot. Paste an HTTPS Google Drive or Google Docs URL and save. **Restore default** removes a local override. **Add material** saves a title, type and URL alongside the published list. Use the remove button beside a local entry to delete it.
 
-Run `node tests/unilag-vault.cjs` to check course mappings, sub-case coverage, routing and Drive URL validation.
+These edits stay in the current browser. **Copy student link** shares a local main link in the URL fragment without the curator parameter. Anyone with that link can read the Drive address. To revoke access to a previously shared file, change its permissions in Drive.
+
+For site-wide updates, edit the course’s materials array in `js/unilag-vault.js`. The first item sets the primary `driveUrl`. Bump the version in `sw.js` and `index.html` together and run `node tests/unilag-vault.cjs` to check mappings, material types, routing and URL validation.
 
 ## Offline Physics Study Assistant
 

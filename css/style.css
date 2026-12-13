@@ -757,21 +757,50 @@ body:has(#ask-floating:not([hidden])) .footer { padding-bottom:85px; }
 .vault-level h3 { font-size:20px; }
 .vault-level > summary span,.vault-empty,.vault-editor,.vault-drive .button { font-size:13px; }
 .vault-level > summary span { color:var(--muted); margin-left:auto; }
-.vault-level .course-grid { margin-bottom:26px; }
+.vault-level .course-grid { margin-bottom:26px; align-items:start; }
 .vault-card { display:flex; flex-direction:column; padding:clamp(16px,1.6vw,23px); }
 .vault-card[aria-current] { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-tint); outline:none; }
 .vault-code,.vault-badges a { color:var(--accent); background:var(--accent-tint); border:1px solid transparent; border-radius:22px; font-size:12px; font-weight:670; padding:5px 11px; }
 .vault-code { align-self:flex-start; letter-spacing:.035em; }
 .vault-card h4 { margin:13px 0 7px; font-size:20px; line-height:1.3; letter-spacing:-.03em; }
-.vault-card dl { margin:auto 0 18px; padding-top:6px; }
+.vault-card dl { margin:0; }
 .vault-card dt { font-size:13px; font-weight:670; margin:14px 0 3px; }
 .vault-card dt svg { width:16px; color:var(--sim); }
 .vault-card dt:last-of-type svg { color:var(--paper); }
 .vault-card dd { color:var(--muted); font-size:13px; margin:0 0 0 24px; }
 .vault-jump { text-wrap:balance; justify-content:space-between; padding-top:15px; border-top:1px solid var(--border); font-size:13px; color:var(--accent); font-weight:660; }
 .vault-drive,.vault-badges { flex-wrap:wrap; }
-.vault-drive { margin-top:12px; }
-.vault-editor { width:100%; }
+.vault-drive { margin:18px 0 14px; }
+.vault-drive .vault-primary { width:100%; white-space:normal; text-align:center; min-height:43px; padding:9px; }
+.vault-materials,.vault-tools { width:100%; min-width:0; }
+.vault-materials summary,.vault-materials a,.vault-materials li,.vault-quick {
+  display:flex; align-items:center; gap:8px;
+}
+.vault-materials summary { padding:10px 12px; font-size:13px; font-weight:630; background:var(--surface-2); border-radius:10px; }
+.vault-materials summary span { padding:1px 7px; background:var(--surface); border-radius:14px; font-size:12px; }
+.vault-materials summary svg:last-child { margin-left:auto; }
+.vault-materials[open] summary svg:last-child { transform:rotate(180deg); }
+.vault-materials summary:hover { color:var(--accent); }
+.vault-materials ul { padding:3px; margin:6px 0 0; max-height:min(380px,53dvh); overflow:auto; list-style:none; }
+.vault-materials li+li { margin-top:6px; }
+.vault-materials a { padding:10px 12px; flex:1; min-width:0; flex-wrap:wrap; border:1px solid var(--border); border-radius:12px; font-size:13px; line-height:1.45; font-weight:540; overflow-wrap:anywhere; gap:5px; }
+.vault-materials a:hover { border-color:var(--accent-border); background:var(--accent-tint); }
+.vault-materials a svg { margin-left:auto; width:16px; color:var(--subtle); }
+.vault-materials a span:nth-child(2) { flex-basis:100%; order:1; }
+.vault-type { padding:3px 8px; border-radius:14px; font-size:11px; font-weight:650; background:var(--book-bg); color:var(--book); }
+.vault-type[data-type="Folder"] { color:var(--muted); background:var(--surface-2); }
+.vault-type[data-type="Past Questions"] { color:var(--paper); background:var(--paper-bg); }
+.vault-type[data-type="MCQ Set"] { color:var(--video); background:var(--video-bg); }
+.vault-type[data-type="Solutions"] { color:var(--sim); background:var(--sim-bg); }
+.vault-tools { font-size:12px; }
+.vault-tools > p { margin-top:6px; }
+.vault-tools .form-error { color:var(--video); }
+.vault-tools select { background:var(--input); border-radius:7px; padding:8px; border:1px solid var(--border); }
+.vault-tools form div { display:flex; flex-wrap:wrap; gap:5px; }
+.vault-quick { flex-basis:100%; flex-wrap:wrap; }
+.vault-quick a { display:inline-flex; font-size:12px; padding:5px 9px; color:var(--sim); background:var(--sim-bg); gap:6px; }
+.vault-quick a:hover { text-decoration:underline; }
+.vault-quick a svg { flex:none; }
 .vault-editor summary,.vault-manage { font-weight:600; color:var(--accent); min-height:34px; }
 .vault-editor form { margin-top:8px; }
 .vault-editor label,.vault-editor input { min-width:0; width:100%; }

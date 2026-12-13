@@ -3,6 +3,7 @@
 const {catalog, domains, summaries, levels, regimeNames, openstaxDownloads, mitNotes, resolveVideoLessonUrl, animationUrl, youtubeUrl, lessonEducator} = window.PhysicsCatalog;
 const $ = selector => document.querySelector(selector);
 const icons = {
+  drive:'<path d="M8 3h8l7 12-4 6H5l-4-6L8 3Zm0 0 11 18M16 3 5 21m-4-6h22"/>',
   vault:'<path d="M2 9 12 3l10 6H2Zm3 3v5m5-5v5m4-5v5m5-5v5M3 20h18"/>',
   spark:'<path d="M10 3q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6M19 16v5m-2.5-2.5h5"/>',
   fluids:'<path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13ZM8 15a4 4 0 0 0 4 4"/>',

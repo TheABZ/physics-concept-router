@@ -5,10 +5,32 @@ global.window = {};
 for (const name of ['breakdowns','knowledge-base','unilag-vault']) require('../js/'+name+'.js');
 
 const {catalog} = window.PhysicsCatalog;
-const {levels,courses,byId,matches,route,driveUrl} = window.UnilagVault;
+const {levels,courses,byId,matches,route,driveUrl,materialTypes} = window.UnilagVault;
 assert.deepEqual(levels,[100,200,300,400]);
-assert.deepEqual(levels.map(level=>courses.filter(item=>item.level===level).length),[3,6,6,6]);
-assert.equal(byId.size,21);
+assert.deepEqual(levels.map(level=>courses.filter(item=>item.level===level).length),[5,6,6,6]);
+assert.equal(byId.size,23);
+
+const counts = {
+  'phy-101':5, 'phy-103':6, 'phs-121':2, 'phs-122':1,
+  'phs-213':3, 'phs-216':5, 'phs-222':1, 'phs-225':3, 'phs-229':1,
+  'phs-302':1, 'phs-331':1, 'phs-411':1, 'phs-420':17, 'phs-427':1, 'phs-429':2
+};
+const urls = new Set();
+const types = new Set();
+for (const item of courses) {
+  assert.equal(item.materials.length,counts[item.id] || 0,item.code);
+  assert.equal(item.driveUrl,item.materials[0]?.url || '');
+  for (const material of item.materials) {
+    assert.ok(material.title.trim() && material.url);
+    assert.equal(driveUrl(material.url),material.url);
+    const share = 'vault/'+item.id+'?drive='+encodeURIComponent(material.url);
+    assert.equal(route(share),share);
+    urls.add(material.url);
+    types.add(material.type);
+  }
+}
+assert.equal(urls.size,50);
+assert.deepEqual(types,new Set(materialTypes));
 const topics = new Map(catalog.map(topic=>[topic.id,topic]));
 const covered = new Set();
 for (const item of courses) {
@@ -26,6 +48,9 @@ for (const item of courses) {
     }
   }
 }
+assert.ok(matches(byId.get('phy-101'),topics.get('momentum'),topics.get('momentum').cases[0]));
+assert.ok(matches(byId.get('phy-103'),topics.get('hydrostatics'),topics.get('hydrostatics').cases[0]));
+assert.ok(matches(byId.get('phs-121'),topics.get('refraction'),topics.get('refraction').cases[0]));
 const diffraction = topics.get('diffraction');
 assert.equal(matches(byId.get('phs-207'),diffraction,diffraction.cases.find(s=>s.id==='bragg-x-ray-diffraction')),false);
 assert.equal(route('vault/nonexistent'),'vault');
@@ -37,9 +62,11 @@ for (const path of ['file/d/example_id/view?usp=sharing','drive/u/1/folders/fold
   assert.equal(route(share),share);
 }
 for (const url of ['javascript:alert(1)','http://drive.google.com/open?id=a','https://drive.google.com',
+    'https://docs.google.com.example.org/document/d/abc/edit','https://docs.google.com/document/d/',
+    'https://docs.google.com/redirect?url=example.org','https://user@docs.google.com/document/d/abc/edit',
     'https://drive.google.com.example.org/file/d/abc','https://user@drive.google.com/open?id=abc',
     'https://drive.google.com/redirect?url=example.org','https://drive.google.com/drive/folders/']) {
   assert.equal(driveUrl(url),'');
   assert.equal(route('vault/phs-121?drive='+encodeURIComponent(url)),'vault/phs-121');
 }
-console.log('Verified 21 UNILAG courses, '+covered.size+' linked cases, level routes and Drive URL validation.');
+console.log('Verified 23 UNILAG courses, 50 Drive and Docs links, '+covered.size+' linked cases, level routes and Drive URL validation.');
