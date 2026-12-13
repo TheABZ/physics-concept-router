@@ -1,4 +1,8 @@
-# Physics Concept Router
+# PHYSICS CONCEPT ROUTER 2.0
+
+**The Complete Physics Learning & Examination Companion**
+
+Powered by THEABZBRAND | Gabriel C. Unomah — Founder & CEO
 
 Physics Concept Router is a dependency-free static reference desk for physics students. It covers **67 concepts and 202 distinct sub-cases** across 11 Course Folders, with equations, assumptions, common traps, lectures, textbook citations, open references, and simulations where applicable.
 
@@ -7,6 +11,25 @@ Physics Concept Router is a dependency-free static reference desk for physics st
 ## Run locally
 
 From the repository root, run `python3 -m http.server 3000` and open the served root page. The site uses local HTML, CSS, JavaScript, SVG and [Inter](fonts/Inter-LICENSE.txt). There is no package installation, build step, or API key.
+
+## Study tools in 2.0
+
+Use the top navigation on desktop or the bottom bar and **More** on a phone. All study data stays in this browser on this device. Clearing site data clears progress, drafts and offline assets. A private browsing session may discard them when closed.
+
+| Open | How it works |
+| --- | --- |
+| [My Dashboard](https://theabz.github.io/physics-concept-router/#/dashboard) | Resume a case, Vault course or active mock. See your local calendar streak, unique concepts, attempted questions, accuracy and topics below 65%. Expand a branch to see its topic scores. Answer the daily question for activity credit. |
+| [CBT Exam](https://theabz.github.io/physics-concept-router/#/cbt) | Choose a course folder, UNILAG level or course, or Mixed Mock. Select 10, 20, 30, 50 or 60 unique questions where available. Use 15, 30, 45 or 60 minutes or an untimed mock. Turn on shuffle to randomize both questions and options. |
+| [Smart Revision](https://theabz.github.io/physics-concept-router/#/revision) | Practice misses, including unanswered exam questions, go into a review deck. Flip cards for any of 202 physical cases to review the governing equation, SI units, limits and common trap. **Again** repeats in the session. **Hard**, **Good** and **Easy** start at 1, 3 and 7 days, then expand with previous intervals. |
+| [Physics Calculator](https://theabz.github.io/physics-concept-router/#/calculator) | Choose from 51 equations and 159 solve targets in seven branches. Select units for each known quantity. Read the rearrangement, SI conversions, substitution, intermediate calculation and standard and scientific results. Magnitude relations assume positive inputs. Use kelvin, speeds below light speed for the Lorentz factor and discrete negative hydrogen energy levels. |
+
+### Taking a mock exam
+
+The simulator uses the local practice questions. These are independent study exercises, not official UNILAG or JAMB results. **A–D** answer, **N** and **P** move, **F** toggles review. The palette distinguishes answered, flagged, visited and unvisited questions. One correct answer earns one point, a blank earns zero and a wrong answer costs 0, 0.25 or 1 point. Scores can be negative.
+
+The countdown continues when you leave. A closed browser processes timeouts on the next visit. Per-question times track time in the visible exam workspace. Use a single tab for an exam. The latest attempt and its option order survive a reload. Download the branded HTML result before starting another exam. Open it offline and use Print to save a PDF. It includes a topic breakdown, times and worked answers. Send missed questions to revision to bring them due immediately.
+
+The dashboard counts practice attempts, daily challenges and all submitted mock items, including blanks. Existing practice history is read on first use. Resetting a practice course clears that course’s practice history. Lifetime dashboard counts and revision schedules are separate.
 
 ## Four-page course navigation
 
@@ -23,7 +46,7 @@ Try [Optics & Waves](https://theabz.github.io/physics-concept-router/#/course/wa
 
 The sticky workspace header links back to the concept and keeps **Pin to Study Queue** and **Download Offline Sheet** available. Use the three tabs to switch between core physics and a worked example, full-width resources with a simulation guide, and AI study tools. Sibling cases stay on the selector page. Search, the Formula Index, the Practice Bank and the Study Queue can open a workspace directly.
 
-## UNILAG Physics Curriculum Vault (100L–400L)
+## UNILAG Vault 2.0 (100L–400L)
 
 The [UNILAG Vault](https://theabz.github.io/physics-concept-router/#/vault) maps **23 courses** to the Physics Concept Router. **17 courses** include **75 published material entries** available from the regular site. Select **All** to expand any level, or filter by year.
 
@@ -34,15 +57,26 @@ The [UNILAG Vault](https://theabz.github.io/physics-concept-router/#/vault) maps
 | 300L | PHS 302 / 312, PHS 331 | PHS 307/317, PHS 310/320, PHS 313, PHS 325 |
 | 400L | PHS 411, PHS 420, PHS 427, PHS 429 | PHS 442, APH 421/PHS 425 |
 
-The 200 Level cards group resources under **Lecture Notes & Textbooks**, **Past Questions**, **Assignments & Solutions** and **Course Folders**. Only sections with resources appear. The first-semester folder is shared by [PHS 213](https://theabz.github.io/physics-concept-router/#/vault/phs-213) and [PHS 207 Electronics](https://theabz.github.io/physics-concept-router/#/vault/phs-207). Materials open in a new tab.
+Search by code, topic, lecturer or material title and combine the search with level, semester and lecturer filters. Confirmed lecturer names come from published titles or curator metadata. The supplied titles identify Dr. Akala and Dr. Ojo. Other lecturer assignments require confirmation. The directory labels semester estimates based on odd/even codes when there is no direct semester metadata. Check the current timetable before planning a semester.
 
-For other levels, open the main resource directly or expand **Course materials** for individual links. For example, [PHY 103](https://theabz.github.io/physics-concept-router/#/vault/phy-103) includes practice sets for Modules 6 and 7. [PHS 420](https://theabz.github.io/physics-concept-router/#/vault/phs-420) includes 17 materials.
+Select **Lecture Notes**, **Past Questions**, **Assignments & Tutorials** or **MCQ Drills** where available. The first category also includes textbooks and folders. Recently added items are marked for 30 days. Missing categories offer a WhatsApp link to suggest materials. **Launch course CBT mock** restricts the question pool to the mapped topics and sub-cases for that course.
 
 Choose **Jump to Matching Concepts in Router** for a course’s topics and sub-cases. In a workspace, select a **UNILAG Course Reference** badge to return to the card or use its Drive shortcut to open the main resource. The directory, material titles and curriculum links work offline. Opening Google Drive and Docs requires a connection and the appropriate Google sharing permissions.
 
+### Local drafts and rollback
+
+The footer padlock and the legacy curator URL shortcut open **local drafting tools**. The convenience code is public. Anyone can open a local copy. The controls grant no GitHub access and should never be used for private data. Never put GitHub tokens, passwords or private Drive contents in a draft.
+
+1. Choose **Vault**, **Sub-case notes** or **Questions**. Edit a primary link, material, semester or lecturer, write a note, or revise an existing exercise and its solution. **Add a question** appends a new exercise to the chosen sub-case’s course after the original 100 questions.
+2. Select **Stage changes** and **Preview as Student**. A preview is isolated from the public catalog. The link report identifies missing slots, invalid addresses and YouTube channel routes. Check file availability and Drive permissions separately.
+3. Use **Save local version** to retain the reviewed draft on this device. Import and export Router JSON for backups. Before a staged edit, restore or import, the browser keeps a dated snapshot of the previous draft, up to ten. **Restore snapshot** stages the selected version for another preview.
+4. For a combined update, copy or download **edits.js**, open its GitHub editor, review the diff against the latest version and commit using a write-authorized account. Check for changes from other sessions before replacing a file. You can also export complete Vault or knowledge-base source files separately. The combined edits file takes precedence over the base files. Only the combined file includes question changes.
+
+Local rollback does not revert a published commit. Publish a reviewed restored version through GitHub to update the public library.
+
 ### Publishing as the owner
 
-The public site is read-only. Vault links come from the published catalog. Old access codes, bookmarked link overrides and browser-local resource edits no longer affect the site. Existing local edits remain on the original device.
+The public catalog is read-only. Drafts, bookmarked link overrides and old browser-local edits cannot replace published resources for students.
 
 Use the existing GitHub Pages site. No other hosting, account, API key or server is needed. The owner forms run only for **TheABZ** on `main`. Both the repository and review branches are public, so submit only material intended for publication.
 
@@ -56,7 +90,7 @@ Use the existing GitHub Pages site. No other hosting, account, API key or server
 
 **Maintenance** — Forms write only to `js/edits.js`. The app validates and applies those revisions after loading the built-in catalog. The service worker refreshes edits from the network on an online reload. For changes to the app itself, update the cache version in `sw.js` and `index.html` together. Protect the account with [two-factor authentication](https://github.com/settings/security) and review [repository access](https://github.com/TheABZ/physics-concept-router/settings/access).
 
-GitHub enforces write access. Anyone can read public files and commit history, so keep credentials out of the repository and retire the former public passcode everywhere it was used.
+GitHub enforces write access. Anyone can read public files and commit history, so keep credentials out of the repository and never reuse the draft code as a password.
 
 ## Offline Physics Study Assistant
 
@@ -131,7 +165,7 @@ In **Settings → Pages**, choose **Deploy from a branch**, then select **main**
 
 ## Curator
 
-**Gabriel C. Unomah — CEO, THEABZBRAND**
+**Gabriel C. Unomah — Founder & CEO, THEABZBRAND**
 
 [GitHub · TheABZ](https://github.com/TheABZ) · [X · X.com/TheABZBRAND](https://x.com/TheABZBRAND) · [Telegram · @AnonymousBoliviaZica](https://t.me/AnonymousBoliviaZica) · [WhatsApp · +2348131010817](https://wa.me/2348131010817)
 
@@ -140,3 +174,14 @@ In **Settings → Pages**, choose **Deploy from a branch**, then select **main**
 Visit once over HTTPS (or local development on localhost) and wait for **Offline ready** in the footer. The service worker stores the app, including the UNILAG Vault, all 67 concepts, 202 sub-cases, the prompt engine, the offline Physics Study Assistant, 122 built-in simulations and 1,100 questions with worked solutions. HTML, JavaScript and CSS load from the network first and fall back to the saved copies when offline. New workers take control once the updated assets are cached. Reload an already open tab to display the latest page. External references and live searches still need a connection.
 
 Use **Download Offline Sheet** on a case or in the Study Queue to save self-contained HTML. Open the saved file in any browser and use its print dialog to print or save as PDF. The packet includes equations, intuition, applicability limits, worked steps, pitfalls, and reference links.
+
+## Data use and accessibility
+
+**Data-Saver Mode** pauses automatic live paper lookups and prioritizes local models and readings. Videos and Drive files open only on request. The site blocks embedded third-party images and players. **Offline Ready (0 KB Data)** refers to studying from the installed cache while disconnected. Initial installation, online refreshes, external links and downloads from other sites may still use data. Use the text-size control for 90%, 100%, 110% or 120% and the theme button for light or dark mode.
+
+## Architecture and verification
+
+- `index.html`, `css/style.css` and `css/companion.css` provide the responsive shell. `js/main.js` handles hash routes and `js/views.js` coordinates practice, formulas, map and companion views.
+- `js/dashboard.js` stores activity and review dates. `js/cbt-engine.js`, `js/revision.js` and `js/calculator.js` run locally. `js/curator-admin.js` stages local patches and `js/publications.js` validates published changes.
+- `sw.js` precaches the modules, styles, fonts, icons and catalog under `pcr-v2.0.0`. It takes control after a successful install and updates HTML, JS and CSS network-first. Serve over HTTPS or localhost.
+- Run `node tests/qa-check.mjs` at the repository root with Node, Playwright and Chromium available. Optionally set `CHROMIUM` to a browser executable. These are test tools only. The suite starts an ephemeral loopback server and checks syntax, bank integrity, equation solver round trips, representative physical values, Drive mappings, YouTube destinations, responsive tabs, CBT, downloads, drafts, progress and offline operation at 1440, 390 and 320 pixels. Structural validation and numerical checks do not replace an independent subject review of every worked solution.
