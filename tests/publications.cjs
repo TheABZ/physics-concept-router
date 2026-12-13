@@ -1,0 +1,32 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const {prepare,apply} = require('../tools/prepare-edit.cjs');
+const vault = window.UnilagVault;
+const url = 'https://drive.google.com/file/d/example/view';
+const material = {course:'PHS 209',category:'Past Questions',title:'Test paper',url};
+const form = (action,fields={})=>prepare('vault',{...material,action,...fields});
+const question = {course:'Quantum Mechanics',number:'1',prompt:'Test question',answer:'C',solution:'First | Second'};
+const edits = prepare('question',question);
+assert.deepEqual(edits.questions['QM-001'].solution,'First\nSecond');
+assert.equal(edits.questions['QM-001'].answerIndex,2);
+assert.throws(()=>prepare('question',{...question,number:'101'}));
+assert.throws(()=>apply(prepare('question',{...question,a:'same',b:'same'})));
+assert.throws(()=>apply(form('Add material',{url:'https://example.com'})));
+assert.throws(()=>apply(form('Change main link',{url:'javascript:alert(1)'})));
+assert.throws(()=>apply(form('Add course',{course:'PHS 999'})));
+assert.throws(()=>apply(form('Add course',{course:'PHS 111',synopsis:'Test',topics:'bogus'})));
+const current = vault.byId.get('phs-229').materials[0].url;
+assert.equal(form('Edit material',{current}).courses['phs-229'].driveUrl,url);
+assert.notEqual(form('Remove material',{current}).courses['phs-229'].driveUrl,current);
+assert.equal(form('Change main link').courses['phs-229'].driveUrl,url);
+const combined = form('Add material');
+Object.assign(combined.courses,form('Remove course',{course:'PHS 317'}).courses,
+  form('Add course',{course:'PHS 111',synopsis:'Test',topics:'newton'}).courses);
+combined.questions = edits.questions;
+apply(combined);
+assert.equal(vault.byId.get('phs-229').materials.at(-1).url,url);
+assert.equal(vault.route('vault/phs-111'),'vault/phs-111');
+assert.equal(vault.route('vault/phs-307'),'vault');
+assert.equal(window.PhysicsQuestionBank.courses.quantum[0].prompt,question.prompt);
+console.log('Verified Vault and practice form handling, validation, alias routing and publication.');

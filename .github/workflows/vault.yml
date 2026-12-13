@@ -1,0 +1,48 @@
+name: Edit UNILAG Vault
+on:
+  workflow_dispatch:
+    inputs:
+      course:
+        description: 'Course code, e.g. PHS 121 or PHS 209'
+        required: true
+        type: string
+      action:
+        description: Change to prepare for review
+        required: true
+        type: choice
+        options:
+          - Add material
+          - Change main link
+          - Edit material
+          - Remove material
+          - Add course
+          - Edit course
+          - Remove course
+      url:
+        description: Google Drive or Docs share link
+        type: string
+      title:
+        description: Material or course title
+        type: string
+      category:
+        description: Material type
+        type: choice
+        options: [Keep current, Lecture Notes, Past Questions, Folder, Textbook, MCQ Set, Assignment, Solutions]
+      current:
+        description: Current link of the material to edit or remove
+        type: string
+      synopsis:
+        description: Course summary for new or updated courses
+        type: string
+      topics:
+        description: Matching topic IDs for new or updated courses, separated by spaces (see README)
+        type: string
+permissions:
+  contents: write
+jobs:
+  review:
+    if: github.repository == 'TheABZ/physics-concept-router' && github.ref == 'refs/heads/main' && github.actor_id == '192420316' && github.triggering_actor == 'TheABZ'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: node tools/prepare-edit.cjs vault

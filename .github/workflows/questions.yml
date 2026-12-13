@@ -1,0 +1,55 @@
+name: Edit practice question
+on:
+  workflow_dispatch:
+    inputs:
+      course:
+        description: Practice Bank course
+        required: true
+        type: choice
+        options:
+          - Electromagnetism
+          - Optics & Waves
+          - Quantum Mechanics
+          - Classical Mechanics
+          - Thermodynamics & Stat Mech
+          - Solid State Physics
+          - Mathematical Methods
+          - Geophysics & Earth Waves
+          - Computational & Nonlinear
+          - Fluid Dynamics
+          - Astrophysics & Nuclear
+      number:
+        description: Question number from 1 to 100
+        required: true
+        type: number
+      prompt:
+        description: Question (blank fields keep the published value)
+        type: string
+      a:
+        description: Option A
+        type: string
+      b:
+        description: Option B
+        type: string
+      c:
+        description: Option C
+        type: string
+      d:
+        description: Option D
+        type: string
+      answer:
+        description: Correct answer
+        type: choice
+        options: [Keep current, A, B, C, D]
+      solution:
+        description: Worked solution (separate steps with |)
+        type: string
+permissions:
+  contents: write
+jobs:
+  review:
+    if: github.repository == 'TheABZ/physics-concept-router' && github.ref == 'refs/heads/main' && github.actor_id == '192420316' && github.triggering_actor == 'TheABZ'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: node tools/prepare-edit.cjs question

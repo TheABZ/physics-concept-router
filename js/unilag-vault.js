@@ -379,7 +379,7 @@ function createVaultView({catalog,esc,icon,topicCard}) {
   }
 
   function card(item,selected) {
-    const suggestions = item.materials.length ? '' :
+    const suggestions = item.materials.length || !item.notes ? '' :
       '<dl><dt>'+icon('book')+'Suggested reading</dt><dd>'+esc(item.notes)+'</dd>'+
       '<dt>'+icon('paper')+'Practice topics</dt><dd>'+esc(item.questions)+'</dd></dl>';
     return '<article class="panel vault-card" data-vault-course="'+item.id+'" tabindex="-1"'+

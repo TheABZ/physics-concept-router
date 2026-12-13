@@ -1,0 +1,4 @@
+window.PublishedEdits = {
+  "courses": {},
+  "questions": {}
+};

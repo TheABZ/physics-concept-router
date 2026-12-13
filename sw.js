@@ -3,12 +3,12 @@
 // Bump the version here and in index.html when precached files change.
 const scope = new URL(self.registration.scope);
 const legacyPrefix = 'physics-router:' + scope.pathname + ':';
-const cacheName = 'pcr-v14-f5c86bb';
+const cacheName = 'pcr-v15-01eb5e8';
 const assetNames = [
   'fonts/inter.woff2', 'js/illustrations.js', 'js/models.js',
   'index.html', 'css/style.css', 'js/breakdowns.js', 'js/knowledge-base.js',
   'js/live-lookup.js', 'js/views.js', 'js/question-bank.js', 'js/prompt-engine.js', 'js/ai-tutor.js',
-  'js/unilag-vault.js', 'js/main.js', 'manifest.json',
+  'js/unilag-vault.js', 'js/edits.js', 'js/publications.js', 'js/main.js', 'manifest.json',
   'assets/abz-brand-logo.png', 'icons/router-192.png'
 ];
 const assetURLs = new Set(assetNames.map(name => new URL(name,scope).href));

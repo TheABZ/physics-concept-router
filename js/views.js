@@ -183,13 +183,15 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
   const storageKey = id=>'practice.v1.'+id;
   for (const id of courseIds) {
     const saved = readStorage(storageKey(id),null);
-    const valid = new Set(bank.courses[id].map(q=>q.id));
+    // Keep completed work on other questions when the owner replaces one.
+    const revisions = new Map(bank.courses[id].map(q=>[q.id,
+      window.PublishedEdits?.questions?.[q.id] ? JSON.stringify([q.prompt,q.options,q.answerIndex]) : undefined]));
     const history = Array.isArray(saved?.history) ? saved.history.filter(attempt=>
-      valid.has(attempt?.id) && [0,1,2,3].includes(attempt.choice) && Number.isFinite(attempt.time)) : [];
+      revisions.has(attempt?.id) && revisions.get(attempt.id)===attempt.revision && [0,1,2,3].includes(attempt.choice) && Number.isFinite(attempt.time)) : [];
     progress[id] = {
-      history,
+      history,revisions,
       answers:Object.fromEntries(history.map(a=>[a.id,a.choice])),
-      flags:new Set(Array.isArray(saved?.flags) ? saved.flags.filter(key=>valid.has(key)) : [])
+      flags:new Set(Array.isArray(saved?.flags) ? saved.flags.filter(key=>revisions.has(key)) : [])
     };
   }
   let practice;
@@ -391,7 +393,7 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
     if ('quizOption' in data) {
       const choice = Number(data.quizOption);
       record.answers[q.id] = choice;
-      record.history.push({id:q.id,choice,time:Date.now()});
+      record.history.push({id:q.id,choice,time:Date.now(),revision:record.revisions.get(q.id)});
       persist(id);
       pane.innerHTML = renderQuestion();
       syncPracticePin();
@@ -416,7 +418,7 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
     if (resetDialog.returnValue!=='reset') return;
     resetDialog.returnValue = '';
     const id = resetDialog.dataset.course;
-    progress[id] = {history:[],answers:{},flags:new Set()};
+    Object.assign(progress[id],{history:[],answers:{},flags:new Set()});
     persist(id);
     if (active==='quiz' && practice?.id===id) navigate('quiz/'+id);
     announce('Course progress reset.');

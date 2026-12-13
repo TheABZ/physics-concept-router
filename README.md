@@ -44,9 +44,17 @@ Choose **Jump to Matching Concepts in Router** for a course’s topics and sub-c
 
 The public site is read-only. Vault links come from the published catalog. Old access codes, bookmarked link overrides and browser-local resource edits no longer affect the site. Existing local edits remain on the original device.
 
-1. Sign in to GitHub as **TheABZ**. Protect the account with [two-factor authentication](https://github.com/settings/security) and review [repository access](https://github.com/TheABZ/physics-concept-router/settings/access).
-2. [Edit Vault materials](https://github.com/TheABZ/physics-concept-router/edit/main/js/unilag-vault.js) or [edit concept resources](https://github.com/TheABZ/physics-concept-router/edit/main/js/knowledge-base.js). The first material supplies the primary Drive link unless a separate URL follows the materials array, as in PHY 103. Check sharing permissions in Google Drive separately.
-3. Update the cache version in `sw.js` and `index.html` together. Run `node tests/unilag-vault.cjs` to check the Vault. Review and commit the changes to `main` for GitHub Pages to publish.
+Use the existing GitHub Pages site. No other hosting, account, API key or server is needed. The owner forms run only for **TheABZ** on `main`. Both the repository and review branches are public, so submit only material intended for publication.
+
+1. Sign in as **TheABZ** in a phone or desktop browser and open [Edit UNILAG Vault](https://github.com/TheABZ/physics-concept-router/actions/workflows/vault.yml) or [Edit practice question](https://github.com/TheABZ/physics-concept-router/actions/workflows/questions.yml).
+2. Select **Run workflow**, leave **main** selected, fill in the form and choose **Run workflow**. Wait for a green check and open the completed run.
+3. Select **Review your update** in the summary. Review the change and choose **Create pull request**, **Merge pull request** and **Confirm merge**. GitHub Pages publishes the merge. Finish one update before starting the next. If the draft is wrong, leave it unmerged.
+
+**Vault** — Enter a course code such as PHS 121. To add material, supply its title, type and Google Drive or Docs sharing link. To edit or remove one item, paste its current link as well. **Change main link** updates the main button independently. Check that students can open shared files in Google Drive. Removing a link does not revoke Drive access. For a new course also supply a title, summary and matching topic IDs. A topic ID is the part after the course folder in a topic URL, such as `diffraction` in `#/course/waves/diffraction`. Separate multiple IDs with spaces.
+
+**Practice** — Choose the course and question number. Only fill in fields that should change. Separate solution steps with `|`. Each question retains its original sub-case, number and difficulty. Check the correct answer whenever you change the choices.
+
+**Maintenance** — Forms write only to `js/edits.js`. The app validates and applies those revisions after loading the built-in catalog. The service worker refreshes edits from the network on an online reload. For changes to the app itself, update the cache version in `sw.js` and `index.html` together. Protect the account with [two-factor authentication](https://github.com/settings/security) and review [repository access](https://github.com/TheABZ/physics-concept-router/settings/access).
 
 GitHub enforces write access. Anyone can read public files and commit history, so keep credentials out of the repository and retire the former public passcode everywhere it was used.
 
