@@ -9,7 +9,10 @@ window.UnilagVault = (() => {
     return {id,level,code,title,synopsis,notes,questions,matches:matches.split(' '),driveUrl,materials};
   }
 
-  const phs121Folder = 'https://drive.google.com/drive/folders/1EpWrYv-ZVVZRIO7e5udh_42DELkoV8Uh?usp=drive_link';
+  const phs121Material = {
+    title:"PHS 121 — Waves, Optics & Modern Physics", type:'Lecture Notes',
+    url:'https://drive.google.com/file/d/1lqvhMOst5TCyCvRtJCl9buWghlyzY2vP/view?usp=sharing'
+  };
   const courses = [
     course('PHY 101 / PHS 101','Mechanics, Properties of Matter & Momentum',
       'Connect forces to motion and use energy and momentum conservation to analyze collisions.',
@@ -25,7 +28,7 @@ window.UnilagVault = (() => {
           url:'https://docs.google.com/document/d/1QN_aLLp_sjBMIzJHPFheNbmICZg1sSzsH0WFt-q5vsg/edit'},
         {title:"PHY 101 Module 3 — MCQ Answers & Explanations", type:'Solutions',
           url:'https://docs.google.com/document/d/15eWt328LAfRsb4NupvhSDi6iB8rTvdLrx2WQo3_YZ5k/edit'},
-        {title:"PHS 121 Course Drive Folder & Lecture Materials", type:'Folder', url:phs121Folder}
+        phs121Material
       ]),
     course('PHY 103','Fluid Mechanics, Hydrostatics, Surface Tension & Viscosity',
       'Study pressure and buoyancy in fluids at rest, then compare flow, surface tension and viscous drag.',
@@ -50,7 +53,7 @@ window.UnilagVault = (() => {
       'Explore how waves propagate and interfere, then use photons to explain atomic spectra and electron emission.',
       'Wave motion and optics','Interference and stopping potentials',
       'standing-waves resonance/mechanical-resonance doppler/acoustic-doppler refraction interference diffraction/far-field-apertures polarization/linear-polarizers photoelectric bohr', [
-        {title:"PHS 121 Main Course Folder", type:'Folder', url:phs121Folder},
+        phs121Material,
         {title:"PHS 121 Lecture Slides & Subfolder", type:'Folder',
           url:'https://drive.google.com/drive/folders/164aEYQtBHjwJxMSx3Pzhb0K0-6RdlBcD'}
       ]),
@@ -345,8 +348,10 @@ function createVaultView({catalog,esc,icon,topicCard,readStorage,saveStorage,can
   function drivePanel(item,shared) {
     const extras = extraMaterials(item);
     const url = shared || primaryUrl(item,extras);
+    // Keep the familiar PHS 121 course button when its default points directly to the file.
+    const courseDrive = url.includes('/folders/') || (item.id==='phs-121' && url===item.driveUrl);
     const label = shared ? 'Open shared Drive link' :
-      (url.includes('/folders/')?'Open Course Drive Folder':'Open Main Resource');
+      (courseDrive?'Open Course Drive Folder':'Open Main Resource');
     const link = url ? '<a class="button primary vault-primary" href="'+esc(url)+'"'+external+'>'+
       icon('drive')+label+icon('arrow-up-right')+'</a>' : '<span class="vault-empty">Drive materials pending</span>';
     const editable = !shared && canEdit();

@@ -18,15 +18,17 @@ const counts = {
 const folders = {
   'phy-101':'1Wt75P7KwC5Y784mM55FUwW_StndKAz6L',
   'phy-103':'1JvzopUB71ZIybM5Dy4Ca5LAxYhFbUR6V',
-  'phs-121':'1EpWrYv-ZVVZRIO7e5udh_42DELkoV8Uh?usp=drive_link',
   'phs-122':'1rVDsQfpE57qpWx7QdZxAjuyFbbnW1JXd?usp=drive_link',
   'phs-123':'1qRE4uSqPH4UmgZhWOsNijvWalHGP9lIb?usp=sharing'
 };
 for (const [id,folder] of Object.entries(folders)) {
   assert.equal(byId.get(id).driveUrl,'https://drive.google.com/drive/folders/'+folder);
 }
-assert.ok(byId.get('phy-101').materials.some(m=>m.url===byId.get('phs-121').driveUrl &&
-  m.title==='PHS 121 Course Drive Folder & Lecture Materials'));
+const phs121File = 'https://drive.google.com/file/d/1lqvhMOst5TCyCvRtJCl9buWghlyzY2vP/view?usp=sharing';
+assert.equal(byId.get('phs-121').driveUrl,phs121File);
+assert.equal(byId.get('phs-121').materials[0].url,phs121File);
+const crossLinks = byId.get('phy-101').materials.filter(m=>m.title.includes('PHS 121'));
+assert.deepEqual(crossLinks.map(m=>m.url),[phs121File]);
 assert.deepEqual(byId.get('phy-103').materials[0],{
   title:'PAST QUESTIONS — PHY 103 Folder', type:'Past Questions',
   url:'https://drive.google.com/drive/folders/1X0908T0q4DR5wGDuBT_i9b8-nX4LqsWy'
