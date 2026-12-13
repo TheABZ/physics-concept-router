@@ -3,6 +3,7 @@
 const {catalog, domains, summaries, levels, regimeNames, openstaxDownloads, mitNotes, resolveVideoLessonUrl, animationUrl, youtubeUrl, lessonEducator} = window.PhysicsCatalog;
 const $ = selector => document.querySelector(selector);
 const icons = {
+  vault:'<path d="M2 9 12 3l10 6H2Zm3 3v5m5-5v5m4-5v5m5-5v5M3 20h18"/>',
   spark:'<path d="M10 3q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6M19 16v5m-2.5-2.5h5"/>',
   fluids:'<path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13ZM8 15a4 4 0 0 0 4 4"/>',
   lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
@@ -69,7 +70,8 @@ const search = $('#search');
 const searchForm = $('#search-form');
 const suggestions = $('#suggestions');
 const workspace = $('#workspace');
-const views = createPhysicsViews({catalog,domains,regimeNames,esc,normalize:normalizeText,copy,openCase:openViewCase,icon,
+const vault = createVaultView({catalog,esc,icon,topicCard,readStorage,saveStorage,canEdit:()=>curatorEnabled,announce,copy});
+const views = createPhysicsViews({vault,catalog,domains,regimeNames,esc,normalize:normalizeText,copy,openCase:openViewCase,icon,
   navigate,updateQueue,isPinned:key=>state.queue.includes(key),readStorage,saveStorage,announce});
 const curator = {
   name:'Gabriel C. Unomah — CEO, THEABZBRAND',
@@ -113,6 +115,7 @@ function setCuratorMode(enabled) {
     editedResource = null;
   }
   renderCuratorMode();
+  vault.refreshEditors();
   renderWorkspace();
   announce(enabled ? 'Curator Mode enabled for this tab.' : 'Curator Mode locked.');
 }
@@ -321,6 +324,7 @@ function casePath(topic,section) {
 // Keep bookmarked case links and stored Practice Bank routes working.
 function resolveRoute(path) {
   const [view,id,slug,caseId] = path.split('/');
+  if (view === 'vault') return UnilagVault.route(path);
   if (view === 'case') {
     const entry = caseIndex.get(id+'/'+slug);
     if (entry) return casePath(entry.topic,entry.section);
@@ -354,10 +358,16 @@ function showRoute({initial = false} = {}) {
     domain:view === 'course' ? id : 'all', topic:topic || null, index,
     compare:false, query:'', lookup:'', tab:'physics', question:''
   });
-  const title = topic?.cases[index]?.title || topic?.name || domains[state.domain];
+  const title = view === 'vault' ? 'UNILAG Vault' : topic?.cases[index]?.title || topic?.name || domains[state.domain];
   document.title = title ? title+' — Physics Concept Router' : siteTitle;
-  views.show(['map','formulas','quiz'].includes(view) ? view : 'directory',parts);
+  views.show(['map','formulas','quiz','vault'].includes(view) ? view : 'directory',parts);
   render();
+  const target = view === 'vault' && $('.vault-card[aria-current]');
+  if (target) {
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center'});
+    return;
+  }
   if (initial) return;
   window.scrollTo(0,0);
   const page = views.isDirectory() ? workspace : $('#alternate-view');
@@ -469,12 +479,13 @@ function courseView() {
   const {domain} = state;
   return breadcrumb() + '<div data-color="' + domain + '"><div class="overview"><h2 tabindex="-1">' +
     courseInfo(domain) + '</h2></div><h3 class="topics-heading">Course topics</h3><div class="topics">' +
-    courses.get(domain).topics.map(topic =>
-      '<article class="topic"><h4><a class="topic-link" data-topic="'+topic.id+'" href="#/course/'+domain+'/'+topic.id+'">'+
-      icon('book')+esc(topic.name)+icon('arrow')+'</a></h4><p>'+esc(topic.description)+'</p>'+
-      '<div class="case-links">'+topic.cases.map(section=>'<a href="#/'+casePath(topic,section)+'">'+
-      esc(section.title)+'</a>').join('')+'</div></article>'
-    ).join('')+'</div></div>';
+    courses.get(domain).topics.map(topic=>topicCard(topic)).join('')+'</div></div>';
+}
+function topicCard(topic,sections=topic.cases) {
+  return '<article class="topic" data-color="'+topic.domain+'"><h4><a class="topic-link" data-topic="'+topic.id+
+    '" href="#/course/'+topic.domain+'/'+topic.id+'">'+icon('book')+esc(topic.name)+icon('arrow')+
+    '</a></h4><p>'+esc(topic.description)+'</p><div class="case-links">'+sections.map(section=>
+      '<a href="#/'+casePath(topic,section)+'">'+esc(section.title)+'</a>').join('')+'</div></article>';
 }
 function topicCases(topic) {
   return breadcrumb()+'<div data-color="'+topic.domain+'"><div class="selector-heading"><div>'+
@@ -742,6 +753,7 @@ function renderConcept() {
     '<p class="equation">'+esc(section.equation)+'</p><p>'+esc(section.condition)+'</p>'+
     lessonActions(video,section.title)+workedExample(section)+'<p class="exam-trap"><strong>Common exam trap</strong> '+esc(section.trap)+'</p></article>';
   return breadcrumb(section)+'<article class="case-page"><h2 class="case-title" tabindex="-1">'+esc(section.title)+'</h2>'+
+    vault.badges(topic,section)+
     '<div role="tablist" aria-label="Study tools">'+tabs+'</div>'+
     studyPanel('physics',physics)+studyPanel('resources',resourcesPanel(topic,section,resources))+
     studyPanel('assistant',assistantPanel(topic,section)+promptDock(topic,section))+

@@ -1,6 +1,6 @@
 'use strict';
 
-function createPhysicsViews({catalog, domains, regimeNames, esc, normalize, copy, openCase, icon, navigate, updateQueue, isPinned, readStorage, saveStorage, announce}) {
+function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normalize, copy, openCase, icon, navigate, updateQueue, isPinned, readStorage, saveStorage, announce}) {
   const navigation = document.querySelector('#view-switcher');
   const directory = document.querySelector('#directory');
   const pane = document.querySelector('#alternate-view');
@@ -51,10 +51,11 @@ function createPhysicsViews({catalog, domains, regimeNames, esc, normalize, copy
     for (const button of navigation.querySelectorAll('[data-view]')) button.setAttribute('aria-pressed',String(button.dataset.view === view));
     directory.hidden = view !== 'directory';
     pane.hidden = !directory.hidden;
-    if (view === 'directory') return;
+    if (view === 'directory') { pane.replaceChildren(); return; }
     if (view === 'map') renderMap();
     if (view === 'formulas') renderFormulas();
     if (view === 'quiz') renderPractice(parts);
+    if (view === 'vault') vault.show(pane,parts);
   }
 
   function resizeMap(scroll) {

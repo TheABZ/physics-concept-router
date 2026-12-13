@@ -23,6 +23,29 @@ Try [Optics & Waves](https://theabz.github.io/physics-concept-router/#/course/wa
 
 The sticky workspace header links back to the concept and keeps **Pin to Study Queue** and **Download Offline Sheet** available. Use the three tabs to switch between core physics and a worked example, full-width resources with a simulation guide, and AI study tools. Sibling cases stay on the selector page. Search, the Formula Index, the Practice Bank and the Study Queue can open a workspace directly.
 
+## UNILAG Physics Curriculum Vault (100L–400L)
+
+Open the [UNILAG Vault](https://theabz.github.io/physics-concept-router/#/vault) to browse 21 courses. Select **All** to expand any level, or filter to **100L**, **200L**, **300L** or **400L**. Each card gives a syllabus overview and suggested lecture-note and past-question titles. **Drive materials pending** means no file or folder has been linked. These study suggestions are independent of any official exam archive.
+
+| Level | Course codes |
+| --- | --- |
+| 100L | PHS 121, 122, 123 |
+| 200L | PHS 229, 225, 222, 213, 216, 207 |
+| 300L | PHS 331, 307/317, 302/312, 310/320, 313, 325 |
+| 400L | PHS 420, 429, 427, 411, 442, APH 421/PHS 425 |
+
+Choose **Jump to Matching Concepts in Router** to see a course’s topics and relevant sub-cases. Select a course code under **UNILAG Course Reference** in a workspace to return to the highlighted card. For example, bookmark [300 Level](https://theabz.github.io/physics-concept-router/#/vault/300l), [PHS 325](https://theabz.github.io/physics-concept-router/#/vault/phs-325) or [its matching concepts](https://theabz.github.io/physics-concept-router/#/vault/phs-325/concepts). The directory and concept links work offline after the first visit.
+
+### Sharing course materials
+
+1. Enable [Curator Mode](#offline-study-and-curator-editing) and open **Add Drive link** on a course card.
+2. Paste a shareable HTTPS Google Drive file or folder URL and select **Save link**. Use a folder for several documents. **Edit Drive link** lets you replace or remove it.
+3. Choose **Copy student link** to share that course with its Drive URL. The link omits the curator parameter. Students still need a connection and permission to open the Drive files.
+
+Edits stay in this browser and do not change the public directory. A student link contains the Drive address in the URL fragment and does not overwrite anyone’s local settings. Anyone with that link can read the address. To revoke access to a previously shared file, change its permissions in Drive.
+
+Run `node tests/unilag-vault.cjs` to check course mappings, sub-case coverage, routing and Drive URL validation.
+
 ## Offline Physics Study Assistant
 
 Open **AI Prompts & Physics Assistant** (**AI Study** on smaller screens) or use the floating **Ask Physics Assistant** button. Type a question or choose a suggestion for a derivation, applicability limits, a worked example, comparison with sibling cases or SI units and dimensions. Each response ends with a question to check your understanding.
@@ -102,7 +125,7 @@ In **Settings → Pages**, choose **Deploy from a branch**, then select **main**
 
 ## Offline study and curator editing
 
-Visit once over HTTPS (or local development on localhost) and wait for **Offline ready** in the footer. The service worker stores the app, including all 67 concepts, 202 sub-cases, the prompt engine, the offline Physics Study Assistant, 122 built-in simulations and 1,100 questions with worked solutions. HTML, JavaScript and CSS load from the network first and fall back to the saved copies when offline. New workers take control once the updated assets are cached. Reload an already open tab to display the latest page. External references and live searches still need a connection.
+Visit once over HTTPS (or local development on localhost) and wait for **Offline ready** in the footer. The service worker stores the app, including the UNILAG Vault, all 67 concepts, 202 sub-cases, the prompt engine, the offline Physics Study Assistant, 122 built-in simulations and 1,100 questions with worked solutions. HTML, JavaScript and CSS load from the network first and fall back to the saved copies when offline. New workers take control once the updated assets are cached. Reload an already open tab to display the latest page. External references and live searches still need a connection.
 
 Use **Download Offline Sheet** on a case or in the Study Queue to save self-contained HTML. Open the saved file in any browser and use its print dialog to print or save as PDF. The packet includes equations, intuition, applicability limits, worked steps, pitfalls, and reference links.
 
