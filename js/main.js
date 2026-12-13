@@ -77,15 +77,6 @@ const workspace = $('#workspace');
 const vault = createVaultView({catalog,esc,icon,topicCard});
 const views = createPhysicsViews({vault,catalog,domains,regimeNames,esc,normalize:normalizeText,copy,openCase:openViewCase,icon,
   navigate,updateQueue,isPinned:key=>state.queue.includes(key),readStorage,saveStorage,announce});
-const curator = {
-  name:'Powered by THEABZBRAND | Gabriel C. Unomah — Founder & CEO',
-  links:[
-    {label:'GitHub',handle:'TheABZ',url:'https://github.com/TheABZ'},
-    {label:'X',handle:'X.com/TheABZBRAND',url:'https://x.com/TheABZBRAND'},
-    {label:'Telegram',handle:'@AnonymousBoliviaZica',url:'https://t.me/AnonymousBoliviaZica'},
-    {label:'WhatsApp',handle:'+2348131010817',url:'https://wa.me/2348131010817'}
-  ]
-};
 function curatorMarkup() {
   return '<strong>' + esc(curator.name) + '</strong><div class="curator-links">' +
     curator.links.map(({label,handle,url}) => '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><span>' +
@@ -268,7 +259,7 @@ function navigate(route) {
   if (location.hash !== hash) history.pushState(null,'',hash);
   showRoute();
 }
-const toolViews=['vault','map','formulas','quiz','cbt','dashboard','revision','calculator','curator'];
+const toolViews=['vault','map','formulas','quiz','cbt','dashboard','revision','calculator','curator','about'];
 const study=createStudyLog();
 const cbt=createCBT();
 const admin=createCurator();
@@ -341,7 +332,7 @@ function showRoute({initial = false} = {}) {
     domain:view === 'course' ? id : 'all', topic:topic || null, index,
     compare:false, query:'', lookup:'', tab:'physics', question:''
   });
-  const title = $('#view-switcher [data-view="'+view+'"]')?.textContent.trim() ||
+  const title = (view==='about' && 'About & Creator') || $('#view-switcher [data-view="'+view+'"]')?.textContent.trim() ||
     (view==='curator'?'Curator Mode':topic?.cases[index]?.title || topic?.name || domains[id]);
   document.title = title ? title+' — Physics Concept Router' : siteTitle;
   openMenu(false);

@@ -98,9 +98,37 @@ try {
     };
     await p.goto(base);
     await p.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
-    assert(await p.evaluate(async()=> (await caches.open('pcr-v2.0.0')).keys().then(keys=>
-      ['dashboard','revision','cbt-engine','calculator','curator-admin','edits','publications'].every(m=>keys.some(k=>k.url.endsWith('/js/'+m+'.js'))))));
+    assert(await p.evaluate(async()=> (await caches.open('pcr-v2.0.1')).keys().then(keys=>
+      ['dashboard','revision','cbt-engine','calculator','curator-admin','edits','publications','about'].every(m=>keys.some(k=>k.url.endsWith('/js/'+m+'.js'))))));
     assert.equal(await p.locator('#draft-form').count(),0);
+    await click('.curator-badge');
+    await p.waitForSelector('#creator-name');
+    const destinations=[
+      'https://github.com/TheABZ','https://substack.com/@gabrielunomah',
+      'https://www.linkedin.com/in/gabriel-unomah-56730023a/','https://wa.me/2348131010817'
+    ];
+    for (const group of ['.creator-connect','.footer .curator-links']) {
+      assert.deepEqual(await p.locator(group+' a').evaluateAll(links=>links.map(a=>a.href)),destinations);
+    }
+    assert.equal(await p.innerText('#creator-name'),'Gabriel Chiazor Unomah');
+    assert.equal(await p.locator('.creator-story p').count(),8);
+    assert.match(await p.innerText('.creator-story'),/WALTERSAM TUTORIALS, IBMATHS TUTORIALS, and/);
+    for (const theme of ['light','dark']) {
+      if (theme==='dark') await click('#theme');
+      await p.evaluate(()=>document.fonts.ready);
+      assert.equal(await p.getAttribute('html','data-theme'),theme);
+      assert(await p.evaluate(async()=>{
+        const hero=document.querySelector('.creator-hero');
+        await Promise.all([...hero.querySelectorAll('img')].map(img=>img.decode()));
+        return [...document.querySelectorAll('.creator :is(p,h2,h3,a,strong,span)')].every(el=>
+          el.getBoundingClientRect().left>=0 && el.getBoundingClientRect().right<=innerWidth &&
+          el.scrollWidth<=el.clientWidth+1);
+      }));
+      await check('about '+theme);
+    }
+    await click('#theme');
+    await click('.creator a[href="#/courses"]');
+    await p.waitForSelector('.curator-badge');
     for (const view of ['directory','vault','quiz','cbt','calculator','revision','dashboard','formulas','map']) {
       if (width<901) await click('#menu');
       await click('[data-view="'+view+'"]');
@@ -234,8 +262,13 @@ try {
     await route('dashboard');
     assert.equal(await p.innerText('#queue-count'),'1');
     await check('offline dashboard');
-    for (const tab of ['calculator','revision','cbt','quiz','courses','formulas','map']) {
+    for (const tab of ['about','calculator','revision','cbt','quiz','courses','formulas','map']) {
       await route(tab);
+      if (tab==='about') {
+        await p.reload();
+        await p.waitForSelector('#creator-name');
+        assert(await p.evaluate(()=>document.querySelector('.creator .brand-icon').naturalWidth>0));
+      }
       await check('offline '+tab);
     }
     await context.close();

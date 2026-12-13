@@ -47,12 +47,13 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
   }
   function show(view,parts=[]) {
     cbt.leave();
-    if (view!=='curator' && !navigation.querySelector('[data-view="' + view + '"]')) return;
+    if (view!=='about' && view!=='curator' && !navigation.querySelector('[data-view="' + view + '"]')) return;
     active = view;
     for (const button of navigation.querySelectorAll('[data-view]')) button.setAttribute('aria-pressed',String(button.dataset.view === view));
     directory.hidden = view !== 'directory';
     pane.hidden = !directory.hidden;
     if (view === 'directory') { pane.replaceChildren(); return; }
+    if (view==='about') renderAbout(pane,esc,icon);
     if (view==='dashboard') showDashboard(pane);
     if (view==='revision') showRevision(pane,parts);
     if (view==='cbt') cbt.show(parts);
