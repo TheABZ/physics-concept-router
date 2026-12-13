@@ -3,8 +3,11 @@
 // A topic ID includes all its cases. Add /caseId for narrower syllabus matches.
 // Default to the first material unless the course has a separate primary folder.
 window.UnilagVault = (() => {
+  // Keep the original bookmark and local storage key for paired course codes.
+  const aliases = new Map([['phs-209','phs-229'],['phs-205','phs-225'],['phs-202','phs-222']]);
   function course(code,title,synopsis,notes,questions,matches,materials=[],driveUrl=materials[0]?.url || '') {
-    const id = code.split('/')[0].trim().toLowerCase().replace(' ','-');
+    const firstCode = code.split('/')[0].trim().toLowerCase().replace(' ','-');
+    const id = aliases.get(firstCode) || firstCode;
     const level = Number(code.match(/\d/)[0])*100;
     return {id,level,code,title,synopsis,notes,questions,matches:matches.split(' '),driveUrl,materials};
   }
@@ -12,6 +15,10 @@ window.UnilagVault = (() => {
   const phs121Material = {
     title:"PHS 121 — Waves, Optics & Modern Physics", type:'Lecture Notes',
     url:'https://drive.google.com/file/d/1lqvhMOst5TCyCvRtJCl9buWghlyzY2vP/view?usp=sharing'
+  };
+  const firstSemesterFolder = {
+    title:"200 Level First Semester Materials Folder", type:'Folder',
+    url:'https://drive.google.com/drive/folders/10GFnRlV2kKd8AHDkbRTEhQQ6Gi7BGNGT'
   };
   const courses = [
     course('PHY 101 / PHS 101','Mechanics, Properties of Matter & Momentum',
@@ -72,41 +79,80 @@ window.UnilagVault = (() => {
           url:'https://drive.google.com/drive/folders/1qRE4uSqPH4UmgZhWOsNijvWalHGP9lIb?usp=sharing'}
       ]),
 
-    course('PHS 229','Theoretical Physics I',
-      'Use scalar and vector fields, integral theorems and series to model physical systems.',
+    course('PHS 209 / PHS 229','Theoretical Physics I',
+      'Use matrices, multiple integrals and vector calculus to model physical systems.',
       'Vector operators and Fourier series','Flux integrals and harmonic coefficients',
       'vector-calculus fourier', [
-        {title:"PHS 229 Theoretical Physics I Past Questions (2021/2022)", type:'Past Questions',
-          url:'https://drive.google.com/file/d/1h-5hllQEHYBBj0PFomvk1BgbHnwJDW49/view'}
+        {title:"PHS 229 Complete Lecture Notes", type:'Lecture Notes',
+          url:'https://drive.google.com/file/d/1kpY99Rms9F3aolNwUXbDR-YyF42Sddj6/view?usp=drivesdk'},
+        {title:"Theoretical Physics (PHS 229) Notes", type:'Lecture Notes',
+          url:'https://drive.google.com/file/d/1gyj-3aLFAP7NTA1pmQo9-7T-pmK8oRLS/view?usp=drivesdk'},
+        {title:"PHS 229 Slides (Multiple Integration)", type:'Lecture Notes',
+          url:'https://drive.google.com/file/d/1fp4nl-b1dk0xgIX4137N83730QW9V9z8/view?usp=drivesdk'},
+        {title:"Matrix Theory (PHS 229)", type:'Lecture Notes',
+          url:'https://drive.google.com/file/d/1grxbhMkYxHffHmXCKUIBCXqD3g-Nx9Il/view?usp=drivesdk'},
+        {title:"PHS 229 Past Questions", type:'Past Questions',
+          url:'https://drive.google.com/file/d/1h-5hllQEHYBBj0PFomvk1BgbHnwJDW49/view?usp=drivesdk'},
+        {title:"Theoretical Physics Assignment Solutions", type:'Solutions',
+          url:'https://drive.google.com/file/d/1krITZ0N3EZaP5SXugEaZlFz8g0Oy-Ocz/view?usp=drivesdk'}
       ]),
-    course('PHS 225','Oscillations & Waves',
+    course('PHS 205 / PHS 225','Oscillations and Waves',
       'Compare free, damped and driven oscillations with normal modes of strings and air columns.',
       'Damping, resonance and standing waves','Resonant frequencies and Doppler shifts',
       'resonance standing-waves doppler/acoustic-doppler doppler/mach-cone interference/double-slit', [
-        {title:"PHS 225 Complete Lecture Note (Anonymous)", type:'Lecture Notes',
-          url:'https://drive.google.com/file/d/1kix3BoxZCLh2u7pKnDJzOZ7iHVYwdI-M/view'},
+        {title:"Anonymous PHS 225 Complete Note", type:'Lecture Notes',
+          url:'https://drive.google.com/file/d/1kix3BoxZCLh2u7pKnDJzOZ7iHVYwdI-M/view?usp=drivesdk'},
+        {title:"PHS 225 Waves Lecture Note", type:'Lecture Notes',
+          url:'https://drive.google.com/file/d/1gm-rndHBM15zqLis0npU4N1XcXHwFF6C/view?usp=drivesdk'},
+        {title:"Oscillation and Waves Notes", type:'Lecture Notes',
+          url:'https://drive.google.com/file/d/1h3JSWrkWGl1B71DpT-aikRpJAqCo8A0C/view?usp=drivesdk'},
+        {title:"Waves and Oscillations (Green Textbook)", type:'Textbook',
+          url:'https://drive.google.com/file/d/1gD_X7_flkCQM0Xu7bXtwE99Cua-TLb4T/view?usp=drivesdk'},
+        {title:"DC Pandey Waves & Thermodynamics", type:'Textbook',
+          url:'https://drive.google.com/file/d/1gpsaKW8D7Fp4fkDA0mIqQ04hRm0n95Gz/view?usp=drivesdk'},
+        {title:"PHS 225 Past Questions Compilation", type:'Past Questions',
+          url:'https://drive.google.com/file/d/1fnhLW32umgrc6680AlRSRrIDj9su-PUb/view?usp=drivesdk'},
         {title:"PHS 225 Past Questions (2021/2022)", type:'Past Questions',
-          url:'https://drive.google.com/file/d/1gX9QLzYxo6qaTyAO4Mhy6HfTL-HlAdIO/view'},
-        {title:"PHS 225 Past Question Compilation", type:'Past Questions',
-          url:'https://drive.google.com/file/d/1fnhLW32umgrc6680AlRSRrIDj9su-PUb/view'}
+          url:'https://drive.google.com/file/d/1gX9QLzYxo6qaTyAO4Mhy6HfTL-HlAdIO/view?usp=drivesdk'}
       ]),
-    course('PHS 222','Thermal Physics',
+    course('PHS 202 / PHS 222','Thermal Physics',
       'Track heat, work and entropy in gases, heat engines and systems exchanging radiation.',
       'Kinetic theory and the laws of thermodynamics','Carnot cycles and entropy changes',
       'thermodynamics kinetic-theory entropy heat-transfer blackbody', [
-        {title:"PHS 222 Thermal Physics Test & Solutions (2018/2019)", type:'Solutions',
-          url:'https://drive.google.com/file/d/1ks_pZ9Y7Pd0hvvpuOI8YpXAmaxNYOvKP/view'}
+        {title:"PHS 222 Lecture Notes (Laws of Thermodynamics)", type:'Lecture Notes',
+          url:'https://drive.google.com/file/d/1fG4saGLnvYCmBA3s2L0CAbBoduxthvty/view?usp=drivesdk'},
+        {title:"PHS 222 Handwritten Note (26/04/24)", type:'Lecture Notes',
+          url:'https://drive.google.com/file/d/1kpYp8fugNtvXGQ11L6XrwJnf-fU04Rfw/view?usp=drivesdk'},
+        {title:"PHS 222 Past Questions (2018–2022)", type:'Past Questions',
+          url:'https://drive.google.com/file/d/1g2IJ2MMzaaMtAZ6lAP78RC1fMYhJByHm/view?usp=drivesdk'},
+        {title:"PHS 202 Past Questions (2013–2017)", type:'Past Questions',
+          url:'https://drive.google.com/file/d/1gsSWI5-A4rvDrnroADhrN3nI81hNtHPz/view?usp=drivesdk'},
+        {title:"1000+ Thermodynamics MCQs & Answers", type:'MCQ Set',
+          url:'https://drive.google.com/file/d/1fHk8OMBtBYNc1Fe0_t7xb_ccetTQn_Bw/view?usp=drivesdk'},
+        {title:"Thermal Physics MCQ Practice", type:'MCQ Set',
+          url:'https://drive.google.com/file/d/1fL-od_KsVy6vieQlgUQ46HthHciCEKL8/view?usp=drivesdk'},
+        {title:"PHS 222 2018/2019 Test Solved", type:'Solutions',
+          url:'https://drive.google.com/file/d/1ks_pZ9Y7Pd0hvvpuOI8YpXAmaxNYOvKP/view?usp=drivesdk'},
+        {title:"Questions on PHS 222 by Anonymous", type:'Assignment',
+          url:'https://drive.google.com/file/d/1ktWcm3wILnL1ZV1wSpLfyP2KPwwJ1BIb/view?usp=drivesdk'},
+        {title:"PHS 222 Homework 1 Questions", type:'Assignment',
+          url:'https://drive.google.com/file/d/1gqIR56yQgMYT9844A8ayStajGNoUHqLO/view?usp=drivesdk'},
+        {title:"PHS 222 Assignment Solution", type:'Solutions',
+          url:'https://docs.google.com/document/d/1tq_OB0QGV8NsQS2i6AYg0FrJerEhvUqL7rAIqQzSxgo/edit?usp=drivesdk'},
+        {title:"PHS 222 Homework Worked Solutions", type:'Solutions',
+          url:'https://drive.google.com/file/d/1ktpAG4HHVa2XNy5QJlauwNPRxZFtGj3G/view?usp=drivesdk'}
       ]),
-    course('PHS 213','Electromagnetism & Circuit Theory',
+    course('PHS 213','Electromagnetic & Circuit Theory',
       'Apply conservation of charge and energy to DC networks, transients and AC resonance.',
       'Network laws and circuit response','Loop equations and RC time constants',
       'kirchhoff capacitance faraday resonance/electrical-resonance', [
-        {title:"PHS 213 Electromagnetism Folder", type:'Folder',
-          url:'https://drive.google.com/drive/folders/1qJtlBimHJPRoyz36Jo4rg1bDa638iVDY'},
+        firstSemesterFolder,
         {title:"PHS 213 Notes (Part 1 — DC Circuit Theory & Network Analysis)", type:'Lecture Notes',
           url:'https://drive.google.com/file/d/1vTsSZhjIO2WVKfcXuHQXIU-s1fvRiHkS/view'},
         {title:"PHS 213 Notes (Part 2 — Transient RC Circuits)", type:'Lecture Notes',
-          url:'https://drive.google.com/file/d/1sBQLbfkhy5nvDGutnHtnkLW0ekg9_ZVq/view'}
+          url:'https://drive.google.com/file/d/1sBQLbfkhy5nvDGutnHtnkLW0ekg9_ZVq/view'},
+        {title:"Year 2 1st Semester Past Questions (PHS 213 Included)", type:'Past Questions',
+          url:'https://drive.google.com/file/d/1rRHV7cNd1e-C2SAvxZYUrq8yrAIk9-90/view?usp=drivesdk'}
       ]),
     course('PHS 216 / PHS 206','Electronics IA',
       'Explain how charge carriers cross a junction and how bias changes diode current.',
@@ -123,10 +169,14 @@ window.UnilagVault = (() => {
         {title:"PHS 216 Past Questions (2017/2018)", type:'Past Questions',
           url:'https://drive.google.com/file/d/1Uvfn6UCZQT1mAdmV0yNUb2I-Hl8-2mKA/view'}
       ]),
-    course('PHS 207','Geometric & Physical Optics',
-      'Trace rays across boundaries and predict patterns where light waves overlap.',
-      'Reflection, refraction and wave optics','Critical angles and double-slit fringes',
-      'refraction interference diffraction/far-field-apertures diffraction/gratings-spectra polarization/linear-polarizers polarization/brewster-angle'),
+    course('PHS 207','Electronics',
+      'Follow charge carriers across a PN junction and compare diode current under forward and reverse bias.',
+      'PN junctions and biasing','Diode current and junction capacitance',
+      'pn-junction band-theory/effective-mass kirchhoff/loop-voltages', [
+        {title:"Basic Electronics Notes (PN Junctions & Biasing)", type:'Lecture Notes',
+          url:'https://drive.google.com/file/d/1g511ij34imjSnmM2s-EkkRfLeTqsJ2oi/view?usp=drivesdk'},
+        firstSemesterFolder
+      ]),
 
     course('PHS 331','Classical Physics II',
       'Describe constrained motion with generalized coordinates, action and phase space.',
@@ -230,7 +280,13 @@ window.UnilagVault = (() => {
       'Diode circuits and sensor response','Junction capacitance, RC filters and Hall voltage',
       'pn-junction kirchhoff resonance/electrical-resonance hall-effect/hall-coefficient capacitance/capacitor-networks')
   ];
-  const materialTypes = ['Folder','Lecture Notes','Past Questions','MCQ Set','Solutions'];
+  const materialGroups = [
+    {title:'Lecture Notes & Textbooks', icon:'book', types:['Lecture Notes','Textbook']},
+    {title:'Past Questions', icon:'paper', types:['Past Questions','MCQ Set']},
+    {title:'Assignments & Solutions', icon:'quiz', types:['Assignment','Solutions']},
+    {title:'Course Folders', icon:'drive', types:['Folder']}
+  ];
+  const materialTypes = materialGroups.flatMap(group=>group.types);
   const levels = [...new Set(courses.map(item=>item.level))];
   const byId = new Map(courses.map(item=>[item.id,item]));
 
@@ -257,7 +313,8 @@ window.UnilagVault = (() => {
   // A student link carries a Drive URL in the fragment. It never writes to storage.
   function route(path) {
     const [base,query] = path.split('?');
-    const [,id,action] = base.split('/');
+    const [,slug,action] = base.split('/');
+    const id = aliases.get(slug) || slug;
     if (levels.some(level=>id===level+'l')) return 'vault/'+id;
     if (!byId.has(id)) return 'vault';
     if (action==='concepts') return 'vault/'+id+'/concepts';
@@ -265,11 +322,11 @@ window.UnilagVault = (() => {
     return 'vault/'+id+(drive?'?drive='+encodeURIComponent(drive):'');
   }
 
-  return {courses,levels,byId,matches,driveUrl,materialTypes,route};
+  return {courses,levels,byId,matches,driveUrl,materialGroups,materialTypes,route};
 })();
 
 function createVaultView({catalog,esc,icon,topicCard,readStorage,saveStorage,canEdit,announce,copy}) {
-  const {courses,levels,byId,matches,driveUrl,materialTypes} = window.UnilagVault;
+  const {courses,levels,byId,matches,driveUrl,materialGroups,materialTypes} = window.UnilagVault;
   const key = item => 'vault.'+item.id;
   const savedLink = item => driveUrl(readStorage(key(item),''));
 
@@ -316,15 +373,23 @@ function createVaultView({catalog,esc,icon,topicCard,readStorage,saveStorage,can
   function materialList(item,extras,editable) {
     const materials = item.materials.concat(extras);
     if (!materials.length) return '';
-    const rows = materials.map(({url,title,type},index)=>{
-      const local = index-item.materials.length;
-      return '<li><a href="'+esc(url)+'"'+external+'><span class="vault-type" data-type="'+type+'">'+type+
-        '</span><span>'+esc(title)+'</span>'+icon('arrow-up-right')+'</a>'+
-        (editable && local>=0?'<button class="icon-button" type="button" data-remove-material="'+local+
-          '" aria-label="Remove '+esc(title)+'">'+icon('close')+'</button>':'')+'</li>';
-    });
-    return '<details class="vault-materials"><summary>'+icon('book')+'Course materials <span>'+
-      materials.length+'</span>'+icon('down')+'</summary><ul>'+rows.join('')+'</ul></details>';
+    const groups = item.level===200 ? materialGroups :
+      [{title:'Course materials',icon:'book',types:materialTypes}];
+    return groups.map(group=>{
+      // Keep the original index for removing curator additions after grouping.
+      const rows = [];
+      materials.forEach(({url,title,type},index)=>{
+        if (!group.types.includes(type)) return;
+        const local = index-item.materials.length;
+        rows.push('<li><a href="'+esc(url)+'"'+external+'><span class="vault-type" data-type="'+type+'">'+type+
+          '</span><span>'+esc(title)+'</span>'+icon('arrow-up-right')+'</a>'+
+          (editable && local>=0?'<button class="icon-button" type="button" data-remove-material="'+local+
+            '" aria-label="Remove '+esc(title)+'">'+icon('close')+'</button>':'')+'</li>');
+      });
+      if (!rows.length) return '';
+      return '<details class="vault-materials" data-group="'+group.icon+'"><summary>'+icon(group.icon)+
+        esc(group.title)+' <span>'+rows.length+'</span>'+icon('down')+'</summary><ul>'+rows.join('')+'</ul></details>';
+    }).join('');
   }
 
   function editor(item,saved) {
@@ -398,11 +463,16 @@ function createVaultView({catalog,esc,icon,topicCard,readStorage,saveStorage,can
       if (!canEdit()) return;
       if (!saveStorage(storageKey,value)) return announce('This browser could not save your changes.');
       const panel = card.querySelector('.vault-drive');
-      const expanded = panel.querySelector('.vault-materials[open]');
+      const previousCount = panel.querySelectorAll('[data-remove-material]').length;
+      const expanded = new Set([...panel.querySelectorAll('.vault-materials[open]')].map(list=>list.dataset.group));
       panel.innerHTML = drivePanel(byId.get(card.dataset.vaultCourse));
-      const list = panel.querySelector('.vault-materials');
-      if (list && (expanded || storageKey.endsWith('.materials'))) list.open = true;
-      panel.querySelector('summary').focus({preventScroll:true});
+      for (const list of panel.querySelectorAll('.vault-materials')) {
+        list.open = expanded.has(list.dataset.group);
+      }
+      const added = Array.isArray(value) && value.length>previousCount &&
+        panel.querySelector('[data-remove-material="'+(value.length-1)+'"]')?.closest('details');
+      if (added) added.open = true;
+      (added || panel).querySelector('summary').focus({preventScroll:true});
       announce(message);
     }
     root.addEventListener('submit',event=>{

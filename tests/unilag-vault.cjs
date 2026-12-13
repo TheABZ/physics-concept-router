@@ -5,14 +5,14 @@ global.window = {};
 for (const name of ['breakdowns','knowledge-base','unilag-vault']) require('../js/'+name+'.js');
 
 const {catalog} = window.PhysicsCatalog;
-const {levels,courses,byId,matches,route,driveUrl,materialTypes} = window.UnilagVault;
+const {levels,courses,byId,matches,route,driveUrl,materialGroups,materialTypes} = window.UnilagVault;
 assert.deepEqual(levels,[100,200,300,400]);
 assert.deepEqual(levels.map(level=>courses.filter(item=>item.level===level).length),[5,6,6,6]);
 assert.equal(byId.size,23);
 
 const counts = {
   'phy-101':6, 'phy-103':7, 'phs-121':2, 'phs-122':1, 'phs-123':1,
-  'phs-213':3, 'phs-216':5, 'phs-222':1, 'phs-225':3, 'phs-229':1,
+  'phs-207':2, 'phs-213':4, 'phs-216':5, 'phs-222':11, 'phs-225':7, 'phs-229':6,
   'phs-302':1, 'phs-331':1, 'phs-411':1, 'phs-420':17, 'phs-427':1, 'phs-429':2
 };
 const folders = {
@@ -51,7 +51,26 @@ for (const item of courses) {
     types.add(material.type);
   }
 }
-assert.equal(urls.size,53);
+assert.equal(urls.size,74);
+assert.equal(materialTypes.length,new Set(materialTypes).size);
+const secondYear = {
+  // Counts by section: reading, past questions, assignments, folders.
+  'phs-229':[4,1,1,0], 'phs-225':[5,2,0,0], 'phs-222':[2,4,5,0],
+  'phs-213':[2,1,0,1], 'phs-207':[1,0,0,1]
+};
+for (const [id,expected] of Object.entries(secondYear)) {
+  const {materials} = byId.get(id);
+  assert.deepEqual(materialGroups.map(group=>materials.filter(m=>group.types.includes(m.type)).length),expected,id);
+  assert.equal(new Set(materials.map(m=>m.url)).size,materials.length);
+}
+for (const [alias,id] of [['phs-209','phs-229'],['phs-205','phs-225'],['phs-202','phs-222']]) {
+  assert.equal(route('vault/'+alias),'vault/'+id);
+  assert.equal(route('vault/'+alias+'/concepts'),'vault/'+id+'/concepts');
+}
+for (const id of ['phs-213','phs-207']) {
+  assert.ok(byId.get(id).materials.some(m=>m.type==='Folder' &&
+    m.url==='https://drive.google.com/drive/folders/10GFnRlV2kKd8AHDkbRTEhQQ6Gi7BGNGT'));
+}
 assert.deepEqual(types,new Set(materialTypes));
 const topics = new Map(catalog.map(topic=>[topic.id,topic]));
 const covered = new Set();
@@ -73,6 +92,8 @@ for (const item of courses) {
 assert.ok(matches(byId.get('phy-101'),topics.get('momentum'),topics.get('momentum').cases[0]));
 assert.ok(matches(byId.get('phy-103'),topics.get('hydrostatics'),topics.get('hydrostatics').cases[0]));
 assert.ok(matches(byId.get('phs-121'),topics.get('refraction'),topics.get('refraction').cases[0]));
+assert.equal(byId.get('phs-207').title,'Electronics');
+assert.ok(matches(byId.get('phs-207'),topics.get('pn-junction'),topics.get('pn-junction').cases[0]));
 const diffraction = topics.get('diffraction');
 assert.equal(matches(byId.get('phs-207'),diffraction,diffraction.cases.find(s=>s.id==='bragg-x-ray-diffraction')),false);
 assert.equal(route('vault/nonexistent'),'vault');
@@ -91,4 +112,4 @@ for (const url of ['javascript:alert(1)','http://drive.google.com/open?id=a','ht
   assert.equal(driveUrl(url),'');
   assert.equal(route('vault/phs-121?drive='+encodeURIComponent(url)),'vault/phs-121');
 }
-console.log('Verified 23 UNILAG courses, 53 Drive and Docs links, '+covered.size+' linked cases, level routes and Drive URL validation.');
+console.log('Verified 23 UNILAG courses, 74 distinct Drive and Docs links, '+covered.size+' linked cases, level routes and Drive URL validation.');

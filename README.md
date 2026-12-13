@@ -25,16 +25,18 @@ The sticky workspace header links back to the concept and keeps **Pin to Study Q
 
 ## UNILAG Physics Curriculum Vault (100L–400L)
 
-The [UNILAG Vault](https://theabz.github.io/physics-concept-router/#/vault) maps **23 courses** to the Physics Concept Router. **16 courses** include **53 published materials** available from the regular site. Select **All** to expand any level, or filter by year.
+The [UNILAG Vault](https://theabz.github.io/physics-concept-router/#/vault) maps **23 courses** to the Physics Concept Router. **17 courses** include **75 published material entries** available from the regular site. Select **All** to expand any level, or filter by year.
 
 | Level | Courses with Drive materials | Courses awaiting links |
 | --- | --- | --- |
 | 100L | PHY 101 / PHS 101, PHY 103, PHS 121, PHS 122, PHS 123 | — |
-| 200L | PHS 213, PHS 216 / PHS 206, PHS 222, PHS 225, PHS 229 | PHS 207 |
+| [200L](https://theabz.github.io/physics-concept-router/#/vault/200l) | PHS 209 / PHS 229, PHS 205 / PHS 225, PHS 202 / PHS 222, PHS 213, PHS 216 / PHS 206, PHS 207 | — |
 | 300L | PHS 302 / 312, PHS 331 | PHS 307/317, PHS 310/320, PHS 313, PHS 325 |
 | 400L | PHS 411, PHS 420, PHS 427, PHS 429 | PHS 442, APH 421/PHS 425 |
 
-Open a course’s folder or main resource directly, or expand **Course materials** for individual folders, lecture notes, past questions, MCQ sets and solutions. For example, [PHY 103](https://theabz.github.io/physics-concept-router/#/vault/phy-103) includes practice sets for Modules 6 and 7. [PHS 420](https://theabz.github.io/physics-concept-router/#/vault/phs-420) includes 17 materials.
+The 200 Level cards group resources under **Lecture Notes & Textbooks**, **Past Questions**, **Assignments & Solutions** and **Course Folders**. Only sections with resources appear. The first-semester folder is shared by [PHS 213](https://theabz.github.io/physics-concept-router/#/vault/phs-213) and [PHS 207 Electronics](https://theabz.github.io/physics-concept-router/#/vault/phs-207). Materials open in a new tab.
+
+For other levels, open the main resource directly or expand **Course materials** for individual links. For example, [PHY 103](https://theabz.github.io/physics-concept-router/#/vault/phy-103) includes practice sets for Modules 6 and 7. [PHS 420](https://theabz.github.io/physics-concept-router/#/vault/phs-420) includes 17 materials.
 
 Choose **Jump to Matching Concepts in Router** for a course’s topics and sub-cases. In a workspace, select a **UNILAG Course Reference** badge to return to the card or use its Drive shortcut to open the main resource. The directory, material titles and curriculum links work offline. Opening Google Drive and Docs requires a connection and the appropriate Google sharing permissions.
 

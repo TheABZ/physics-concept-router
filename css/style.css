@@ -777,7 +777,7 @@ body:has(#ask-floating:not([hidden])) .footer { padding-bottom:85px; }
   display:flex; align-items:center; gap:8px;
 }
 .vault-materials summary { padding:10px 12px; font-size:13px; font-weight:630; background:var(--surface-2); border-radius:10px; }
-.vault-materials summary span { padding:1px 7px; background:var(--surface); border-radius:14px; font-size:12px; }
+.vault-materials summary span { flex:none; padding:1px 7px; background:var(--surface); border-radius:14px; font-size:12px; }
 .vault-materials summary svg:last-child { margin-left:auto; }
 .vault-materials[open] summary svg:last-child { transform:rotate(180deg); }
 .vault-materials summary:hover { color:var(--accent); }
@@ -791,7 +791,7 @@ body:has(#ask-floating:not([hidden])) .footer { padding-bottom:85px; }
 .vault-type[data-type="Folder"] { color:var(--muted); background:var(--surface-2); }
 .vault-type[data-type="Past Questions"] { color:var(--paper); background:var(--paper-bg); }
 .vault-type[data-type="MCQ Set"] { color:var(--video); background:var(--video-bg); }
-.vault-type[data-type="Solutions"] { color:var(--sim); background:var(--sim-bg); }
+.vault-type[data-type="Textbook"],.vault-type[data-type="Assignment"],.vault-type[data-type="Solutions"] { color:var(--sim); background:var(--sim-bg); }
 .vault-tools { font-size:12px; }
 .vault-tools > p { margin-top:6px; }
 .vault-tools .form-error { color:var(--video); }
