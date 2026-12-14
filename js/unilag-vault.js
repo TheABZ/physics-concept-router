@@ -326,6 +326,15 @@ window.UnilagVault = (() => {
 
 function createVaultView({catalog,esc,icon,topicCard,vaultLevel}) {
   const {courses,levels,byId,matches,materialGroups,materialTypes} = window.UnilagVault;
+  function sandboxLink(id) {
+    const target={
+      'phs-302':['quantum/schrodinger/infinite-square-well','Quantum well'],
+      'phs-420':['quantum/quantum-tunneling/barrier-transmission','Barrier tunneling'],
+      'phs-429':['em/maxwell/electromagnetic-waves','Waveguide modes'],
+      'phs-411':['geo/resistivity-sounding/schlumberger-geometry','VES modeling']
+    }[id];
+    return target?`<a class="button" href="#/course/${target[0]}">${target[1]} sandbox →</a>`:'';
+  }
   const external = ' target="_blank" rel="noopener noreferrer"';
 
   function badges(topic,section) {
@@ -397,6 +406,10 @@ function createVaultView({catalog,esc,icon,topicCard,vaultLevel}) {
       ${!url || groups.some(g=>!g.length)?`<a class="vault-empty" href="https://wa.me/2348131010817?text=${encodeURIComponent('I have material for '+item.code)}"${external}>Missing material? Contribute a link ↗</a>`:''}
       </div><a class="button" href="#/cbt/${item.id}">Launch course CBT mock →</a>
       <a class="button" href="#/quiz/coach/${item.id}">Quiz me on this course →</a>
+      <button class="text-button" data-challenge="${item.id}">Challenge a Friend (5-Q Quiz)</button>
+      <button class="button" data-cheat="${item.id}">Download 1-Page Formula &amp; Exam Trap Sheet</button>
+      ${['phs-123','phs-216'].includes(item.id)?'<a class="button" href="#/lab">Lab Graph &amp; Error Plotter →</a>':''}
+      ${sandboxLink(item.id)}
       <a class="vault-jump" href="#/vault/${item.id}/concepts">Jump to Matching Concepts in Router ${icon('arrow')}</a>
     </article>`;
   }

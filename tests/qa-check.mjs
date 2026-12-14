@@ -101,7 +101,7 @@ try {
     };
     await p.goto(base);
     await p.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
-    assert(await p.evaluate(async()=> (await caches.open('pcr-v2.1.0')).keys().then(keys=>
+    assert(await p.evaluate(async()=> (await caches.open('pcr-v2.2.0')).keys().then(keys=>
       ['dashboard','revision','cbt-engine','calculator','curator-admin','edits','publications','about'].every(m=>keys.some(k=>k.url.endsWith('/js/'+m+'.js'))))));
     assert.equal(await p.locator('#draft-form').count(),0);
     await click('.curator-badge');

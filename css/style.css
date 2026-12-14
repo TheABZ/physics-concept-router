@@ -1033,3 +1033,34 @@ body:has(.creator) .footer :is(.curator-links,a[href="#/about"]) { display:none;
 .coach-round .worked { margin:0; }
 .coach-round .explain { white-space:pre-line; }
 .coach-round button:focus,.coach-round h4 { scroll-margin:120px; }
+
+.folder>a { display:flex; flex-direction:column; align-items:start; flex:1; width:100%; }
+.folder .course-action { padding-bottom:9px; }
+.folder button,.folder .play-link { margin-bottom:14px; font-size:.82rem; }
+.case-sharing { margin:.6rem 0; }
+.challenge { max-width:800px; margin:auto; }
+.challenge .explain { margin:1rem 0; white-space:pre-line; }
+.vault-card [data-challenge],.vault-card .play-link { align-self:center; margin-block:.6rem; }
+.vault-card .button+.button { margin-top:.45rem; }
+
+.plot-layout,.axes { display:grid; gap:1rem; grid-template-columns:minmax(0,2fr) minmax(0,3fr); align-items:start; }
+.axes { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.axes label { display:grid; gap:6px; color:var(--muted); font-weight:600; }
+.plot-layout input,.plot-layout select { background:var(--input); border:1px solid var(--border-strong);
+  min-width:0; width:100%; padding:8px 4px; border-radius:8px; color:var(--text); }
+.plot-layout input[type=number] { appearance:textfield; }
+.plot-layout input::-webkit-inner-spin-button { appearance:none; }
+.plot-layout table { table-layout:fixed; width:100%; min-width:0; }
+.plot-layout :is(th,td) { padding:3px 1px; text-align:center; }
+.plot-layout :is(th,td):last-child { width:1.5rem; }
+.plot-layout td button { font-size:1.2rem; }
+.plot-frame { overflow:auto; max-width:100%; }
+.plot-frame.enlarged svg { min-width:960px; }
+.plot-frame>svg { display:block; width:100%; height:auto; border:1px solid var(--border); border-radius:12px; }
+.plot-output [data-point] { cursor:crosshair; }
+.plot-output [data-point]:is(:hover,:focus) circle { fill:#bd3a10; r:9px; }
+.plot-stats { display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; padding:14px; border-radius:12px; background:var(--accent-tint); }
+.plot-stats strong { display:block; font:600 .92rem/1.6 var(--mono); color:var(--accent); }
+.probe { font-size:.85rem; color:var(--muted); }
+@media(max-width:930px){.plot-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:400px){.plot-layout .sheet{padding:12px}.plot-layout input{font-size:.82rem}}

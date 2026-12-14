@@ -47,7 +47,7 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
   }
   function show(view,parts=[]) {
     cbt.leave();
-    if (view!=='about' && view!=='curator' && !navigation.querySelector('[data-view="' + view + '"]')) return;
+    if (view!=='challenge' && view!=='about' && view!=='curator' && !navigation.querySelector('[data-view="' + view + '"]')) return;
     active = view;
     for (const button of navigation.querySelectorAll('[data-view]')) button.setAttribute('aria-pressed',String(button.dataset.view === view));
     directory.hidden = view !== 'directory';
@@ -57,6 +57,8 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
     if (view==='dashboard') showDashboard(pane);
     if (view==='revision') showRevision(pane,parts);
     if (view==='cbt') cbt.show(parts);
+    if (view==='challenge') cbt.challenge(parts);
+    if (view==='lab') LabPlotter.show(pane);
     if (view==='calculator') PhysicsCalculator.show(pane);
     if (view==='curator') admin.show(pane);
     if (view === 'map') renderMap();
@@ -230,10 +232,11 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
       '<div class="actions"><a class="button primary" href="#/cbt">Start a CBT exam →</a>'+
       '<a class="button" href="#/quiz/coach">Quiz Me on UNILAG Course →</a></div>'+
       '<div class="bank-grid">'+courseIds.map(id=>
-        '<button type="button" class="course-card bank-course" data-color="'+id+'" data-practice-route="quiz/'+id+'">'+
+        '<article class="course-card folder bank-course" data-color="'+id+'"><a href="#/quiz/'+id+'">'+
         '<span class="course-icon">'+icon(id)+'</span><span class="course-art">'+PhysicsArt.tile(id)+'</span>'+
         '<strong class="course-title">'+esc(domains[id])+'</strong>'+meter(bank.courses[id])+
-        '<span class="course-action">Choose a set '+icon('arrow')+'</span></button>'
+        '<span class="course-action">Choose a set '+icon('arrow')+'</span></a>'+
+        '<button class="text-button" data-challenge="'+id+'">Challenge a Friend (5-Q Quiz)</button></article>'
       ).join('')+'</div>';
   }
   function selection(id,scope,seed) {
@@ -394,6 +397,7 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
     const data = button.dataset;
+    if (data.challenge) return;
     if (data.practiceRoute) return navigate(data.practiceRoute);
     if (data.start) return startPractice(data.start);
     const {id,list,index} = practice;

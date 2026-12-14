@@ -23,6 +23,25 @@ Use the top navigation on desktop or the bottom bar and **More** on a phone. All
 | [Smart Revision](https://theabz.github.io/physics-concept-router/#/revision) | Practice misses, including unanswered exam questions, go into a review deck. Flip cards for any of 202 physical cases to review the governing equation, SI units, limits and common trap. **Again** repeats in the session. **Hard**, **Good** and **Easy** start at 1, 3 and 7 days, then expand with previous intervals. |
 | [Physics Calculator](https://theabz.github.io/physics-concept-router/#/calculator) | Choose from 51 equations and 159 solve targets in seven branches. Select units for each known quantity. Read the rearrangement, SI conversions, substitution, intermediate calculation and standard and scientific results. Magnitude relations assume positive inputs. Use kelvin, speeds below light speed for the Lorentz factor and discrete negative hydrogen energy levels. |
 
+### Share a lesson or quiz
+
+Select **Share This Concept** in any workspace. The copied public link uses `#/concept/<conceptId>/<subcaseId>` and opens the corresponding four-level course route. It excludes profile information and curator settings.
+
+Select **Challenge a Friend (5-Q Quiz)** in the Course Library, Practice Bank, UNILAG Vault or on a CBT result. Paste the copied link into a group and choose **Play this challenge** to take it yourself. The course and seed in [a sample challenge](https://theabz.github.io/physics-concept-router/#/challenge/phs-122/lab22) select five different questions in a reproducible order on devices with the same bank. **Copy score & challenge link** lets friends compare results. No score is uploaded. Reloading starts the five questions again. A timed CBT keeps its original deadline and saved answers.
+
+### Lab Graph & Error Plotter
+
+Open [Lab Graph & Error Plotter](https://theabz.github.io/physics-concept-router/#/lab) from the navigation or **More** on a phone. Use the sample, or clear the table and enter measurements. Supply axis names with units. Select a transform for each axis to plot squares, reciprocals, square roots or natural logs. For example, plot ln y against ln x to estimate a power-law exponent. Log inputs must be positive. Enter values in consistent units.
+
+- Error bars follow first-order propagation, Δf ≈ |f′| Δx. This approximation assumes small errors away from singularities.
+- Positive transformed Δy on **every** reading enables a weighted fit with weights 1/Δy². Slope and intercept uncertainties are one-standard-error estimates assuming independent, known y errors. Otherwise the fit uses ordinary least squares with residual variance estimated from n − 2 degrees of freedom. A dash marks an undefined quantity, including R² for constant y.
+- Horizontal errors enter the error boxes. The fit itself treats x as fixed. The minimum and maximum slopes come from lines that intersect every box. The plotter reports inconsistent or unbounded boxes explicitly. These limits have a different meaning from the fit's statistical errors.
+- Tap points to inspect readings or enlarge the graph to scroll across it. Export a **3120 × 2040 PNG** or a standalone **THEABZBRAND** printable HTML summary with readings, fit and graph before leaving the tool. Table edits are temporary.
+
+### One-page course references
+
+Open the [UNILAG Vault](https://theabz.github.io/physics-concept-router/#/vault/all) and choose **Download 1-Page Formula & Exam Trap Sheet**. Each of the 23 courses compiles its own mapped sub-cases, equations, SI checks, applicability conditions and traps. Open the downloaded HTML in a modern browser. **Print / Save PDF** uses A4 portrait and measures the rendered equations to fit the sheet. KaTeX generates self-contained MathML for offline use.
+
 ### Student Sign-In & Profile Calibration
 
 Start studying immediately as a **Guest**. Select **Sign In** in the top bar to create an offline profile with your full name, academic track and optional email or matric tag. Existing progress stays in Guest. Select **Copy my Guest study progress** to start with a copy. The initials badge opens your account, where you can edit your level, switch profiles or sign out. A switch reloads the app across open tabs. Exam timers continue to run.
@@ -121,6 +140,12 @@ Open [RC transients](https://theabz.github.io/physics-concept-router/#/course/em
 - **Math** uses the catalog's LaTeX and an ASCII/Unicode normalizer for existing examples, practice questions, CBT reviews, flashcards and calculator steps. Authors can use `$...$` for inline notation or `$$...$$` for a display equation. Scroll long equations horizontally. If KaTeX is unavailable or cannot parse an expression, the original text stays readable. Downloaded HTML study sheets and CBT results use portable MathML.
 - The local copy of [KaTeX 0.19.1](vendor/katex/LICENSE) includes its JavaScript, stylesheet and 20 WOFF2 fonts. No CDN, API key or build step is required.
 
+### Upper-level sandboxes
+
+- **[Quantum well and tunneling](https://theabz.github.io/physics-concept-router/#/concept/schrodinger/infinite-square-well)** for PHS 302 and PHS 420. Vary the state and width of an infinite electron well. The adjacent transmission calculation uses the selected energy for a separate scattering experiment at a rectangular barrier of adjustable width and height. It includes below-barrier tunneling, threshold and above-barrier transmission.
+- **[Waveguide modes](https://theabz.github.io/physics-concept-router/#/concept/maxwell/electromagnetic-waves)** for PHS 429. Compare TE₁₀, TE₂₀ and TM₁₁ in an ideal 4 cm × 2 cm air-filled guide. The cross-section shows independently normalized transverse E and B patterns. The display indicates cutoff, mean axial Poynting flux direction, group velocity and phase velocity relative to c.
+- **[Schlumberger VES](https://theabz.github.io/physics-concept-router/#/concept/resistivity-sounding/schlumberger-geometry)** for applied geophysics and computational modeling. Explore H, K, A and Q resistivity sequences over a horizontal three-layer earth. The log-log curve uses a layered-earth resistivity transform and a numerical order-one Hankel filter in the small-MN limit. Move AB/2 to read the apparent resistivity. This is a forward model. Different subsurface structures can give similar curves.
+
 ## UNILAG exam coach
 
 Open [Quiz Me on UNILAG Course](https://theabz.github.io/physics-concept-router/#/quiz/coach) from the Practice Bank, dashboard, a Vault course or **AI Study** in a lesson. A direct course link selects that syllabus. Otherwise your level and the open lesson guide the suggested course. You can change it anytime.
@@ -208,7 +233,7 @@ To publish a portrait, sign in as the owner, name the JPEG file `gabriel.jpg`, [
 
 ## Offline study
 
-Visit once over HTTPS (or local development on localhost) and wait for **Offline ready** in the footer. The service worker stores the app, including the UNILAG Vault, all 67 concepts, 202 sub-cases, the prompt engine, the offline Physics Study Assistant, student profiles, KaTeX, the Physics Sandbox, the exam coach, 122 built-in simulations and 1,100 questions with worked solutions. HTML, JavaScript and CSS load from the network first and fall back to the saved copies when offline. New workers take control once the updated assets are cached. Reload an already open tab to display the latest page. External references and live searches still need a connection.
+Visit once over HTTPS (or local development on localhost) and wait for **Offline ready** in the footer. The service worker stores the app, including the UNILAG Vault, all 67 concepts, 202 sub-cases, the prompt engine, the offline Physics Study Assistant, student profiles, KaTeX, the Physics Sandbox, lab plotter, formula sheet generator, challenges and exam coach, 122 built-in simulations and 1,100 questions with worked solutions. HTML, JavaScript and CSS load from the network first and fall back to the saved copies when offline. New workers take control once the updated assets are cached. Reload an already open tab to display the latest page. External references and live searches still need a connection.
 
 Use **Download Offline Sheet** on a case or in the Study Queue to save self-contained HTML. Open the saved file in any browser and use its print dialog to print or save as PDF. The packet includes equations, intuition, applicability limits, worked steps, pitfalls, and reference links.
 
@@ -220,5 +245,5 @@ Use **Download Offline Sheet** on a case or in the Study Queue to save self-cont
 
 - `index.html`, `css/style.css` and `css/companion.css` provide the responsive shell. `js/main.js` handles hash routes and `js/views.js` coordinates practice, formulas, map and companion views.
 - `js/auth.js` handles local profiles, transfers and optional Google sign-in. `js/dashboard.js` stores activity and review dates. `js/cbt-engine.js`, `js/revision.js` and `js/calculator.js` run locally. `js/curator-admin.js` stages local patches and `js/publications.js` validates published changes.
-- `sw.js` precaches the modules, styles, fonts, icons and catalog under `pcr-v2.1.0`. It takes control after a successful install and updates HTML, JS and CSS network-first. Serve over HTTPS or localhost.
-- Run `node tests/qa-check.mjs` at the repository root with Node, Playwright and Chromium available. Optionally set `CHROMIUM` to a browser executable. These are test tools only. The suite starts an ephemeral loopback server and checks syntax, bank integrity, equation solver round trips, representative physical values, Drive mappings, YouTube destinations, responsive tabs, CBT, downloads, drafts, student profile isolation, JSON and Sync Key restores, level calibration KaTeX output, circuit response, all sandbox controls, coach feedback and offline operation in both themes at 1440, 390 and 320 pixels. Structural validation and numerical checks do not replace an independent subject review of every worked solution.
+- `sw.js` precaches the modules including `js/lab-plotter.js` and `js/cheatsheet-generator.js`, styles, fonts, icons and catalog under `pcr-v2.2.0`. It takes control after a successful install and updates HTML, JS and CSS network-first. Serve over HTTPS or localhost.
+- Run `node tests/qa-check.mjs` at the repository root with Node, Playwright and Chromium available. Optionally set `CHROMIUM` to a browser executable. These are test tools only. The suite starts an ephemeral loopback server and checks syntax, bank integrity, equation solver round trips, representative physical values, Drive mappings, YouTube destinations, responsive tabs, CBT, downloads, drafts, student profile isolation, JSON and Sync Key restores, level calibration, KaTeX output, circuit response, all sandbox controls, challenge replay, regression and PNG export, one-page PDF output for every Vault course, coach feedback and offline operation in both themes at 1440, 390 and 320 pixels. Structural validation and numerical checks do not replace an independent subject review of every worked solution.

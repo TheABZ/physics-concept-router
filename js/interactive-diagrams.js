@@ -14,8 +14,10 @@ window.PhysicsDiagrams=(()=>{
   const curve=fn=>Array.from({length:161},(_,i)=>(i?'L':'M')+fn(i/160).map(x=>x.toFixed(2)).join(' ')).join('');
   const fmt=x=>Number(x.toPrecision(3));
   const title={circuit:'Circuit bench',incline:'Forces on an incline',waves:'Standing waves',
-    lens:'Thin-lens rays',well:'Quantum well',field:'Electric & magnetic fields',derive:'Derivation map'};
+    lens:'Thin-lens rays',well:'Quantum well & tunneling',waveguide:'Waveguide modes',ves:'Schlumberger VES',field:'Electric & magnetic fields',derive:'Derivation map'};
   function suggested(topic,section) {
+    if (section.id==='electromagnetic-waves') return 'waveguide';
+    if (section.id==='schlumberger-geometry') return 'ves';
     if (section.id==='electrical-resonance' || ['kirchhoff','capacitance','pn-junction','faraday','hall-effect'].includes(topic.id)) return 'circuit';
     if (['magnetism','maxwell','electrostatics'].includes(topic.id)) return 'field';
     if (['newton','work-energy'].includes(topic.id)) return 'incline';
@@ -120,22 +122,17 @@ window.PhysicsDiagrams=(()=>{
         'The plane pushes back with N = mg cos θ. Only the parallel component accelerates the block.']};
   }
 
-  function vibration({n,length},step,quantum) {
-    const y=quantum?174:155,scale=82;
+  function vibration({n,length},step) {
+    const y=155,scale=82;
     const mode=u=>sin(n*PI*u);
     const graph=a=>curve(u=>[40+400*u,y-a*scale*mode(u)]);
     const nodes=Array.from({length:n+1},(_,i)=>dot(40+400*i/n,y,5,step===1?gold:ink)).join('');
     const diagram=line(40,y,440,y,ink,'4 5')+path('M40 55V278M440 55V278',step===0?gold:ink,'stroke-width="5"')+
-      text(40,310,'0')+text(440,310,'L')+text(36,32,quantum?'ψₙ':'y',blue)+text(240,32,'n = '+n)+
-      (quantum?text(424,32,'|ψₙ|²',mint)+path(curve(u=>[40+400*u,y-111*mode(u)**2]),step===3?gold:mint):
-        [1,-1].map(a=>path(graph(a),mint,'stroke-dasharray="5 6"')).join(''))+nodes;
-    const values=quantum?['Width '+length+' nm','Eₙ = '+fmt(.37603*n*n/(length*length))+' eV',n-1+' inner nodes']:
-      ['λ = '+fmt(2*length/n)+' m','f = '+fmt(n*20/(2*length))+' Hz','v = 20 m/s'];
-    return {diagram,height:330,frame:x=>[path(graph(quantum?1:cos(2*PI*x)),step===2?gold:blue,'stroke-width="4"'),values],
-      animate:!quantum,steps:quantum?['For an electron in an infinite well the wavefunction vanishes at both walls.',
-        'Count the internal nodes. The nth stationary state has n − 1 of them.',
-        'The signed wavefunction follows sin(nπx/L). Curves use separate peak scales.',
-        'Probability density is the squared magnitude. Doubling the width quarters the energy at fixed n.']:
+      text(40,310,'0')+text(440,310,'L')+text(36,32,'y',blue)+text(240,32,'n = '+n)+
+      [1,-1].map(a=>path(graph(a),mint,'stroke-dasharray="5 6"')).join('')+nodes;
+    const values=['λ = '+fmt(2*length/n)+' m','f = '+fmt(n*20/(2*length))+' Hz','v = 20 m/s'];
+    return {diagram,height:330,frame:x=>[path(graph(cos(2*PI*x)),step===2?gold:blue,'stroke-width="4"'),values],
+      steps:
         ['Both ends are fixed. Their displacement stays zero throughout a cycle.',
          'The string fits n half wavelengths. Neighbouring nodes are λ/2 apart.',
          'Compare both extremes. Adjacent loops oscillate in opposite directions. Playback shows one slowed cycle.',
@@ -180,11 +177,144 @@ window.PhysicsDiagrams=(()=>{
         'Double the probe radius. The electric field falls by four, while the magnetic field halves.']};
   }
 
+  // Electron at the selected box energy, incident on a separate rectangular
+  // barrier. Match ψ and dψ/dx at both edges, including the E = V0 limit.
+  function transmission(E,V,width) {
+    const k=width*sqrt(abs(V-E)/.03809982); // ħ²/(2mₑ) in eV nm²
+    const ratio=k<1e-6?1:(V>E?Math.sinh(k):sin(k))/k;
+    return 1/(1+V*V*width*width*ratio*ratio/(4*E*.03809982));
+  }
+  function well({n,length,barrier,width},step) {
+    const E=.37603*n*n/length**2,T=transmission(E,barrier,width);
+    const mode=x=>sin(n*PI*x);
+    const levels=Array.from({length:5},(_,i)=>{
+      const j=i+1,y=211-j*j*6,c=j===n?gold:ink;
+      return line(304,y,360,y,c)+text(465,y+5,fmt(.37603*j*j/length**2),c,'end');
+    }).join('');
+    const top=277-42*barrier/Math.max(E,barrier);
+    const energy=277-42*E/Math.max(E,barrier),end=164+width*66;
+    const diagram=text(32,31,'ψₙ',blue,'start')+text(160,31,'|ψₙ|²',mint)+text(390,31,'Energy (eV)')+
+      path('M30 53V215H279V53',step===0?gold:ink)+line(30,136,279,136,ink,'4 5')+
+      path(curve(x=>[30+249*x,136-68*mode(x)]),step===1?gold:blue)+
+      path(curve(x=>[30+249*x,136-80*mode(x)**2]),step===2?gold:mint)+levels+
+      path(`M30 277H164V${top}H${end}V277H451`,step===3?gold:ink)+
+      line(30,energy,451,energy,blue,'6 4')+arrow(40,energy,118,energy,blue)+
+      text(68,308,'Eₙ',blue)+text(210,308,'V₀')+text(392,308,'T = '+fmt(T),gold);
+    return {diagram,height:328,values:['Eₙ = '+fmt(E)+' eV',n-1+' inner nodes','T = '+fmt(T*100)+'%'],
+      steps:['Above, an electron in an infinite well has five displayed energy levels. Eₙ scales as n²/L².',
+        'The wavefunction vanishes at both walls. Count the n − 1 interior zeros as you raise n.',
+        'The green curve is probability density. Each curve uses its own peak scale. The horizontal axis spans the well width.',
+        'Below, a separate electron with energy Eₙ meets a finite rectangular barrier. For Eₙ < V₀, increasing barrier width suppresses transmission.']};
+  }
+
+  // Air-filled perfectly conducting guide, a = 4 cm, b = 2 cm. For TE,
+  // E_t ∝ z × ∇H_z. For TM, E_t ∝ ∇E_z. B_t follows z × E_t.
+  function waveguide({mode,frequency},step) {
+    const tm=mode==='TM11',m=mode==='TE20'?2:1,n=tm?1:0;
+    const fc=.299792458/2*Math.hypot(m/.04,n/.02);
+    const propagates=frequency>fc,factor=sqrt(Math.max(0,1-(fc/frequency)**2));
+    let diagram=text(240,29,mode+'   ·   '+(propagates?'propagating':'below cutoff'),step===0?gold:ink)+
+      path('M42 52H438V250H42Z',ink,'stroke-width="4"');
+    for (let i=0;i<10;i++) for (let j=0;j<5;j++) {
+      const x=42+39.6*(i+.5),y=250-39.6*(j+.5);
+      const u=m*PI*(i+.5)/10,v=n*PI*(j+.5)/5;
+      const ex=tm?cos(u)*sin(v)/2:0,ey=tm?sin(u)*cos(v):sin(u);
+      const field=(a,b,color,offset)=>{
+        if (Math.hypot(a,b)<.025) return '';
+        return arrow(x+offset-15*a,y+15*b,x+offset+15*a,y-15*b,color);
+      };
+      diagram+=field(ex,ey,step===1?gold:blue,-3)+field(-ey,ex,step===2?gold:mint,3);
+    }
+    diagram+=text(65,284,'E ⟂',blue)+text(150,284,'B ⟂',mint)+
+      text(315,284,propagates?'⟨S⟩ out of page':'⟨Sᶻ⟩ = 0',gold)+
+      line(50,319,430,319,ink)+dot(50+380*fc/16,319,7,gold)+dot(50+380*frequency/16,319,6,blue)+
+      text(36,350,'0')+text(240,350,'f  /  cutoff',ink)+text(428,350,'16 GHz');
+    return {diagram,height:368,values:['Cutoff '+fmt(fc)+' GHz',propagates?'Group '+fmt(factor)+' c':'Evanescent',
+      propagates?'Phase '+fmt(1/factor)+' c':'No axial power'],
+      steps:['A 4 cm × 2 cm air-filled rectangular guide passes this mode only above cutoff. Move the blue frequency dot past the gold marker.',
+        'The transverse electric pattern has no component along the metal walls at the boundary. TE₂₀ reverses direction across the centre.',
+        'Magnetic arrows are transverse and perpendicular to the electric pattern. Each pattern is normalized independently. Longitudinal fields are omitted.',
+        'Above cutoff, E × B carries power out of the page and $v_g v_p = c^2$. Below cutoff the transverse fields are in quadrature and average axial power vanishes.']};
+  }
+
+  // Schlumberger small-MN limit: ρa(r) = ∫ t J₁(t) T(t/r) dt.
+  // Log-grid quadrature: DFT of the Mellin kernel 2^(1+iw) Γ((3+iw)/2)
+  // / Γ((1−iw)/2) tapered by exp(−(w/19)^16), N=2048, Δlog(t)=0.12.
+  // Keep lags −90..90 and normalize their sum for the uniform half-space.
+  const weights=[
+    1.06431943344e-14,-2.0051636854e-14,3.43906963361e-14,-4.29997478485e-14,5.25684618059e-14,-4.02341489944e-14,
+    1.82456862835e-14,4.90546341789e-14,-1.19242877591e-13,2.52699580582e-13,-3.36738715692e-13,4.59712859178e-13,
+    -3.82020902987e-13,3.07566741493e-13,2.1909270952e-13,-6.86446427014e-13,1.85219983094e-12,-2.43968579952e-12,
+    3.78446461884e-12,-3.10497404784e-12,3.16731015175e-12,1.38218405531e-12,-4.02665202638e-12,1.43889095896e-11,
+    -1.72622706288e-11,3.04986589257e-11,-2.15124125668e-11,2.72423908959e-11,1.61497615951e-11,-2.57142044746e-11,
+    1.21172361853e-10,-1.17363018881e-10,2.45497872185e-10,-1.16577443265e-10,2.11919675639e-10,2.36684660275e-10,
+    -1.77323854721e-10,1.09310234216e-09,-7.09873773101e-10,1.97748974278e-09,-1.98307179211e-10,1.54947820045e-09,
+    3.29326595041e-09,-1.07268084377e-09,1.01910532521e-08,-2.65438896725e-09,1.58469329418e-08,7.35608212703e-09,
+    1.15422322644e-08,4.15096007838e-08,-5.1886026294e-10,9.4685365721e-08,2.04068992314e-08,1.2748562267e-07,
+    1.59750164144e-07,1.07805519214e-07,4.75097807613e-07,1.56887437664e-07,8.62300550392e-07,7.01022970695e-07,
+    1.10127939409e-06,2.30537918439e-06,1.47373493307e-06,4.9957077355e-06,3.84483513372e-06,7.92886881315e-06,
+    1.17552084343e-05,1.16852974059e-05,2.76864287428e-05,2.4209748946e-05,5.00428072048e-05,6.47030044588e-05,
+    8.12173847855e-05,0.00015430437044,0.000157114819563,0.000299524622107,0.000377370921298,0.000522212558609,
+    0.000877937051552,0.0010023022131,0.00175578512178,0.00225534939325,0.00319984150668,0.00505386435087,
+    0.00617974254068,0.01010065907,0.0133198726729,0.0186656106691,0.0284507780653,0.0357083323359,
+    0.0547871225327,0.0727514394339,0.0970703030327,0.141558829935,0.170870113866,0.236962065889,
+    0.294176680481,0.328099324148,0.410501449792,0.350173529314,0.278025939341,0.108991830256,
+    -0.400633283912,-0.706942995373,-1.19187478017,-1.33068902178,-0.0360473722634,1.03056708105,
+    2.33620287526,1.77700750413,-3.57864859123,-2.80079905676,4.13773462252,1.04258617959,
+    -3.40550367301,1.15511958112,1.29542490825,-1.56488453598,0.484637089418,0.468821981015,
+    -0.684167719828,0.365057737374,0.0411859039123,-0.249403923869,0.226857145032,-0.0886147541005,
+    -0.0387561118612,0.0923334445498,-0.0766084821171,0.0296494533783,0.0118967293074,-0.0304092973482,
+    0.0271426501905,-0.0129982594029,-0.000960607156817,0.0086461601647,-0.00942641171346,0.00593949486429,
+    -0.00147818106253,-0.00170496678254,0.00287245802875,-0.0024260086611,0.00123389416804,-7.62363269511e-05,
+    -0.000621913277298,0.000796576574128,-0.000608266200196,0.00028160995759,6.5233540741e-06,-0.000170517760032,
+    0.000206364684691,-0.000156820464969,7.55665714137e-05,-3.67604984778e-06,-3.89117694675e-05,5.07869545973e-05,
+    -4.1320074822e-05,2.27666840006e-05,-4.96168464446e-06,-6.80269442828e-06,1.14635736777e-05,-1.06500327186e-05,
+    6.97656859092e-06,-2.79139174881e-06,-4.29993024294e-07,2.148602914e-06,-2.50979149951e-06,1.99624433606e-06,
+    -1.13510042844e-06,3.23193449965e-07,2.30815619158e-07,-4.83246484123e-07,4.94722983471e-07,-3.66697284137e-07,
+    1.94792539131e-07,-4.47148134601e-08,-5.26456090686e-08,9.4235470228e-08,-9.33121171649e-08,6.86238296087e-08,
+    -3.69517826445e-08
+  ].map((weight,i)=>[weight,exp((i-90)*.12)]);
+  function apparent(r,{r1,r2,r3,h1,h2}) {
+    let sum=0;
+    for (const [weight,t] of weights) {
+      const a=Math.tanh(h2*t/r),b=Math.tanh(h1*t/r);
+      const lower=r2*(r3+r2*a)/(r2+r3*a);
+      sum+=weight*r1*(lower+r1*b)/(r1+lower*b);
+    }
+    return sum;
+  }
+  const soundings={H:[120,15,350],K:[30,450,20],A:[20,100,500],Q:[500,100,20]};
+  function ves(p,step) {
+    const {r1,r2,r3,spacing}=p;
+    const type=r1===r2 || r2===r3?'Merged layers':(r1<r2?(r2<r3?'A':'K'):(r2<r3?'H':'Q'))+' curve';
+    const X=r=>64+378*Math.log10(2*r)/3,Y=r=>260-208*Math.log10(r)/4;
+    const value=apparent(spacing,p);
+    let diagram=text(34,27,'ρₐ (Ω m)',blue,'start')+text(438,27,type,gold,'end');
+    for (const r of [1,10,100,1000,10000]) {
+      diagram+=line(64,Y(r),442,Y(r),ink,'2 8')+text(59,Y(r)+6,r===10000?'10⁴':r,ink,'end');
+    }
+    for (const r of [.5,5,50,500]) diagram+=line(X(r),52,X(r),260,ink,'2 8')+text(X(r),285,r);
+    diagram+=path(curve(u=>[64+378*u,Y(apparent(.5*1000**u,p))]),blue,'stroke-width="4"')+
+      line(X(spacing),260,X(spacing),Y(value),mint)+dot(X(spacing),Y(value),7,gold)+
+      text(250,312,'AB/2 (m) · log scale')+
+      [r1,r2,r3].map((v,i)=>text(82+158*i,350,'ρ'+(i+1)+' = '+v,step===i?gold:ink)).join('');
+    return {diagram,height:370,values:['AB/2 = '+spacing+' m','ρₐ = '+fmt(value)+' Ω m',type],
+      steps:['Assume three horizontal isotropic layers and a small potential-electrode spacing MN compared with AB. Small spacings sample mostly layer 1.',
+        'Increase h₁ to shift the first transition toward larger spacings. A conductive middle layer produces an H curve when both neighbours are more resistive.',
+        'At large spacing the curve tends toward the bottom half-space resistivity. Thin intermediate layers may be hard to resolve.',
+        'A rises, Q falls, H has a conductive middle and K a resistive middle. The letters describe layer ordering. A sounding rarely determines a unique structure.']};
+  }
+
+
   const controls={
     circuit:[['V','Supply',1,18,9,'V'],['R','Resistance',5,100,15,'Ω'],['C','Capacitance',25,400,100,'μF',5],['L','Inductance',5,100,40,'mH']],
     incline:[['angle','Slope',0,55,27,'°'],['mass','Mass',1,6,3,'kg']],
     waves:[['n','Harmonic',1,5,2,''],['length','Length',1,10,4,'m']],
-    well:[['n','State',1,5,1,''],['length','Width',1,10,2,'nm']],
+    well:[['n','State',1,5,1,''],['length','Well width',1,10,2,'nm',.1],
+      ['barrier','Barrier height',0,10,1,'eV',.05],['width','Barrier width',.1,2,.5,'nm',.05]],
+    waveguide:[['frequency','Frequency',.1,16,9,'GHz',.1]],
+    ves:[['spacing','AB/2',.5,500,5,'m',.5],['r1','ρ₁',10,1000,120,'Ω m'],['r2','ρ₂',10,1000,15,'Ω m'],
+      ['r3','ρ₃',10,1000,350,'Ω m'],['h1','h₁',1,30,2,'m'],['h2','h₂',1,100,12,'m']],
     field:[['charge','Charge',-5,5,2,'nC'],['current','Current',-10,10,4,'A'],['radius','Probe radius',5,20,13,'cm']],
     lens:[['u','Object distance',5,60,30,'cm'],['f','Focal length',5,20,12,'cm']],
     derive:[]
@@ -247,7 +377,7 @@ window.PhysicsDiagrams=(()=>{
       return {diagram,height:220,steps:[steps[0],steps[1],steps[2],steps[3]+'  '+steps[4]],values:[]};
     }
     function update() {
-      scene=({circuit,field,lens,incline,derive,waves:()=>vibration(params,step,false),well:()=>vibration(params,step,true)})[model](params,step);
+      scene=({circuit,field,lens,incline,derive,waves:vibration,well,waveguide,ves})[model](params,step);
       screen.innerHTML=`<svg role="img" aria-label="${title[model]}" viewBox="0 0 480 ${scene.height}" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6">${scene.diagram}<g></g></svg>`;
       find('.lab-play').hidden=!scene.frame || scene.animate===false;
       find('.lab-guide b').textContent='Step '+(step+1)+' / 4';
@@ -274,7 +404,9 @@ window.PhysicsDiagrams=(()=>{
       model=select.value;
       step=0;
       params={mode:section.id==='electrical-resonance'?'RLC':'RC',on:true};
-      inputs.innerHTML=(model==='circuit'?`<div class="lab-bar"><select aria-label="Circuit type">
+      inputs.innerHTML=(model==='waveguide'?'<label>Waveguide mode<select aria-label="Waveguide mode"><option>TE10</option><option>TE20</option><option>TM11</option></select></label>':
+        model==='ves'?'<div class="lab-bar" aria-label="Sounding presets">'+Object.keys(soundings).map(k=>`<button class="button" data-sounding="${k}">${k}</button>`).join('')+'</div>':
+        model==='circuit'?`<div class="lab-bar"><select aria-label="Circuit type">
         ${['DC','RC','RL','RLC'].map(m=>'<option>'+m+'</option>').join('')}</select>
         <button class="button" data-power aria-pressed="true">Supply on</button></div>`:'')+
         controls[model].map(([id,name,min,max,value,unit,increment=1])=>{
@@ -282,6 +414,20 @@ window.PhysicsDiagrams=(()=>{
           return `<label><span>${name} <b>${value} ${unit}</b></span><input data-param="${id}" aria-label="${name}" type="range"
             min="${min}" max="${max}" step="${increment}" value="${value}"></label>`;
         }).join('')+(model==='derive'?'<div><small>ACTIVE SUB-CASE</small><h4>'+esc(section.short)+'</h4>'+PhysicsMath.display(section.equation)+'</div>':'');
+      if (model==='waveguide') {
+        const mode=inputs.querySelector('select');
+        params.mode=mode.value;
+        mode.onchange=()=>{params.mode=mode.value;update();};
+      }
+      for (const button of inputs.querySelectorAll('[data-sounding]')) {
+        button.onclick=()=>{
+          soundings[button.dataset.sounding].forEach((value,i)=>{
+            const input=find('[data-param=r'+(i+1)+']');
+            input.value=value;
+            input.dispatchEvent(new Event('input',{bubbles:true}));
+          });
+        };
+      }
       if (model==='circuit') {
         const mode=inputs.querySelector('select'),power=find('[data-power]');
         mode.value=params.mode;
@@ -313,5 +459,5 @@ window.PhysicsDiagrams=(()=>{
     select.onchange=setup;
     setup();
   }
-  return {mount,response};
+  return {mount,response,apparent,transmission};
 })();

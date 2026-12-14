@@ -86,7 +86,7 @@ function createCBT() {
       }));
       const duration=Number(fields.get('duration'))*60000;
       const now=Date.now();
-      exam={title:select.selectedOptions[0].textContent,rows,index:0,penalty:Number(fields.get('penalty')),
+      exam={scope:select.value,title:select.selectedOptions[0].textContent,rows,index:0,penalty:Number(fields.get('penalty')),
         start:now,end:duration?now+duration:null,stamp:now};
       save();
       navigate('cbt/resume');
@@ -204,6 +204,7 @@ function createCBT() {
     pane.innerHTML=toolHeading('EXAM REVIEW','Your result','Unanswered questions earn zero. Review the worked solutions below.')+
       slip+`<div class="actions"><button class="button primary" id="slip">Download result sheet</button>
       <button class="button" id="deck-send" ${missed.length?'':'disabled'}>Send missed questions to revision deck</button>
+      <button class="button" data-challenge="${esc(exam.scope || UnilagVault.courses.find(c=>exam.title.startsWith(c.code))?.id || 'mixed')}">Challenge a Friend (5-Q Quiz)</button>
       <a class="button" href="#/cbt">New exam</a></div><section class="sheet review">${review(false)}</section>`;
     $('#slip').onclick=()=>download('<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>THEABZBRAND · CBT Result</title><style>body{font:16px/1.6 system-ui;max-width:750px;margin:2rem auto;padding:1rem;overflow-wrap:anywhere}h2,.eyebrow{color:#174ead}details{break-inside:avoid;border-top:1px solid #bbb;padding:1rem 0}.explain{white-space:pre-line}@media print{button{display:none}}</style><button onclick="print()">Print / Save PDF</button>'+
       slip+review(true).replaceAll('<details >','<details open>').replaceAll('href="#/', 'href="https://theabz.github.io/physics-concept-router/#/')+'</html>','THEABZBRAND-CBT.html','text/html;charset=utf-8');
@@ -221,5 +222,57 @@ function createCBT() {
     } else if (exam?.finished && ['results','resume'].includes(scope)) results();
     else lobby(scope);
   }
-  return {pending,show,leave,pool};
+  // A challenge never modifies the saved mock or depends on profile ordering.
+  function challenge([scope,seed]) {
+    scope=scope?.replace(/^(phs|aph|phy)(?:-|%20)?(\d{3})$/i,(_,prefix,number)=>prefix.toLowerCase()+'-'+number);
+    const course=UnilagVault.byId.get(scope);
+    const title=course?.code || (Object.hasOwn(domains,scope) && domains[scope]) ||
+      (['mixed','UTME',...UnilagVault.levels.map(l=>l+'L')].includes(scope) && scope);
+    const items=scope==='UTME'?study.questions.filter(q=>q.difficulty==='Foundational'):pool(scope).slice();
+    if (!title || !seed || !/^[a-z0-9]{1,10}$/.test(seed) || items.length<5) {
+      pane.innerHTML='<p class="sheet">This challenge is unavailable. <a href="#/vault">Choose a course →</a></p>';
+      return;
+    }
+    let random=parseInt(seed,36)>>>0;
+    items.sort((a,b)=>a.id===b.id?0:a.id<b.id?-1:1);
+    for (let i=0;i<5;i++) {
+      random=(Math.imul(1664525,random)+1013904223)>>>0;
+      const j=i+Math.floor(random/4294967296*(items.length-i));
+      [items[i],items[j]]=[items[j],items[i]];
+    }
+    const questions=items.slice(0,5), route='challenge/'+scope+'/'+seed;
+    let index=0,score=0;
+    pane.innerHTML=toolHeading('FRIEND CHALLENGE',title+' · 5 questions','Challenge '+seed+' · Compare scores by sharing your result.')+
+      '<article class="sheet challenge"></article>';
+    const card=pane.querySelector('.challenge');
+    function draw() {
+      const q=questions[index];
+      if (!q) {
+        card.innerHTML=`<h3 tabindex="-1">Score · ${score} / 5</h3>
+          <div class="actions"><button class="button primary" data-score>Copy score &amp; challenge link</button>
+          <button class="button" data-challenge="${scope}">Challenge a Friend (5-Q Quiz)</button></div>`;
+        card.querySelector('[data-score]').onclick=()=>shareLink(route,`${title} · I scored ${score}/5. Can you beat it?\n`);
+      } else {
+        card.innerHTML=`<p class="eyebrow">QUESTION ${index+1} / 5 · ${esc(q.id)}</p>
+          <h3 tabindex="-1">${PhysicsMath.inline(q.prompt)}</h3><div class="answer-list">
+          ${q.options.map((v,i)=>`<button class="quiz-option" data-pick="${i}"><b>${'ABCD'[i]}</b><span>${PhysicsMath.inline(v)}</span></button>`).join('')}
+          </div><div role="status"></div>`;
+        const buttons=card.querySelectorAll('[data-pick]');
+        buttons.forEach((button,i)=>button.onclick=()=>{
+          const right=i===q.answerIndex;
+          if (right) score++;
+          buttons.forEach(b=>b.disabled=true);
+          buttons[q.answerIndex].classList.add('correct');
+          if (!right) button.classList.add('incorrect');
+          card.querySelector('[role=status]').innerHTML=`<h4>${right?'Correct':'Correct answer · '+'ABCD'[q.answerIndex]}</h4>
+            <p class="explain">${PhysicsMath.inline(q.solution)}</p>
+            <button class="button primary" data-advance>${index===4?'Show score':'Next question →'}</button>`;
+          card.querySelector('[data-advance]').onclick=()=>{index++;draw();};
+        });
+      }
+      if (index) card.querySelector('h3').focus();
+    }
+    draw();
+  }
+  return {pending,show,leave,pool,challenge};
 }

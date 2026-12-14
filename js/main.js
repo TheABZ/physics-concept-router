@@ -245,7 +245,7 @@ function casePath(topic,section) {
 function resolveRoute(path) {
   const [view,id,slug,caseId] = path.split('/');
   if (view === 'vault') return UnilagVault.route(path);
-  if (view === 'case') {
+  if (view === 'case' || view === 'concept') {
     const entry = caseIndex.get(id+'/'+slug);
     if (entry) return casePath(entry.topic,entry.section);
   }
@@ -262,7 +262,7 @@ function navigate(route) {
   if (location.hash !== hash) history.pushState(null,'',hash);
   showRoute();
 }
-const toolViews=['vault','map','formulas','quiz','cbt','dashboard','revision','calculator','curator','about'];
+const toolViews=['vault','map','formulas','quiz','cbt','dashboard','revision','calculator','lab','challenge','curator','about'];
 const study=createStudyLog();
 const cbt=createCBT();
 const admin=createCurator();
@@ -336,7 +336,7 @@ function showRoute({initial = false} = {}) {
     domain:view === 'course' ? id : 'all', topic:topic || null, index,
     compare:false, query:'', lookup:'', tab:'physics', question:''
   });
-  const title = (view==='about' && 'About & Creator') || $('#view-switcher [data-view="'+view+'"]')?.textContent.trim() ||
+  const title = (view==='challenge' && 'Friend challenge') || (view==='about' && 'About & Creator') || $('#view-switcher [data-view="'+view+'"]')?.textContent.trim() ||
     (view==='curator'?'Curator Mode':topic?.cases[index]?.title || topic?.name || domains[id]);
   document.title = title ? title+' — Physics Concept Router' : siteTitle;
   openMenu(false);
@@ -442,8 +442,9 @@ function courseInfo(id) {
 }
 function library() {
   return '<div class="course-grid">' + [...courses.keys()].map(id =>
-    '<a href="#/course/'+id+'" class="course-card" data-course="' + id + '" data-color="' + id + '">' +
-    courseInfo(id) + '<span class="course-action">Open Course Folder ' + icon('arrow') + '</span></a>'
+    '<article class="course-card folder" data-color="'+id+'"><a href="#/course/'+id+'" data-course="'+id+'">' +
+    courseInfo(id) + '<span class="course-action">Open Course Folder ' + icon('arrow') + '</span></a>'+
+    '<button class="text-button" data-challenge="'+id+'">Challenge a Friend (5-Q Quiz)</button></article>'
   ).join('') + '</div>';
 }
 function breadcrumb(section) {
@@ -733,6 +734,7 @@ function renderConcept() {
     lessonActions(video,section.title)+'<section class="lab" id="sandbox" aria-label="Interactive physics sandbox"></section>'+workedExample(section)+'<p class="exam-trap"><strong>Common exam trap</strong> '+esc(section.trap)+'</p></article>';
   return breadcrumb(section)+'<article class="case-page"><h2 class="case-title" tabindex="-1">'+esc(section.title)+'</h2>'+
     (section.note?'<aside class="sheet explain"><b>Study note</b><p>'+esc(section.note)+'</p></aside>':'')+
+    '<div class="case-sharing"><button class="button" data-share-case="'+caseKey(topic,section)+'">Share This Concept</button></div>'+
     vault.badges(topic,section)+
     '<div role="tablist" aria-label="Study tools">'+tabs+'</div>'+
     studyPanel('physics',physics)+studyPanel('resources',resourcesPanel(topic,section,resources))+
@@ -1031,6 +1033,12 @@ $('#download-queue').addEventListener('click',() => {
   download(queueExport(),'physics-study-pack.' + extension,format === 'HTML' ? 'text/html;charset=utf-8' : 'text/plain;charset=utf-8');
 });
 
+const publicRoot='https://theabz.github.io/physics-concept-router/#/';
+async function shareLink(route,prefix='') {
+  const value=prefix+publicRoot+route;
+  if (await copy(value,false)) announce('Link copied — ready to paste in WhatsApp!');
+  else prompt('Copy this link',value);
+}
 function download(content,filename,type) {
   const href = URL.createObjectURL(new Blob([content],{type}));
   const link = document.createElement('a');
@@ -1043,6 +1051,21 @@ document.addEventListener('click',event => {
   const button = event.target.closest('button');
   if (!button) return;
   const data = button.dataset;
+  if (data.shareCase) shareLink('concept/'+data.shareCase);
+  if (data.challenge) {
+    const seed=crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
+    const route='challenge/'+data.challenge+'/'+seed;
+    shareLink(route);
+    let link=button.nextElementSibling;
+    if (!link?.classList.contains('play-link')) {
+      link=document.createElement('a');
+      link.className='text-button play-link';
+      link.textContent='Play this challenge →';
+      button.after(link);
+    }
+    link.href='#/'+route;
+  }
+  if (data.cheat) downloadCourseSheet(UnilagVault.byId.get(data.cheat));
   if (data.sandbox!==undefined) {
     selectStudyTab('physics');
     $('#sandbox select').focus({preventScroll:true});

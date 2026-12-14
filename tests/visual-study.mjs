@@ -9,7 +9,7 @@ export async function checkVisualStudy(page,check) {
     input.dispatchEvent(new Event('input',{bubbles:true}));
   },value);
   assert(await page.evaluate(async()=>{
-    const urls=(await (await caches.open('pcr-v2.1.0')).keys()).map(r=>r.url);
+    const urls=(await (await caches.open('pcr-v2.2.0')).keys()).map(r=>r.url);
     return !navigator.onLine && urls.filter(s=>s.includes('KaTeX_')).length===20 &&
       ['js/math-render.js','js/interactive-diagrams.js','vendor/katex/katex.min.js','vendor/katex/katex.min.css']
         .every(name=>urls.some(url=>url.endsWith(name)));

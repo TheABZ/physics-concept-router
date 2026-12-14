@@ -3,8 +3,9 @@
 // Bump the version here and in index.html when precached files change.
 const scope = new URL(self.registration.scope);
 const legacyPrefix = 'physics-router:' + scope.pathname + ':';
-const cacheName = 'pcr-v2.1.0';
+const cacheName = 'pcr-v2.2.0';
 const assetNames = [
+  'js/lab-plotter.js', 'js/cheatsheet-generator.js',
   'js/math-render.js', 'js/interactive-diagrams.js', 'vendor/katex/katex.min.css', 'vendor/katex/katex.min.js',
   ...['AMS-Regular','Caligraphic-Bold','Caligraphic-Regular','Fraktur-Bold','Fraktur-Regular','Main-Bold','Main-BoldItalic','Main-Italic','Main-Regular','Math-BoldItalic','Math-Italic','SansSerif-Bold','SansSerif-Italic','SansSerif-Regular','Script-Regular','Size1-Regular','Size2-Regular','Size3-Regular','Size4-Regular','Typewriter-Regular'].map(name=>'vendor/katex/fonts/KaTeX_'+name+'.woff2'),
   'css/companion.css', 'js/auth.js', 'js/dashboard.js', 'js/revision.js', 'js/cbt-engine.js', 'js/calculator.js', 'js/curator-admin.js',
