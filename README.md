@@ -23,11 +23,31 @@ Use the top navigation on desktop or the bottom bar and **More** on a phone. All
 | [Smart Revision](https://theabz.github.io/physics-concept-router/#/revision) | Practice misses, including unanswered exam questions, go into a review deck. Flip cards for any of 202 physical cases to review the governing equation, SI units, limits and common trap. **Again** repeats in the session. **Hard**, **Good** and **Easy** start at 1, 3 and 7 days, then expand with previous intervals. |
 | [Physics Calculator](https://theabz.github.io/physics-concept-router/#/calculator) | Choose from 51 equations and 159 solve targets in seven branches. Select units for each known quantity. Read the rearrangement, SI conversions, substitution, intermediate calculation and standard and scientific results. Magnitude relations assume positive inputs. Use kelvin, speeds below light speed for the Lorentz factor and discrete negative hydrogen energy levels. |
 
+### Student Sign-In & Profile Calibration
+
+Start studying immediately as a **Guest**. Select **Sign In** in the top bar to create an offline profile with your full name, academic track and optional email or matric tag. Existing progress stays in Guest. Select **Copy my Guest study progress** to start with a copy. The initials badge opens your account, where you can edit your level, switch profiles or sign out. A switch reloads the app across open tabs. Exam timers continue to run.
+
+- **100L–400L** uses the UNILAG curriculum for suggested concepts, daily questions and weak-topic drill order. Vault and CBT start on your level. Choose **All Levels** to browse everything. Direct course links still open their specific course.
+- **JAMB / UTME** prioritizes foundational exam practice. **Educator / Researcher** suggests advanced topics across branches. All tracks retain the full library.
+- **Local privacy** — Profiles separate progress in this browser. Anyone with access to the same browser can switch profiles and read their data. Leave the optional tag blank on shared devices. Sign Out returns to Guest. **Reset Local Data** asks for confirmation and deletes only the selected student profile and its study records. Display preferences and local curator drafts stay separate. Student sign-in grants no publishing access.
+
+#### Moving between devices
+
+1. Open your account and choose **Download profile (.json)** or **Copy Sync Key**. The key encodes the same backup as text. Use the file for large histories.
+2. On the other device open **Sign In → Restore / Transfer Profile**, or choose Restore in your account. Select the JSON file or paste your key and choose **Restore from Sync Key**. Each restore creates a separate local profile. Edits on different devices do not synchronize automatically.
+3. Keep backups private. Both formats are unencrypted and contain your name, level, optional tag, streak days, mastery, daily answers, last lesson, Practice Bank history and flags, CBT score history and latest attempt, revision schedule and Study Queue. They exclude Google credentials, curator drafts and device settings. CBT reviews use the destination device’s installed question bank. Use the latest app on both devices.
+
+#### Optional Google sign-in
+
+The default deployment needs no backend, account, API key or subscription. Without configuration or while offline, **Continue with Google** explains how to use the local form. To enable the optional online popup, enable Google as a provider in Firebase Authentication, authorize the hosting domain (e.g. `theabz.github.io`) and set `window.PCR_FIREBASE_CONFIG` to the Firebase web app’s public configuration before loading `js/auth.js`. Use the default `PROJECT_ID.firebaseapp.com` auth domain. Never publish private keys or service account credentials.
+
+Only a click on the configured Google button loads the Firebase web SDK. The popup supplies a name and email for confirmation and associates a Google user ID with the local profile. The Firebase session uses memory and signs out after the popup. Progress remains in local storage. Use the backup controls to move it to another device.
+
 ### Taking a mock exam
 
 The simulator uses the local practice questions. These are independent study exercises, not official UNILAG or JAMB results. **A–D** answer, **N** and **P** move, **F** toggles review. The palette distinguishes answered, flagged, visited and unvisited questions. One correct answer earns one point, a blank earns zero and a wrong answer costs 0, 0.25 or 1 point. Scores can be negative.
 
-The countdown continues when you leave. A closed browser processes timeouts on the next visit. Per-question times track time in the visible exam workspace. Use a single tab for an exam. The latest attempt and its option order survive a reload. Download the branded HTML result before starting another exam. Open it offline and use Print to save a PDF. It includes a topic breakdown, times and worked answers. Send missed questions to revision to bring them due immediately.
+The countdown continues when you leave. A closed browser processes timeouts on the next visit. Per-question times track time in the visible exam workspace. Use a single tab for an exam. The latest attempt and its option order survive a reload. The CBT lobby keeps a score history. Download the detailed branded HTML result before starting another exam. A signed-in student’s name and level appear on the sheet. Open it offline and use Print to save a PDF. It includes a topic breakdown, times and worked answers. Send missed questions to revision to bring them due immediately.
 
 The dashboard counts practice attempts, daily challenges and all submitted mock items, including blanks. Existing practice history is read on first use. Resetting a practice course clears that course’s practice history. Lifetime dashboard counts and revision schedules are separate.
 
@@ -184,6 +204,6 @@ Use **Download Offline Sheet** on a case or in the Study Queue to save self-cont
 ## Architecture and verification
 
 - `index.html`, `css/style.css` and `css/companion.css` provide the responsive shell. `js/main.js` handles hash routes and `js/views.js` coordinates practice, formulas, map and companion views.
-- `js/dashboard.js` stores activity and review dates. `js/cbt-engine.js`, `js/revision.js` and `js/calculator.js` run locally. `js/curator-admin.js` stages local patches and `js/publications.js` validates published changes.
-- `sw.js` precaches the modules, styles, fonts, icons and catalog under `pcr-v2.0.2`. It takes control after a successful install and updates HTML, JS and CSS network-first. Serve over HTTPS or localhost.
-- Run `node tests/qa-check.mjs` at the repository root with Node, Playwright and Chromium available. Optionally set `CHROMIUM` to a browser executable. These are test tools only. The suite starts an ephemeral loopback server and checks syntax, bank integrity, equation solver round trips, representative physical values, Drive mappings, YouTube destinations, responsive tabs, CBT, downloads, drafts, progress and offline operation at 1440, 390 and 320 pixels. Structural validation and numerical checks do not replace an independent subject review of every worked solution.
+- `js/auth.js` handles local profiles, transfers and optional Google sign-in. `js/dashboard.js` stores activity and review dates. `js/cbt-engine.js`, `js/revision.js` and `js/calculator.js` run locally. `js/curator-admin.js` stages local patches and `js/publications.js` validates published changes.
+- `sw.js` precaches the modules, styles, fonts, icons and catalog under `pcr-v2.1.0`. It takes control after a successful install and updates HTML, JS and CSS network-first. Serve over HTTPS or localhost.
+- Run `node tests/qa-check.mjs` at the repository root with Node, Playwright and Chromium available. Optionally set `CHROMIUM` to a browser executable. These are test tools only. The suite starts an ephemeral loopback server and checks syntax, bank integrity, equation solver round trips, representative physical values, Drive mappings, YouTube destinations, responsive tabs, CBT, downloads, drafts, student profile isolation, JSON and Sync Key restores, level calibration and offline operation at 1440, 390 and 320 pixels. Structural validation and numerical checks do not replace an independent subject review of every worked solution.

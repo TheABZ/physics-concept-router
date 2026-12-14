@@ -1,3 +1,4 @@
+import {checkProfiles} from './student-profiles.mjs';
 // Run from the repository root with Node and Playwright installed for testing only.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -77,6 +78,7 @@ const base=`http://127.0.0.1:${server.address().port}/physics-concept-router/`;
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM || (existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});
 try {
   for (const width of [1440,390,320]) {
+    for (const theme of ['light','dark']) await checkProfiles(browser,base,width,theme);
     const context=await browser.newContext({viewport:{width,height:820}});
     const p=await context.newPage();
     p.setDefaultTimeout(5000);
@@ -99,7 +101,7 @@ try {
     };
     await p.goto(base);
     await p.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
-    assert(await p.evaluate(async()=> (await caches.open('pcr-v2.0.2')).keys().then(keys=>
+    assert(await p.evaluate(async()=> (await caches.open('pcr-v2.1.0')).keys().then(keys=>
       ['dashboard','revision','cbt-engine','calculator','curator-admin','edits','publications','about'].every(m=>keys.some(k=>k.url.endsWith('/js/'+m+'.js'))))));
     assert.equal(await p.locator('#draft-form').count(),0);
     await click('.curator-badge');

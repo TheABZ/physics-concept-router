@@ -315,7 +315,7 @@ window.UnilagVault = (() => {
     const [base] = path.split('?');
     const [,slug,action] = base.split('/');
     const id = aliases.get(slug) || slug;
-    if (levels.some(level=>id===level+'l')) return 'vault/'+id;
+    if (id==='all' || levels.some(level=>id===level+'l')) return 'vault/'+id;
     if (!byId.has(id)) return 'vault';
     if (action==='concepts') return 'vault/'+id+'/concepts';
     return 'vault/'+id;
@@ -324,7 +324,7 @@ window.UnilagVault = (() => {
   return {courses,levels,byId,matches,driveUrl,materialGroups,materialTypes,route};
 })();
 
-function createVaultView({catalog,esc,icon,topicCard}) {
+function createVaultView({catalog,esc,icon,topicCard,vaultLevel}) {
   const {courses,levels,byId,matches,materialGroups,materialTypes} = window.UnilagVault;
   const external = ' target="_blank" rel="noopener noreferrer"';
 
@@ -404,9 +404,9 @@ function createVaultView({catalog,esc,icon,topicCard}) {
   function show(pane,[id,action]) {
     const selected=byId.get(id);
     if (action==='concepts') { pane.innerHTML=concepts(selected); return; }
-    const filter=selected?.level || levels.find(level=>id===level+'l');
+    const filter=selected?.level || (id ? levels.find(level=>id===level+'l') : vaultLevel);
     const people=[...new Set(courses.flatMap(c=>metadata(c).people))];
-    const filters=[0,...levels].map(level=>`<a href="#/vault${level?'/'+level+'l':''}" ${level===(filter||0)?'aria-current="page"':''}>${level?level+'L':'All'}</a>`).join('');
+    const filters=[0,...levels].map(level=>`<a href="#/vault${level?'/'+level+'l':vaultLevel?'/all':''}" ${level===(filter||0)?'aria-current="page"':''}>${level?level+'L':'All Levels'}</a>`).join('');
     pane.innerHTML=`<div class="vault"><header class="vault-head"><div><p class="eyebrow">${icon('vault')} UNIVERSITY OF LAGOS</p>
       <h2 tabindex="-1">UNILAG Vault 2.0 <span>(100L–400L)</span></h2></div>
       <nav aria-label="Filter by level">${filters}</nav></header>

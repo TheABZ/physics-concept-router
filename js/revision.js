@@ -7,7 +7,7 @@ function showRevision(pane,[mode]) {
   const formulas=[...caseIndex.keys()].filter(due);
   const mistakes=Object.keys(deck).filter(k=>study.bank.has(k) && due(k));
   const options=[['mistakes','Missed questions',mistakes],['formulas','Formula cards',formulas],
-    ['weak','Weak topics',study.questions.filter(q=>weak.has(q.conceptId)).map(q=>q.id)]];
+    ['weak','Weak topics',study.ranked.filter(q=>weak.has(q.conceptId)).map(q=>q.id)]];
   const [active,,cards]=options.find(([id])=>mode===id) || options[0];
   let flipped=false;
   function renderCard() {

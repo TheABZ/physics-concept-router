@@ -3,6 +3,7 @@
 const {catalog, domains, summaries, levels, regimeNames, openstaxDownloads, mitNotes, resolveVideoLessonUrl, animationUrl, youtubeUrl} = window.PhysicsCatalog;
 const $ = selector => document.querySelector(selector);
 const icons = {
+  account:'<circle cx="12" cy="7.5" r="4"/><path d="M4 21v-1a8 7 0 0 1 16 0v1"/>',
   exam:'<rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m8 14 3 3 5-6"/>',
   dashboard:'<path d="M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z"/>',
   calculator:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h1m3 0h.2m3 0h.2M8 15h1m3 0h.2m3 0h.2M8 19h1m3 0h.2m3 0h.2"/>',
@@ -61,12 +62,14 @@ const safeUrl = value => {
     return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : '';
   } catch { return ''; }
 };
+const student=createStudentProfiles();
 function readStorage(key, fallback) {
-  try { return JSON.parse(localStorage.getItem('physics-router.' + key)) ?? fallback; }
+  try { return JSON.parse(localStorage.getItem(student.storageKey(key))) ?? fallback; }
   catch { return fallback; }
 }
 function saveStorage(key, value) {
-  try { localStorage.setItem('physics-router.' + key, JSON.stringify(value)); return true; }
+  if (!student.canSave()) return false;
+  try { localStorage.setItem(student.storageKey(key), JSON.stringify(value)); return true; }
   catch { return false; }
 }
 
@@ -74,7 +77,7 @@ const search = $('#search');
 const searchForm = $('#search-form');
 const suggestions = $('#suggestions');
 const workspace = $('#workspace');
-const vault = createVaultView({catalog,esc,icon,topicCard});
+const vault = createVaultView({catalog,esc,icon,topicCard,vaultLevel:student.vaultLevel});
 const views = createPhysicsViews({vault,catalog,domains,regimeNames,esc,normalize:normalizeText,copy,openCase:openViewCase,icon,
   navigate,updateQueue,isPinned:key=>state.queue.includes(key),readStorage,saveStorage,announce});
 function curatorMarkup() {
@@ -263,6 +266,7 @@ const toolViews=['vault','map','formulas','quiz','cbt','dashboard','revision','c
 const study=createStudyLog();
 const cbt=createCBT();
 const admin=createCurator();
+student.mount();
 const menu=$('#menu');
 function openMenu(open) {
   document.body.classList.toggle('menu-open',open);

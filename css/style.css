@@ -907,3 +907,52 @@ body:has(.creator) .footer :is(.curator-links,a[href="#/about"]) { display:none;
   .creator-kicker .brand-icon { width:46px; height:46px; }
   .creator-connect a { padding:1rem; gap:.4rem .6rem; }
 }
+
+/* Student identity sits beside the site title on small screens. */
+#account {
+  order:2; border-radius:99px; padding:4px 13px; gap:8px;
+  color:var(--accent-ink); background:var(--accent); border-color:var(--accent);
+  min-height:40px; font-weight:650;
+}
+#account:hover { filter:brightness(1.09); }
+#account.signed { padding-left:5px; color:var(--text); background:var(--surface); border-color:var(--border-strong); }
+.avatar {
+  display:inline-grid; place-items:center; flex:none; width:30px; height:30px;
+  border-radius:50%; background:var(--accent-tint); color:var(--accent); font-weight:720; font-size:.78rem;
+}
+#account b { max-width:9rem; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+#account small { color:var(--accent); }
+.topbar-inner .header-actions { margin-left:auto; }
+#account-dialog { width:min(460px,calc(100% - 24px)); border-radius:20px; overflow-wrap:anywhere; }
+#account-dialog .dialog-head { align-items:center; padding:16px 22px; }
+#account-dialog h2 { font:680 1.35rem/1.25 var(--sans); letter-spacing:-.04em; }
+#account-dialog .dialog-content { padding:20px 22px; overscroll-behavior:contain; }
+#account-panel,#account-dialog .profile-form,.profile-list { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
+#account-dialog .profile-form { grid-template-columns:minmax(0,1fr); }
+#account-dialog .button { min-height:44px; min-width:0; white-space:normal; padding:9px 12px; line-height:1.35; }
+#account-panel p { color:var(--muted); font-size:.83rem; line-height:1.5; }
+#account-panel .text-button { justify-self:center; }
+#account-panel .profile-row { justify-content:flex-start; gap:10px; text-align:left; }
+#account-panel .profile-row small { margin-left:auto; color:var(--accent); }
+#account-panel .profile-list { gap:8px; }
+#account-panel .avatar { width:36px; height:36px; }
+#account-panel .divider { border-top:1px solid var(--border); padding-top:14px; }
+#account-panel textarea { width:100%; resize:vertical; background:var(--input); color:var(--text); border:1px solid var(--border-strong); border-radius:10px; padding:10px; }
+#account-dialog #account-status:not(:empty) { margin-top:14px; background:var(--accent-tint); color:var(--text); padding:12px; border-radius:10px; }
+#account-dialog .reset { color:var(--video); }
+#account-panel label input[type=file] { width:100%; min-width:0; }
+#account-panel .profile-form input { min-width:0; }
+#account-panel .profile-form label.check { font-weight:500; }
+#account-panel .profile-form label.check input { flex:none; }
+#account-panel .google-g { font-size:1.1rem; font-weight:800; color:var(--accent); }
+.tool-head .greeting { color:var(--accent); overflow-wrap:anywhere; font-weight:600; }
+.recommended a { display:flex; align-items:center; justify-content:space-between; gap:10px; border-top:1px solid var(--border); padding-top:10px; font-weight:600; }
+@media(max-width:740px) {
+  .topbar .topbar-inner { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+  .topbar-inner .header-actions { grid-column:1/-1; order:3; margin:0; justify-content:space-between; }
+  .topbar .topbar-inner .brand { max-width:100%; }
+  .topbar-inner #account { font-size:.8rem; min-height:38px; gap:5px; padding-right:9px; }
+  #account b { max-width:19vw; }
+  .topbar-inner .header-actions .queue-button>span:nth-child(2),.topbar-inner .header-actions .queue-button svg { display:inline-flex; }
+  #account-dialog .dialog-content { padding:16px; }
+}

@@ -56,8 +56,19 @@ function createStudyLog() {
     data.migrated=true;
     save();
   }
-  const weak=()=>catalog.filter(t=>data.scores[t.id]?.right/data.scores[t.id]?.total<.65);
-  return {data,bank,questions,save,visit,queue,record,streak,weak,day};
+  const level=student.profile?.level;
+  const focus=student.vaultLevel
+    ? UnilagVault.courses.filter(c=>c.level===student.vaultLevel).flatMap(c=>c.matches)
+    : level==='UTME' ? ['newton','work-energy','momentum','hydrostatics','standing-waves','refraction','electrostatics','kirchhoff','heat-transfer','photoelectric']
+    : level==='Educator' ? ['vector-calculus','hamiltonian','maxwell','schrodinger','ode-solvers','chaos'] : [];
+  const topics=[...new Set(focus.map(k=>k.split('/')[0]))].map(id=>byId.get(id)).filter(Boolean);
+  const aligned=q=>focus.includes(q.conceptId) || focus.includes(q.conceptId+'/'+q.subCaseId);
+  const preferred=questions.filter(q=>aligned(q) && (level!=='UTME' || q.difficulty==='Foundational'));
+  const priority=new Set(preferred.map(q=>q.id));
+  const ranked=preferred.length ? [...preferred,...questions.filter(q=>!priority.has(q.id))] : questions;
+  const weak=()=>catalog.filter(t=>data.scores[t.id]?.right/data.scores[t.id]?.total<.65)
+    .sort((a,b)=>Number(topics.includes(b))-Number(topics.includes(a)));
+  return {data,bank,questions,topics,preferred,ranked,save,visit,queue,record,streak,weak,day};
 }
 
 function toolHeading(kicker,title,subtitle) {
@@ -79,11 +90,15 @@ function showDashboard(pane) {
     for (const key of ['total','right']) { group[key]+=score[key]; totals[key]+=score[key]; }
   }
   const current=studyDay();
-  const q=questions[Math.floor(Date.parse(current)/86400000)%questions.length];
   const done=data.daily[current];
+  const daily=study.preferred.length && (!done || done.id) ? study.preferred : questions;
+  const q=study.bank.get(done?.id) || daily[Math.floor(Date.parse(current)/86400000)%daily.length];
+  const profile=student.profile;
+  const recommended=[...study.topics].sort((a,b)=>Number(data.topics.includes(a.id))-Number(data.topics.includes(b.id))).slice(0,3);
+  const welcome=profile ? `<span class="greeting">Welcome, ${esc(profile.name)} · ${profile.level}</span>` : 'Saved on this device · All study sessions';
   const last=data.last;
   const due=Object.values(data.deck).filter(item=>item.due<=current).length;
-  pane.innerHTML=toolHeading('YOUR PROGRESS','My Dashboard','Saved on this device · All study sessions')+
+  pane.innerHTML=toolHeading('YOUR PROGRESS','My Dashboard',welcome)+
     `<div class="metric-grid">${[[study.streak(),'Day streak'],[data.topics.length,'Concepts explored'],
       [totals.total,'Questions attempted'],[totals.total?Math.round(totals.right/totals.total*100)+'%':'—','Overall accuracy']]
       .map(([n,label])=>`<div class="sheet"><strong>${n}</strong>${label}</div>`).join('')}</div>
@@ -92,6 +107,9 @@ function showDashboard(pane) {
       ${cbt.pending()?'<a class="button primary" href="#/cbt/resume">Resume unfinished exam</a>':''}
       <a class="button" href="#/${esc(last?.path || 'courses')}">${last?'Continue lesson':'Course Library'} →</a>
       <a class="button" href="#/revision">Revision · ${due} due</a></div></section>
+      ${profile?`<section class="sheet recommended"><h3>Recommended for ${profile.level}</h3>
+        ${recommended.map(t=>`<a href="#/course/${t.domain}/${t.id}">${esc(t.name)} ${icon('arrow')}</a>`).join('')}
+      </section>`:''}
       <section class="sheet"><p class="eyebrow">DAILY PHYSICS CHALLENGE · ${current}</p>
       <h3>Question of the Day</h3><p>${esc(q.prompt)}</p>
       <div class="answer-list">${q.options.map((option,i)=>`<button class="quiz-option ${done && q.answerIndex===i?'correct':done?.choice===i?'incorrect':''}" data-daily="${i}" ${done?'disabled':''}>
@@ -99,7 +117,7 @@ function showDashboard(pane) {
       ${done?`<p class="explain">${done.choice===q.answerIndex?'Correct!':'Answer '+ 'ABCD'[q.answerIndex]} · ${esc(q.solution)}</p>`:''}</section></div>
       <div class="stacked"><section class="sheet"><h3>Weak areas <small>Below 65%</small></h3>
         ${weak.map(t=>`<div class="weak">${row(t.name,data.scores[t.id])}
-        <a class="text-button" href="#/quiz/${t.domain}/${t.id}/${questions.find(q=>q.conceptId===t.id).number}">Practice ${esc(t.name)} →</a>
+        <a class="text-button" href="#/quiz/${t.domain}/${t.id}/${study.ranked.find(q=>q.conceptId===t.id).number}">Practice ${esc(t.name)} →</a>
         ${t.prerequisites.length?'<p>Review first · '+t.prerequisites.map(k=>`<a href="#/course/${byId.get(k).domain}/${k}">${esc(byId.get(k).name)}</a>`).join(', ')+'</p>':''}</div>`).join('')}
         ${weak.length?'<a class="button primary" href="#/revision/weak">Drill Weak Topics Now →</a>':
         '<p>No weak topics recorded. Try a <a class="text-button" href="#/quiz">practice set</a> to measure your progress.</p>'}</section>
@@ -108,7 +126,7 @@ function showDashboard(pane) {
   pane.querySelectorAll('[data-daily]').forEach(button=>button.onclick=()=>{
     if (data.daily[current]) return;
     const choice=Number(button.dataset.daily);
-    data.daily[current]={choice};
+    data.daily[current]={choice,id:q.id};
     study.record(q,choice===q.answerIndex);
     showDashboard(pane);
   });

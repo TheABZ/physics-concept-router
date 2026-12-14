@@ -3,6 +3,13 @@
 function createCBT() {
   const key='cbt.v2';
   let exam=readStorage(key,null);
+  const history=readStorage('results.v1',[]);
+  function rememberResult() {
+    if (!exam?.finished || history.some(r=>r.finished===exam.finished)) return;
+    const score=exam.rows.reduce((sum,row)=>sum+(row.choice===null?0:outcome(row)==='Correct'?1:-exam.penalty),0);
+    history.unshift({title:exam.title,finished:exam.finished,total:exam.rows.length,score});
+    if (!saveStorage('results.v1',history)) announce('Result history could not be saved. Download your result sheet.');
+  }
   let visible=false;
   const pane=$('#alternate-view');
   const pending=()=>Boolean(exam && !exam.finished);
@@ -23,6 +30,7 @@ function createCBT() {
   const pool=scope=>{
     const {courses,matches}=UnilagVault;
     if (scope==='mixed') return study.questions;
+    if (scope==='UTME') return study.preferred;
     const group=courses.filter(c=>c.id===scope || c.level+'L'===scope);
     return study.questions.filter(q=>{
       if (!group.length) return q.courseId===scope;
@@ -31,10 +39,13 @@ function createCBT() {
     });
   };
   function lobby(scope) {
+    const utme=student.profile?.level==='UTME';
+    scope ||= student.vaultLevel ? student.vaultLevel+'L' : utme?'UTME':'mixed';
     const choices=entries=>entries.map(([id,label])=>`<option value="${id}">${esc(label)}</option>`).join('');
     pane.innerHTML=toolHeading('EXAM SIMULATOR','CBT Exam','Choose a timed mock or work at your own pace. Answers stay hidden until you submit.')+
       `<div class="two-up"><form class="sheet tool-form" id="exam-setup">
         <label class="wide">Course or level<select id="exam-scope" name="scope"><option value="mixed">Mixed Mock</option>
+        ${utme?'<option value="UTME">JAMB / UTME · Foundational</option>':''}
         <optgroup label="Course folders">${choices(Object.keys(PhysicsQuestionBank.courses).map(k=>[k,domains[k]]))}</optgroup>
         <optgroup label="UNILAG levels">${choices(UnilagVault.levels.map(n=>[n+'L',n+' Level']))}</optgroup>
         <optgroup label="UNILAG courses">${choices(UnilagVault.courses.map(c=>[c.id,c.code+' · '+c.title]))}</optgroup></select></label>
@@ -46,6 +57,8 @@ function createCBT() {
       </form><aside class="stacked">${exam?`<section class="sheet spotlight"><p class="eyebrow">${pending()?'IN PROGRESS':'LAST RESULT'}</p>
         <h3>${esc(exam.title)}</h3><p>${pending()?'Starting a new exam replaces your unfinished attempt.':'Download your result before beginning another exam.'}</p>
         <a class="button" href="#/cbt/${pending()?'resume':'results'}">${pending()?'Resume exam':'View results'}</a></section>`:''}
+        ${history.length?`<section class="sheet"><details id="result-history"><summary>CBT score history (${history.length})</summary>
+          ${history.map(r=>`<p>${esc(r.title)} · ${new Date(r.finished).toLocaleDateString()}<br><b>${r.score} / ${r.total}</b></p>`).join('')}</details></section>`:''}
         <section class="sheet"><h3>Before you start</h3><p>Correct +1 · Unanswered 0. The timer keeps running if you leave. Progress saves on this device.</p>
         <p><kbd>A–D</kbd> Choose an answer<br><kbd>N / P</kbd> Next or previous<br><kbd>F</kbd> Flag for review</p></section></aside></div>`;
     const form=$('#exam-setup');
@@ -80,6 +93,7 @@ function createCBT() {
     };
   }
   const outcome=row=>row.choice===null?'Blank':row.order[row.choice]===row.q.answerIndex?'Correct':'Wrong';
+  rememberResult(); // Include the most recent result from before profiles were added.
   function account() {
     if (!pending()) return;
     const now=Math.min(Date.now(),exam.end || Infinity);
@@ -93,6 +107,7 @@ function createCBT() {
     for (const row of exam.rows) study.record(row.q,outcome(row)==='Correct',studyDay(),true);
     study.save();
     save();
+    rememberResult();
     if (visible) navigate('cbt/results');
     else announce('Time is up. Your CBT result is ready.');
   }
@@ -176,7 +191,9 @@ function createCBT() {
         <b>Correct · ${esc(q.options[q.answerIndex])}</b><p class="explain">${esc(q.solution)}</p>
         <a class="text-button" href="#/${q.route}">Review lesson →</a></details>`;
     }).join('');
-    const slip=`<article class="sheet result"><p class="eyebrow">THEABZBRAND · CBT RESULT SHEET</p><h2>${esc(title)}</h2>
+    const candidate=student.profile;
+    const slip=`<article class="sheet result"><p class="eyebrow">THEABZBRAND · CBT RESULT SHEET</p>
+      ${candidate?`<p><strong>${esc(candidate.name)}</strong> · ${candidate.level}</p>`:''}<h2>${esc(title)}</h2>
       <p>${new Date(finished).toLocaleString()} · ${clock(finished-start)} elapsed · ${penalty?'−'+penalty:'No penalty'} per wrong answer</p>
       <h3>${score} / ${rows.length} · ${(100*score/rows.length).toFixed(1)}%</h3>
       <p>${correct} correct · ${wrong} wrong · ${missed.length-wrong} unanswered</p>
