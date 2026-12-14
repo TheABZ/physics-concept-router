@@ -396,6 +396,7 @@ function createVaultView({catalog,esc,icon,topicCard,vaultLevel}) {
         ${recent(m)?'<small class="recent">Recently Added</small>':''}</span>${icon('arrow-up-right')}</a></li>`).join('')}</ul>`).join('')}
       ${!url || groups.some(g=>!g.length)?`<a class="vault-empty" href="https://wa.me/2348131010817?text=${encodeURIComponent('I have material for '+item.code)}"${external}>Missing material? Contribute a link ↗</a>`:''}
       </div><a class="button" href="#/cbt/${item.id}">Launch course CBT mock →</a>
+      <a class="button" href="#/quiz/coach/${item.id}">Quiz me on this course →</a>
       <a class="vault-jump" href="#/vault/${item.id}/concepts">Jump to Matching Concepts in Router ${icon('arrow')}</a>
     </article>`;
   }

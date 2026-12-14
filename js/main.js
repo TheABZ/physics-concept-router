@@ -481,7 +481,7 @@ function topicCases(topic) {
     icon('compare')+' Quick Compare Table</button></div>'+(state.compare ? compareTable(topic) : '')+
     '<h3 class="topics-heading">Choose a sub-case</h3><div class="case-options">'+topic.cases.map((option,index) =>
       '<article class="case-option panel"><a class="case-button" data-case="'+index+'" href="#/'+casePath(topic,option)+'">'+
-      '<h4><kbd>'+(index+1)+'</kbd>'+esc(option.title)+'</h4><p class="equation">'+esc(option.equation)+'</p>'+
+      '<h4><kbd>'+(index+1)+'</kbd>'+esc(option.title)+'</h4><p class="equation">'+PhysicsMath.display(option.equation)+'</p>'+
       '<p>'+esc(option.condition)+'</p><span>Open Sub-Case Workspace '+icon('arrow')+'</span></a>'+
       '<button type="button" class="icon-button case-sheet-icon" data-case-sheet="'+index+
       '" title="Download Offline Study Sheet" aria-label="Download Offline Study Sheet for '+esc(option.title)+
@@ -490,7 +490,7 @@ function topicCases(topic) {
 function compareTable(topic) {
   return '<div class="comparison" tabindex="0" role="region" aria-label="Case comparison"><table><caption>Compare ' + esc(topic.name) + ' cases</caption><thead><tr><th scope="col">Case</th><th scope="col">Key equation</th><th scope="col">When to use it</th><th scope="col">Common exam trap</th></tr></thead><tbody>' +
     topic.cases.map(section => '<tr><th scope="row">' + esc(section.title) + '</th><td class="equation">' +
-      esc(section.equation) + '</td><td>' + esc(section.condition) + '</td><td>' + esc(section.trap) + '</td></tr>').join('') +
+      PhysicsMath.display(section.equation) + '</td><td>' + esc(section.condition) + '</td><td>' + esc(section.trap) + '</td></tr>').join('') +
     '</tbody></table></div>';
 }
 function resourcesFor(topic,section) {
@@ -549,9 +549,9 @@ function resourceCards(resources,section) {
       '</div></article>';
   }).join('') + '</div>';
 }
-function workedExample(section) {
+function workedExample(section,portable=false) {
   const {intuition,limit,steps} = section.breakdown;
-  const list = '<ol>' + steps.map(step => '<li>' + esc(step) + '</li>').join('') + '</ol>';
+  const list = '<ol>' + steps.map(step => '<li>' + PhysicsMath.inline(step,portable) + '</li>').join('') + '</ol>';
   return '<div class="breakdown-body"><div><h4>Physical intuition</h4><p>' + esc(intuition) +
     '</p></div><div><h4>When to use it and when it fails</h4><p>' + esc(limit) + '</p></div>' +
     '<div class="worked"><h4>Worked example</h4>' + list + '</div></div>';
@@ -645,7 +645,7 @@ function assistantAnswer(topic,section) {
   if (!state.question) return '';
   const {heading,steps,check} = PhysicsTutor.answer(topic,section,state.question);
   return '<article class="tutor-response"><p>'+esc(state.question)+'</p><h4>'+esc(heading)+'</h4><ol>'+
-    steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><p><strong>Check yourself</strong> '+esc(check)+'</p></article>';
+    steps.map(step=>'<li>'+PhysicsMath.inline(step)+'</li>').join('')+'</ol><p><strong>Check yourself</strong> '+esc(check)+'</p></article>';
 }
 function assistantPanel(topic,section) {
   return '<section class="panel tutor" id="tutor"><div class="prompt-head"><h3>Physics Study Assistant</h3>'+
@@ -713,7 +713,7 @@ function resourcesPanel(topic,section,resources) {
     '<span class="resource-icon">'+icon('sim')+'</span><span class="resource-type">Interactive Sim</span></div>'+
     '<h4>'+esc(section.short)+'</h4><p class="resource-source">Built-in equation plot · Works offline</p>'+
     simulationGuide(section)+'<div class="resource-actions"><button class="button" type="button" data-model>Launch Simulation '+icon('arrow')+'</button></div></article>';
-  return '<div class="resources-heading"><h3>Resources &amp; Textbooks</h3>'+levelSelect()+'</div>'+
+  return '<button class="button" data-sandbox>Open offline Physics Sandbox →</button><div class="resources-heading"><h3>Resources &amp; Textbooks</h3>'+levelSelect()+'</div>'+
     readingDownloads()+resourceCards(resources,section)+model;
 }
 function simulationGuide(section) {
@@ -729,14 +729,14 @@ function renderConcept() {
   const resources = resourcesFor(topic,section);
   const video = resources.find(resource=>resource.kind==='video');
   const physics = '<article class="explanation panel"><h3>Governing equation</h3>'+
-    '<p class="equation">'+esc(section.equation)+'</p><p>'+esc(section.condition)+'</p>'+
-    lessonActions(video,section.title)+workedExample(section)+'<p class="exam-trap"><strong>Common exam trap</strong> '+esc(section.trap)+'</p></article>';
+    '<p class="equation">'+PhysicsMath.display(section.equation)+'</p><p>'+PhysicsMath.inline(section.condition)+'</p>'+
+    lessonActions(video,section.title)+'<section class="lab" id="sandbox" aria-label="Interactive physics sandbox"></section>'+workedExample(section)+'<p class="exam-trap"><strong>Common exam trap</strong> '+esc(section.trap)+'</p></article>';
   return breadcrumb(section)+'<article class="case-page"><h2 class="case-title" tabindex="-1">'+esc(section.title)+'</h2>'+
     (section.note?'<aside class="sheet explain"><b>Study note</b><p>'+esc(section.note)+'</p></aside>':'')+
     vault.badges(topic,section)+
     '<div role="tablist" aria-label="Study tools">'+tabs+'</div>'+
     studyPanel('physics',physics)+studyPanel('resources',resourcesPanel(topic,section,resources))+
-    studyPanel('assistant',assistantPanel(topic,section)+promptDock(topic,section))+
+    studyPanel('assistant','<section class="coach sheet"></section>'+assistantPanel(topic,section)+promptDock(topic,section))+
     '<button class="button primary" id="ask-floating" type="button" aria-controls="study-assistant" aria-label="Ask Physics Assistant"'+
     (state.tab==='assistant'?' hidden':'')+'>'+icon('spark')+'<span>Ask Physics Assistant</span></button></article>';
 }
@@ -747,9 +747,24 @@ function renderWorkspace() {
     workspace.replaceChildren();
     return;
   }
-  const draft = workspace.dataset.activeCase===state.topic?.cases[state.index]?.id && $('#tutor-question')?.value;
+  // Queue pins and resource filters redraw the case. Keep the experiment
+  // and the active quiz intact until the student leaves this workspace.
+  const sameCase = workspace.dataset.activeCase===state.topic?.cases[state.index]?.id;
+  const draft = sameCase && $('#tutor-question')?.value;
+  const lab = sameCase && $('#sandbox');
+  const coach = sameCase && workspace.querySelector('.coach');
   workspace.dataset.activeCase = state.topic?.cases[state.index]?.id || '';
   workspace.innerHTML = state.query ? renderLookup() : home ? library() : !state.topic ? courseView() : state.index < 0 ? topicCases(state.topic) : renderConcept();
+  if ($('#sandbox')) {
+    const section=state.topic.cases[state.index];
+    if (lab && coach) {
+      $('#sandbox').replaceWith(lab);
+      workspace.querySelector('.coach').replaceWith(coach);
+    } else {
+      PhysicsDiagrams.mount($('#sandbox'),state.topic,section);
+      mountCourseCoach(workspace.querySelector('.coach'),null,state.topic,section);
+    }
+  }
   if (draft && $('#tutor-question')) $('#tutor-question').value = draft;
 }
 function render() {
@@ -978,10 +993,10 @@ function studyGuide(entries,format,includeCurator) {
     '</style></head><body><header><p class="label">Physics Concept Router 2.0 · THEABZBRAND</p><h1>' + esc(title) +
     '</h1><p>Estimated time: ' + minutes + ' minutes</p><p class="print-hint">Use your browser’s Print command to print or save as PDF. Reference links open online.</p></header><main>' +
     entries.map(({topic,section}) => '<section><p class="label">' + esc(topic.name) + '</p><h2>' + esc(section.title) +
-      '</h2><p class="equation">' + esc(section.equation) + '</p><p><strong>Applies when</strong> ' +
+      '</h2><p class="equation">' + PhysicsMath.display(section.equation,true) + '</p><p><strong>Applies when</strong> ' +
       esc(section.condition) + '</p><p><strong>Common trap</strong> ' + esc(section.trap) + '</p>' +
       (section.note?'<p><b>Study note</b> '+esc(section.note)+'</p>':'') +
-      workedExample(section) + '<h3>References</h3><ul>' + uniqueSources(resourcesFor(topic,section)).map(resource =>
+      workedExample(section,true) + '<h3>References</h3><ul>' + uniqueSources(resourcesFor(topic,section)).map(resource =>
         '<li><a href="' + esc(safeUrl(resource.url)) + '">' + esc(resource.citation || resource.title) + '</a>' +
         (resource.fullBook ? ' · <a href="' + esc(resource.fullBook.url) + '">Full-book PDF</a>' : '') +
         '</li>').join('') + '</ul></section>').join('') + '</main>' +
@@ -1028,6 +1043,11 @@ document.addEventListener('click',event => {
   const button = event.target.closest('button');
   if (!button) return;
   const data = button.dataset;
+  if (data.sandbox!==undefined) {
+    selectStudyTab('physics');
+    $('#sandbox select').focus({preventScroll:true});
+    $('#sandbox').scrollIntoView({block:'center'});
+  }
   if (data.model !== undefined) PhysicsModels.launch(state.topic.cases[state.index]);
   if (data.compare !== undefined) {
     state.compare = !state.compare;

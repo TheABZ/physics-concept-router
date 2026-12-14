@@ -19,10 +19,10 @@ function showRevision(pane,[mode]) {
     let html='';
     if (entry) {
       const {topic,section}=entry;
-      const front=q?esc(q.prompt)+'<ol type="A">'+q.options.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ol>':
-        esc(section.condition)+'<p>Which equation applies?</p>';
-      const back=q?`<h3>${'ABCD'[q.answerIndex]} · ${esc(q.options[q.answerIndex])}</h3><p class="explain">${esc(q.solution)}</p>`:
-        `<h3 class="equation">${esc(section.equation)}</h3><p>${esc(PhysicsTutor.answer(topic,section,'SI units').steps[1])}</p>
+      const front=q?PhysicsMath.inline(q.prompt)+'<ol type="A">'+q.options.map(a=>'<li>'+PhysicsMath.inline(a)+'</li>').join('')+'</ol>':
+        PhysicsMath.inline(section.condition)+'<p>Which equation applies?</p>';
+      const back=q?`<h3>${'ABCD'[q.answerIndex]} · ${PhysicsMath.inline(q.options[q.answerIndex])}</h3><p class="explain">${PhysicsMath.inline(q.solution)}</p>`:
+        `<h3 class="equation">${PhysicsMath.display(section.equation)}</h3><p>${esc(PhysicsTutor.answer(topic,section,'SI units').steps[1])}</p>
         <p><b>Limits</b> · ${esc(section.breakdown.limit)}</p><p><b>Exam trap</b> · ${esc(section.trap)}</p>`;
       html=`<p class="eyebrow">${esc(topic.name)} · ${cards.length} LEFT</p><h3>${esc(section.title)}</h3>
         <div class="flash-face">${flipped?back:front}</div>

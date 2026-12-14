@@ -710,14 +710,14 @@ Band Curvature & Effective Mass|Effective mass|1/m* = (1/ℏ²)d²E/dk²|\frac1{
     'pn junction|diode depletion|shockley diode|junction capacitance',['band-theory','electrostatics'],
     kittel('Ch. 8, Semiconductor Crystals','https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/'),String.raw`
 Built-In Potential at Equilibrium|Built-in voltage|Vᵦᵢ = (kᴮT/q)ln(NᴬNᴰ/nᵢ²)|V_{bi}=\frac{k_BT}{q}\ln\frac{N_A N_D}{n_i^2}|continuum|An abrupt, nondegenerate homojunction settles to a common Fermi level at thermal equilibrium.|A voltmeter across the external terminals does not read the built-in potential at equilibrium.|p–n junction||mit|PN junction built in potential
-Forward Bias & Ideal Diode Current|Shockley current|I = Iₛ[exp(qV/(nkᴮT))−1]|I=I_s\left[e^{qV/(nk_BT)}-1\right]|continuum|A biased junction is modeled with an ideality factor and without significant series resistance or breakdown.|The thermal voltage and the apparent turn-on voltage are different quantities.|Shockley diode equation|dc|khan|Diode current voltage forward bias
+Forward Bias & Ideal Diode Current|Shockley current|I = Iₛ[exp(qV/(nkᴮT))−1]|I=I_s\left[e^{\frac{qV}{nk_BT}}-1\right]|continuum|A biased junction is modeled with an ideality factor and without significant series resistance or breakdown.|The thermal voltage and the apparent turn-on voltage are different quantities.|Shockley diode equation|dc|khan|Diode current voltage forward bias
 Reverse Bias & Depletion Capacitance|Junction capacitance|Cⱼ ≈ εA/W|C_j\simeq\frac{\varepsilon A}{W}|continuum|In the abrupt depletion approximation, a reverse-biased junction changes its depletion width under small signals.|Forward-biased diffusion capacitance uses a different mechanism.|Depletion region||mit|Depletion capacitance diode reverse bias
 `);
   expanded('superconductivity','solid','Superconductivity',
     'Explore how superconductors screen fields, form an energy gap and trap discrete amounts of magnetic flux.',
     'bcs|meissner|cooper pairs|london penetration depth|flux quantization',['band-theory','maxwell'],
     kittel('Ch. 10, Superconductivity','https://ocw.mit.edu/courses/8-512-theory-of-solids-ii-spring-2009/'),String.raw`
-Meissner Screening & London Depth|London screening|B(x) = B₀e⁻ˣ⁄λᴸ|B(x)=B_0e^{-x/\lambda_L}|quantum|A weak magnetic field enters a clean semi-infinite superconductor only over a surface length scale.|Perfect dc conductivity alone does not imply expulsion of an initially present field.|Meissner effect||mit|Meissner effect London penetration depth
+Meissner Screening & London Depth|London screening|B(x) = B₀e⁻ˣ⁄λᴸ|B(x)=B_0e^{-\frac{x}{\lambda_L}}|quantum|A weak magnetic field enters a clean semi-infinite superconductor only over a surface length scale.|Perfect dc conductivity alone does not imply expulsion of an initially present field.|Meissner effect||mit|Meissner effect London penetration depth
 Weak-Coupling BCS Gap|BCS gap ratio|2Δ(0)/(kᴮT꜀) ≈ 3.53|\frac{2\Delta(0)}{k_BT_c}\simeq3.53|quantum|The gap ratio applies to a weak-coupling conventional s-wave superconductor.|Strong coupling and unconventional gaps can give other ratios.|bcs||mit|BCS theory Cooper pairing gap
 Flux Quantization & Vortices|Flux quantum|Φ₀ = h/(2e)|\Phi_0=\frac{h}{2e}|quantum|Single-valued superconducting phase constrains the fluxoid in a loop or around a vortex.|Flux itself is approximately quantized in a thick loop when the current term is negligible.|Flux quantization||mit|Superconducting flux quantization vortices
 `);
@@ -890,83 +890,83 @@ Matter-Enhanced Flavor Conversion|MSW resonance|2E√2 Gꜰ nₑ = Δm² cos 2θ
     'Use pressure differences to explain how a hydraulic lift multiplies force and why objects float.',
     'hydrostatic pressure|Archimedes principle|upthrust|Pascal law|floating bodies|hydraulic jack|relative density',
     ['newton'],openstax(1,'14-1','fluids-density-and-pressure','Fluids, Density, and Pressure'),String.raw`
-Pressure Variation with Depth|Hydrostatic pressure|p = p₀ + ρgh|p=p_0+\\rho gh|continuum|A stationary liquid of uniform density supports a pressure increase at depth h below its surface.|Distinguish the pressure increase from absolute pressure.|Hydrostatics||khan|Hydrostatic pressure and depth
-Pascal’s Principle & Hydraulic Lifts|Hydraulic lift|F₂/A₂ = F₁/A₁|F_2/A_2=F_1/A_1|continuum|Two ideal pistons at the same height share a pressure increment through confined liquid.|A force multiplier trades distance for force. It cannot multiply work.|Pascal%27s_law||khan|Pascals principle hydraulic lift
-Archimedes’ Principle & Flotation|Buoyant force|Fᵦ = ρ𝒻gVᴅᵢₛₚ|F_b=\\rho_f g V_{\\rm disp}|continuum|A body displaces fluid at rest in a uniform gravitational field.|Use the displaced volume and the fluid density, even when the body floats partly above the surface.|Archimedes%27_principle||khan|Buoyant force Archimedes principle
+Pressure Variation with Depth|Hydrostatic pressure|p = p₀ + ρgh|p=p_0+\rho gh|continuum|A stationary liquid of uniform density supports a pressure increase at depth h below its surface.|Distinguish the pressure increase from absolute pressure.|Hydrostatics||khan|Hydrostatic pressure and depth
+Pascal’s Principle & Hydraulic Lifts|Hydraulic lift|F₂/A₂ = F₁/A₁|\frac{F_2}{A_2}=\frac{F_1}{A_1}|continuum|Two ideal pistons at the same height share a pressure increment through confined liquid.|A force multiplier trades distance for force. It cannot multiply work.|Pascal%27s_law||khan|Pascals principle hydraulic lift
+Archimedes’ Principle & Flotation|Buoyant force|Fᵦ = ρ𝒻gVᴅᵢₛₚ|F_b=\rho_f g V_{\rm disp}|continuum|A body displaces fluid at rest in a uniform gravitational field.|Use the displaced volume and the fluid density, even when the body floats partly above the surface.|Archimedes%27_principle||khan|Buoyant force Archimedes principle
 `);
   expanded('continuity','fluids','Continuity & Incompressible Flow',
     'Track mass crossing a surface, splitting between pipes or moving through a small fluid element.',
     'mass conservation fluids|mass flux|continuity equation|incompressibility|divergence free velocity|volume discharge',
     ['hydrostatics','vector-calculus'],openstax(1,'14-5','fluid-dynamics','Fluid Dynamics'),String.raw`
-Mass Flux through a Control Surface|Mass flow rate|ṁ = ρAūₙ|\\dot m=\\rho A\\bar u_n|continuum|A section has uniform density and a known area-averaged normal flow velocity.|Volume flow and mass flow differ by density. Use the velocity component normal to the area.|Mass_flow_rate||mit|Control volume mass flow rate fluid mechanics
-Incompressible Flow at a Junction|Junction flow|Qᵢₙ = ΣQₒᵤₜ  •  Q = Aū|Q_{in}=\\sum Q_{out},\\quad Q=A\\bar u|continuum|A full junction has one inlet and several outlets carrying the same constant-density liquid without storage.|Add volume rates across branches. Adding speeds ignores their different areas.|Volumetric_flow_rate||khan|Continuity equation volume flow rate
-Local Continuity & Velocity Divergence|Local continuity|∂ρ/∂t + ∇·(ρu) = 0  •  Dρ/Dt = 0 ⇒ ∇·u = 0|\\partial_t\\rho+\\nabla\\cdot(\\rho\\mathbf u)=0,\\quad D_t\\rho=0\\Rightarrow\\nabla\\cdot\\mathbf u=0|continuum|A fluid element conserves mass as it moves and deforms in a velocity field.|Steady flow can have spatial density gradients. Incompressibility constrains the material density derivative.|Continuity_equation||mit|Fluid mechanics differential continuity equation
+Mass Flux through a Control Surface|Mass flow rate|ṁ = ρAūₙ|\dot m=\rho A\bar u_n|continuum|A section has uniform density and a known area-averaged normal flow velocity.|Volume flow and mass flow differ by density. Use the velocity component normal to the area.|Mass_flow_rate||mit|Control volume mass flow rate fluid mechanics
+Incompressible Flow at a Junction|Junction flow|Qᵢₙ = ΣQₒᵤₜ  •  Q = Aū|Q_{in}=\sum Q_{out},\quad Q=A\bar u|continuum|A full junction has one inlet and several outlets carrying the same constant-density liquid without storage.|Add volume rates across branches. Adding speeds ignores their different areas.|Volumetric_flow_rate||khan|Continuity equation volume flow rate
+Local Continuity & Velocity Divergence|Local continuity|∂ρ/∂t + ∇·(ρu) = 0  •  Dρ/Dt = 0 ⇒ ∇·u = 0|\partial_t\rho+\nabla\cdot(\rho\mathbf u)=0,\quad D_t\rho=0\Rightarrow\nabla\cdot\mathbf u=0|continuum|A fluid element conserves mass as it moves and deforms in a velocity field.|Steady flow can have spatial density gradients. Incompressibility constrains the material density derivative.|Continuity_equation||mit|Fluid mechanics differential continuity equation
 `);
   expanded('flow-meters','fluids','Bernoulli’s Principle & Venturi/Pitot Applications',
     'Use pressure and elevation differences to predict exit speed, discharge and airspeed.',
     'Bernoulli head|Torricelli law|efflux|Venturi meter|Pitot static tube|stagnation pressure|dynamic pressure',
     ['continuity','work-energy'],openstax(1,'14-6','bernoullis-equation','Bernoulli’s Equation'),String.raw`
-Bernoulli Head & Torricelli Efflux|Torricelli speed|p/(ρg) + v²/(2g) + z = H  •  vₑ = √(2gh)|\\frac{p}{\\rho g}+\\frac{v^2}{2g}+z=H,\\quad v_e=\\sqrt{2gh}|continuum|A small opening drains a broad open tank with the same pressure at the free surface and exit.|Use the vertical drop from the free surface to the hole, independent of tank depth below the hole.|Torricelli%27s_law||khan|Bernoulli equation Torricelli fluid speed
-Venturi Pressure Difference & Discharge|Venturi discharge|Q = A₂√[2(p₁−p₂)/(ρ(1−(A₂/A₁)²))]|Q=A_2\\sqrt{\\frac{2(p_1-p_2)}{\\rho(1-(A_2/A_1)^2)}}|continuum|A horizontal converging meter uses the static pressure drop between inlet and throat to infer discharge.|The squared area ratio becomes a fourth power when expressed as a diameter ratio.|Venturi_effect||mit|Venturi meter Bernoulli pressure flow rate
-Pitot–Static Speed Measurement|Pitot speed|p₀ − p = ½ρv²  •  v = √[2(p₀−p)/ρ]|p_0-p=\\tfrac12\\rho v^2,\\quad v=\\sqrt{2(p_0-p)/\\rho}|continuum|A forward port brings a low-speed stream to rest while side ports measure static pressure.|The stagnation minus static pressure is dynamic pressure. Absolute stagnation pressure alone is insufficient.|Pitot_tube||mit|Pitot static tube stagnation pressure
+Bernoulli Head & Torricelli Efflux|Torricelli speed|p/(ρg) + v²/(2g) + z = H  •  vₑ = √(2gh)|\frac{p}{\rho g}+\frac{v^2}{2g}+z=H,\quad v_e=\sqrt{2gh}|continuum|A small opening drains a broad open tank with the same pressure at the free surface and exit.|Use the vertical drop from the free surface to the hole, independent of tank depth below the hole.|Torricelli%27s_law||khan|Bernoulli equation Torricelli fluid speed
+Venturi Pressure Difference & Discharge|Venturi discharge|Q = A₂√[2(p₁−p₂)/(ρ(1−(A₂/A₁)²))]|Q=A_2\sqrt{\frac{2(p_1-p_2)}{\rho(1-(A_2/A_1)^2)}}|continuum|A horizontal converging meter uses the static pressure drop between inlet and throat to infer discharge.|The squared area ratio becomes a fourth power when expressed as a diameter ratio.|Venturi_effect||mit|Venturi meter Bernoulli pressure flow rate
+Pitot–Static Speed Measurement|Pitot speed|p₀ − p = ½ρv²  •  v = √[2(p₀−p)/ρ]|p_0-p=\tfrac12\rho v^2,\quad v=\sqrt{\frac{2(p_0-p)}{\rho}}|continuum|A forward port brings a low-speed stream to rest while side ports measure static pressure.|The stagnation minus static pressure is dynamic pressure. Absolute stagnation pressure alone is insufficient.|Pitot_tube||mit|Pitot static tube stagnation pressure
 `);
   expanded('viscous-flow','fluids','Viscous Laminar/Turbulent Flow & Reynolds Number',
     'Connect shear stress to velocity gradients and estimate when pipe flow becomes turbulent.',
     'viscosity|laminar flow|turbulence|Reynolds number|transition pipe|Darcy Weisbach friction factor|shear stress',
     ['continuity'],openstax(1,'14-7','viscosity-and-turbulence','Viscosity and Turbulence'),String.raw`
-Newtonian Viscous Shear|Viscous shear|τₓᵧ = μ du/dy|\\tau_{xy}=\\mu\\,du/dy|continuum|Parallel layers of a Newtonian fluid move at different speeds in simple shear.|Dynamic viscosity μ and kinematic viscosity ν = μ/ρ have different units.|Viscosity||mit|Newtonian fluid shear stress velocity gradient
-Reynolds Number & Pipe Flow Transition|Pipe Reynolds number|Reᴰ = ρUD/μ = UD/ν|\\mathrm{Re}_D=\\rho UD/\\mu=UD/\\nu|continuum|In a circular pipe compare inertial and viscous effects using mean speed U and diameter D.|Pipe transition thresholds depend on disturbances. They cannot be applied unchanged to a flat plate.|Reynolds_number||mit|Reynolds number laminar turbulent pipe transition
-Darcy–Weisbach Friction Loss|Pipe friction loss|Δp = fᴰ(L/D)ρU²/2|\\Delta p=f_D\\frac{L}{D}\\frac{\\rho U^2}{2}|continuum|Distributed friction causes a pressure drop along a straight horizontal constant-diameter pipe.|The Darcy factor is four times the Fanning factor. In general the factor changes with Reynolds number.|Darcy–Weisbach_equation||mit|Darcy Weisbach pipe friction Moody chart
+Newtonian Viscous Shear|Viscous shear|τₓᵧ = μ du/dy|\tau_{xy}=\mu\frac{du}{dy}|continuum|Parallel layers of a Newtonian fluid move at different speeds in simple shear.|Dynamic viscosity μ and kinematic viscosity ν = μ/ρ have different units.|Viscosity||mit|Newtonian fluid shear stress velocity gradient
+Reynolds Number & Pipe Flow Transition|Pipe Reynolds number|Reᴰ = ρUD/μ = UD/ν|\mathrm{Re}_D=\frac{\rho UD}{\mu}=\frac{UD}{\nu}|continuum|In a circular pipe compare inertial and viscous effects using mean speed U and diameter D.|Pipe transition thresholds depend on disturbances. They cannot be applied unchanged to a flat plate.|Reynolds_number||mit|Reynolds number laminar turbulent pipe transition
+Darcy–Weisbach Friction Loss|Pipe friction loss|Δp = fᴰ(L/D)ρU²/2|\Delta p=f_D\frac{L}{D}\frac{\rho U^2}{2}|continuum|Distributed friction causes a pressure drop along a straight horizontal constant-diameter pipe.|The Darcy factor is four times the Fanning factor. In general the factor changes with Reynolds number.|Darcy–Weisbach_equation||mit|Darcy Weisbach pipe friction Moody chart
 `);
   expanded('creeping-flow','fluids','Hagen–Poiseuille & Stokes’ Drag',
     'Calculate viscous resistance in narrow tubes and drag on a slowly moving sphere.',
     'Poiseuille law|viscous resistance|capillary flow|Stokes law|creeping flow|terminal velocity|sphere drag',
     ['viscous-flow'],books.viscosity,String.raw`
-Parabolic Velocity in a Circular Pipe|Poiseuille profile|u(r) = Δp(R²−r²)/(4μL)|u(r)=\\frac{\\Delta p}{4\\mu L}(R^2-r^2)|continuum|A constant pressure gradient drives fully developed laminar flow in a circular tube with no slip.|The centerline speed is twice the cross-sectional mean.|Hagen–Poiseuille_equation||mit|Fully developed laminar pipe flow profile
-Hagen–Poiseuille Hydraulic Resistance|Capillary resistance|Δp/Q = 8μL/(πR⁴)|\\frac{\\Delta p}{Q}=\\frac{8\\mu L}{\\pi R^4}|continuum|A narrow cylindrical capillary resists steady laminar flow of a Newtonian liquid.|Resistance increases with length and decreases as the fourth power of radius.|Hagen–Poiseuille_equation||mit|Hagen Poiseuille hydraulic resistance
-Stokes’ Drag & Terminal Settling|Stokes drag|Fᴅ = 6πμaU  •  Uₜ = 2a²(ρₛ−ρ𝒻)g/(9μ)|F_D=6\\pi\\mu aU,\\quad U_t=\\frac{2a^2(\\rho_s-\\rho_f)g}{9\\mu}|continuum|An isolated rigid sphere settles slowly in a viscous fluid at very small particle Reynolds number.|Use the sphere radius a and the density difference. Buoyancy still acts at terminal speed.|Stokes%27_law||mit|Stokes drag terminal settling velocity creeping flow
+Parabolic Velocity in a Circular Pipe|Poiseuille profile|u(r) = Δp(R²−r²)/(4μL)|u(r)=\frac{\Delta p}{4\mu L}(R^2-r^2)|continuum|A constant pressure gradient drives fully developed laminar flow in a circular tube with no slip.|The centerline speed is twice the cross-sectional mean.|Hagen–Poiseuille_equation||mit|Fully developed laminar pipe flow profile
+Hagen–Poiseuille Hydraulic Resistance|Capillary resistance|Δp/Q = 8μL/(πR⁴)|\frac{\Delta p}{Q}=\frac{8\mu L}{\pi R^4}|continuum|A narrow cylindrical capillary resists steady laminar flow of a Newtonian liquid.|Resistance increases with length and decreases as the fourth power of radius.|Hagen–Poiseuille_equation||mit|Hagen Poiseuille hydraulic resistance
+Stokes’ Drag & Terminal Settling|Stokes drag|Fᴅ = 6πμaU  •  Uₜ = 2a²(ρₛ−ρ𝒻)g/(9μ)|F_D=6\pi\mu aU,\quad U_t=\frac{2a^2(\rho_s-\rho_f)g}{9\mu}|continuum|An isolated rigid sphere settles slowly in a viscous fluid at very small particle Reynolds number.|Use the sphere radius a and the density difference. Buoyancy still acts at terminal speed.|Stokes%27_law||mit|Stokes drag terminal settling velocity creeping flow
 `);
   expanded('navier-stokes','fluids','Navier–Stokes & Boundary Layers',
     'Balance inertia, pressure and viscosity to predict motion near walls and in boundary layers.',
     'Navier Stokes equations|material acceleration|viscous diffusion|Couette flow|no slip|Blasius boundary layer|flat plate flow',
     ['viscous-flow','vector-calculus'],books.viscosity,String.raw`
-Incompressible Navier–Stokes Momentum Balance|Navier Stokes momentum|ρ(∂u/∂t + (u·∇)u) = −∇p + μ∇²u + ρg  •  ∇·u = 0|\\rho(\\partial_t\\mathbf u+(\\mathbf u\\cdot\\nabla)\\mathbf u)=-\\nabla p+\\mu\\nabla^2\\mathbf u+\\rho\\mathbf g,\\quad \\nabla\\cdot\\mathbf u=0|continuum|A constant-density Newtonian fluid with constant viscosity responds to pressure, viscous and body forces.|Steady flow eliminates the local time derivative but may still have convective acceleration.|Navier–Stokes_equations||mit|Incompressible Navier Stokes momentum equation
-No-Slip Walls & Plane Couette Flow|Plane Couette flow|u(y) = Uy/H  •  τ = μU/H|u(y)=Uy/H,\\quad\\tau=\\mu U/H|continuum|A moving plate shears a liquid above a stationary parallel wall without a streamwise pressure gradient.|No slip sets the fluid speed equal to the local wall speed, which can be nonzero.|Couette_flow||mit|Plane Couette flow moving plate
-Blasius Laminar Boundary Layer|Blasius thickness|δ₉₉ ≈ 5x/√Reₓ = 5√(νx/U∞)|\\delta_{99}\\approx 5x/\\sqrt{\\mathrm{Re}_x}=5\\sqrt{\\nu x/U_\\infty}|continuum|A uniform external stream develops an attached laminar boundary layer on a smooth flat plate at zero pressure gradient.|Use distance from the leading edge for the local Reynolds number. The 99% thickness differs from displacement thickness.|Blasius_boundary_layer||mit|Blasius flat plate laminar boundary layer
+Incompressible Navier–Stokes Momentum Balance|Navier Stokes momentum|ρ(∂u/∂t + (u·∇)u) = −∇p + μ∇²u + ρg  •  ∇·u = 0|\rho(\partial_t\mathbf u+(\mathbf u\cdot\nabla)\mathbf u)=-\nabla p+\mu\nabla^2\mathbf u+\rho\mathbf g,\quad \nabla\cdot\mathbf u=0|continuum|A constant-density Newtonian fluid with constant viscosity responds to pressure, viscous and body forces.|Steady flow eliminates the local time derivative but may still have convective acceleration.|Navier–Stokes_equations||mit|Incompressible Navier Stokes momentum equation
+No-Slip Walls & Plane Couette Flow|Plane Couette flow|u(y) = Uy/H  •  τ = μU/H|u(y)=\frac{Uy}{H},\quad\tau=\frac{\mu U}{H}|continuum|A moving plate shears a liquid above a stationary parallel wall without a streamwise pressure gradient.|No slip sets the fluid speed equal to the local wall speed, which can be nonzero.|Couette_flow||mit|Plane Couette flow moving plate
+Blasius Laminar Boundary Layer|Blasius thickness|δ₉₉ ≈ 5x/√Reₓ = 5√(νx/U∞)|\delta_{99}\approx \frac{5x}{\sqrt{\mathrm{Re}_x}}=5\sqrt{\frac{\nu x}{U_\infty}}|continuum|A uniform external stream develops an attached laminar boundary layer on a smooth flat plate at zero pressure gradient.|Use distance from the leading edge for the local Reynolds number. The 99% thickness differs from displacement thickness.|Blasius_boundary_layer||mit|Blasius flat plate laminar boundary layer
 `);
 
   // Parallel to the original case order. Explicit TeX keeps notation, units and grouping intentional.
   const legacyLatex = String.raw`
-a\sin\theta=m\lambda,\quad\theta_1\simeq1.22\lambda/D|d\sin\theta=m\lambda|2d\sin\theta=n\lambda|F=a^2/(\lambda L)
-\Delta y\simeq\lambda L/d|\Delta\phi=4\pi nt\cos\theta_t/\lambda_0+\Delta\phi_r|\Delta m=2\Delta L/\lambda
-I=I_0\cos^2\theta|\tan\theta_B=n_2/n_1|E_y/E_x=\pm i
-\theta_i=\theta_r|n_1\sin\theta_1=n_2\sin\theta_2|\sin\theta_c=n_2/n_1
-\omega_0=\sqrt{k/m}|Q\simeq\omega_0/\Delta\omega|\omega_0=1/\sqrt{LC}
-f_n=nv/(2L)|f_n=nv/(4L),\quad n=1,3,5,\ldots|f_{mn}=cj_{mn}/(2\pi R)
-f'=f(v+v_o)/(v-v_s)|f_r/f_e=\sqrt{(1-\beta)/(1+\beta)}|\sin\mu=c/v=1/M
-\Delta t=\gamma\Delta\tau|L=L_0/\gamma,\quad\Delta t'=\gamma(\Delta t-v\Delta x/c^2)|E^2=(pc)^2+(mc^2)^2
+a\sin\theta=m\lambda,\quad\theta_1\simeq\frac{1.22\lambda}{D}|d\sin\theta=m\lambda|2d\sin\theta=n\lambda|F=\frac{a^2}{\lambda L}
+\Delta y\simeq\frac{\lambda L}{d}|\Delta\phi=\frac{4\pi nt\cos\theta_t}{\lambda_0}+\Delta\phi_r|\Delta m=\frac{2\Delta L}{\lambda}
+I=I_0\cos^2\theta|\tan\theta_B=\frac{n_2}{n_1}|\frac{E_y}{E_x}=\pm i
+\theta_i=\theta_r|n_1\sin\theta_1=n_2\sin\theta_2|\sin\theta_c=\frac{n_2}{n_1}
+\omega_0=\sqrt{\frac{k}{m}}|Q\simeq\frac{\omega_0}{\Delta\omega}|\omega_0=\frac{1}{\sqrt{LC}}
+f_n=\frac{nv}{2L}|f_n=\frac{nv}{4L},\quad n=1,3,5,\ldots|f_{mn}=\frac{cj_{mn}}{2\pi R}
+f'=f\frac{v+v_o}{v-v_s}|\frac{f_r}{f_e}=\sqrt{\frac{1-\beta}{1+\beta}}|\sin\mu=\frac{c}{v}=\frac{1}{M}
+\Delta t=\gamma\Delta\tau|L=\frac{L_0}{\gamma},\quad\Delta t'=\gamma(\Delta t-\frac{v\Delta x}{c^2})|E^2=(pc)^2+(mc^2)^2
 K_{\max}=hf-\phi|K_{\max}=e\lvert V_s\rvert|\Delta\lambda=\frac{h}{m_ec}(1-\cos\theta)
-E_n\simeq-13.6Z^2/n^2\,\mathrm{eV}|1/\lambda=R_H(1/n_f^2-1/n_i^2)|\Delta\ell=\pm1,\quad\Delta m=0,\pm1
-T\propto e^{-2\kappa a},\quad\kappa=\sqrt{2m(V_0-E)}/\hbar|T\simeq\exp\left[-2\int\kappa(x)\,dx\right]|I\propto e^{-2\kappa s}
-i\hbar\partial_t\psi=\hat H\psi|E_n=n^2\pi^2\hbar^2/(2mL^2)|E_n=\hbar\omega(n+\tfrac12)
-\sigma_x\sigma_p\ge\hbar/2|\sigma_x\sigma_k\ge\tfrac12,\quad p=\hbar k|\sigma_A\sigma_B\ge\tfrac12\lvert\langle[A,B]\rangle\rvert
-\mathcal E=-N\,d\Phi_B/dt|\mathcal E=B\ell v|V_s/V_p=N_s/N_p
-\nabla\cdot\mathbf E=\rho/\epsilon_0,\quad\nabla\cdot\mathbf B=0|\nabla\times\mathbf B=\mu_0\mathbf J+\mu_0\epsilon_0\partial_t\mathbf E|c=1/\sqrt{\mu_0\epsilon_0},\quad\mathbf S=\mathbf E\times\mathbf B/\mu_0
-\mathbf F=kq_1q_2\hat{\mathbf r}/r^2|\oint\mathbf E\cdot d\mathbf A=Q_{\rm enc}/\epsilon_0|V\simeq kp\cos\theta/r^2
-\sum I_i=0|\sum\Delta V_i=0|V_C(t)=V_\infty+(V_0-V_\infty)e^{-t/(RC)}
-C\simeq\epsilon A/d|C_{\parallel}=\sum C_i,\quad1/C_s=\sum 1/C_i|U=Q^2/(2C)=CV^2/2
-\sum\mathbf F=m\mathbf a|f_s\le\mu_sN,\quad f_k\simeq\mu_kN|a_r=v^2/r
-W_{\rm net}=\int\mathbf F_{\rm net}\cdot d\mathbf r=\Delta K|F_x=-dU/dx|\Delta(K+U)=W_{\rm nc}
-\mathbf J=\int\mathbf F_{\rm ext}\,dt=\Delta\mathbf p|\sum\mathbf p_i=\sum\mathbf p_f,\quad K_i=K_f\ \text{only if elastic}|\Delta v=v_e\ln(m_0/m_f)
-\tau_v=I_v\alpha|v_{\rm cm}=R\omega,\quad K=mv_{\rm cm}^2/2+I_{\rm cm}\omega^2/2|d\mathbf L/dt=\boldsymbol\tau_{\rm ext}
-g=GM/r^2,\quad U=-GMm/r|T^2=4\pi^2a^3/[G(M+m)]|v_e=\sqrt{2GM/r}
-p+\tfrac12\rho v^2+\rho gh=\text{constant}|A_1v_1=A_2v_2|Q=\pi R^4\Delta p/(8\eta L)
-\frac{d}{dt}\frac{\partial L}{\partial\dot q}=\frac{\partial L}{\partial q}|\dot q=\partial H/\partial p,\quad\dot p=-\partial H/\partial q|dA/dt=\partial A/\partial t+\{A,H\}
-\Delta U=Q-W_{\rm by}|pV^\gamma=\text{constant}|\eta\le1-T_c/T_h
-\Delta S=\int\delta Q_{\rm rev}/T|S=k_B\ln\Omega|S=-k_B\sum p_i\ln p_i
-pV=Nk_BT=nRT|v_{\rm rms}=\sqrt{3k_BT/m}|[p+a(n/V)^2](V-nb)=nRT
-B_\nu=(2h\nu^3/c^2)/(e^{h\nu/(k_BT)}-1)|\lambda_{\max}T\simeq2.898\times10^{-3}\,\mathrm{m\,K}|M=\epsilon\sigma T^4
-\dot Q=kA(T_h-T_c)/L|\dot Q=hA(T_s-T_\infty)|\dot Q=\epsilon\sigma A(T_s^4-T_r^4)
+E_n\simeq-13.6\frac{Z^2}{n^2}\,\mathrm{eV}|\frac{1}{\lambda}=R_H\left(\frac{1}{n_f^2}-\frac{1}{n_i^2}\right)|\Delta\ell=\pm1,\quad\Delta m=0,\pm1
+T\propto e^{-2\kappa a},\quad\kappa=\frac{\sqrt{2m(V_0-E)}}{\hbar}|T\simeq\exp\left[-2\int\kappa(x)\,dx\right]|I\propto e^{-2\kappa s}
+i\hbar\frac{\partial\psi}{\partial t}=\hat H\psi|E_n=\frac{n^2\pi^2\hbar^2}{2mL^2}|E_n=\hbar\omega(n+\tfrac12)
+\sigma_x\sigma_p\ge\frac{\hbar}{2}|\sigma_x\sigma_k\ge\tfrac12,\quad p=\hbar k|\sigma_A\sigma_B\ge\tfrac12\lvert\langle[A,B]\rangle\rvert
+\mathcal E=-N\,\frac{d\Phi_B}{dt}|\mathcal E=B\ell v|\frac{V_s}{V_p}=\frac{N_s}{N_p}
+\nabla\cdot\vec{E}=\frac{\rho}{\varepsilon_0},\quad\nabla\cdot\vec{B}=0|\nabla\times\vec{B}=\mu_0\mathbf J+\mu_0\varepsilon_0\partial_t\vec{E}|c=\frac{1}{\sqrt{\mu_0\varepsilon_0}},\quad\mathbf S=\frac{\vec E\times\vec B}{\mu_0}
+\mathbf F=\frac{kq_1q_2}{r^2}\hat{\mathbf r}|\oint\vec{E}\cdot d\mathbf A=\frac{Q_{\rm enc}}{\varepsilon_0}|V\simeq \frac{kp\cos\theta}{r^2}
+\sum I_i=0|\sum\Delta V_i=0|V_C(t)=V_\infty+(V_0-V_\infty)e^{-\frac{t}{RC}}
+C\simeq\frac{\varepsilon A}{d}|C_{\parallel}=\sum C_i,\quad\frac{1}{C_s}=\sum\frac{1}{C_i}|U=\frac{Q^2}{2C}=\frac{CV^2}{2}
+\sum\mathbf F=m\mathbf a|f_s\le\mu_sN,\quad f_k\simeq\mu_kN|a_r=\frac{v^2}{r}
+W_{\rm net}=\int\mathbf F_{\rm net}\cdot d\mathbf r=\Delta K|F_x=-\frac{dU}{dx}|\Delta(K+U)=W_{\rm nc}
+\mathbf J=\int\mathbf F_{\rm ext}\,dt=\Delta\mathbf p|\sum\mathbf p_i=\sum\mathbf p_f,\quad K_i=K_f\ \text{only if elastic}|\Delta v=v_e\ln(\frac{m_0}{m_f})
+\tau_v=I_v\alpha|v_{\rm cm}=R\omega,\quad K=\frac{mv_{\rm cm}^2}{2}+\frac{I_{\rm cm}\omega^2}{2}|\frac{d\mathbf L}{dt}=\boldsymbol\tau_{\rm ext}
+g=\frac{GM}{r^2},\quad U=-\frac{GMm}{r}|T^2=\frac{4\pi^2a^3}{G(M+m)}|v_e=\sqrt{\frac{2GM}{r}}
+p+\tfrac12\rho v^2+\rho gh=\text{constant}|A_1v_1=A_2v_2|Q=\frac{\pi R^4\Delta p}{8\eta L}
+\frac{d}{dt}\frac{\partial L}{\partial\dot q}=\frac{\partial L}{\partial q}|\dot q=\frac{\partial H}{\partial p},\quad\dot p=-\frac{\partial H}{\partial q}|\frac{dA}{dt}=\frac{\partial A}{\partial t}+\{A,H\}
+\Delta U=Q-W_{\rm by}|pV^\gamma=\text{constant}|\eta\le1-\frac{T_c}{T_h}
+\Delta S=\int\frac{\delta Q_{\rm rev}}{T}|S=k_B\ln\Omega|S=-k_B\sum p_i\ln p_i
+pV=Nk_BT=nRT|v_{\rm rms}=\sqrt{\frac{3k_BT}{m}}|[p+a\left(\frac{n}{V}\right)^2](V-nb)=nRT
+B_\nu=\frac{2h\nu^3}{c^2}\frac{1}{e^{\frac{h\nu}{k_BT}}-1}|\lambda_{\max}T\simeq2.898\times10^{-3}\,\mathrm{m\,K}|M=\epsilon\sigma T^4
+\dot Q=\frac{kA(T_h-T_c)}{L}|\dot Q=hA(T_s-T_\infty)|\dot Q=\epsilon\sigma A(T_s^4-T_r^4)
 `.trim().split('\n');
   const legacyPrerequisites = {
     diffraction:['interference','refraction'], interference:['standing-waves'], polarization:['maxwell'], refraction:['standing-waves'],

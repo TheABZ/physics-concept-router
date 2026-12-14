@@ -67,7 +67,7 @@ let portraitFixture;
 const server=createServer((req,res)=>{
   const pathname=new URL(req.url,'http://localhost').pathname;
   const file=pathname.replace(/^\/physics-concept-router\//,'') || 'index.html';
-  if (!/^(?:(?:css|js|icons|assets|fonts)\/)?[\w.-]+$/.test(file) || !mime[extname(file)] || !existsSync(file)) {
+  if (!/^(?:(?:vendor\/katex(?:\/fonts)?|css|js|icons|assets|fonts)\/)?[\w.-]+$/.test(file) || !mime[extname(file)] || !existsSync(file)) {
     res.writeHead(404);res.end();return;
   }
   res.setHeader('Content-Type',mime[extname(file)]);

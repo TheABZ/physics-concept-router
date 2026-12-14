@@ -158,8 +158,8 @@ function createCBT() {
     save();
     pane.innerHTML=`<div class="exam-head"><div><p class="eyebrow">CBT EXAM · ${index+1} / ${rows.length}</p><h2>${esc(title)}</h2></div>
       <strong id="exam-time" role="timer"></strong></div>
-      <div class="two-up exam-grid"><article class="sheet"><h3 class="question-prompt">${esc(r.q.prompt)}</h3>
-      <div class="answer-list">${r.order.map((v,i)=>`<button class="quiz-option" data-exam="${'abcd'[i]}" aria-pressed="${r.choice===i}"><b>${'ABCD'[i]}</b>${esc(r.q.options[v])}</button>`).join('')}</div>
+      <div class="two-up exam-grid"><article class="sheet"><h3 class="question-prompt">${PhysicsMath.inline(r.q.prompt)}</h3>
+      <div class="answer-list">${r.order.map((v,i)=>`<button class="quiz-option" data-exam="${'abcd'[i]}" aria-pressed="${r.choice===i}"><b>${'ABCD'[i]}</b><span>${PhysicsMath.inline(r.q.options[v])}</span></button>`).join('')}</div>
       <div class="actions"><button class="button" data-exam="p" ${index?'':'disabled'}>Previous</button>
       <button class="button" data-exam="flag" aria-pressed="${r.flag}">${r.flag?'Unflag':'Flag for review'}</button>
       <button class="text-button" data-exam="clear">Clear</button>
@@ -178,17 +178,19 @@ function createCBT() {
     const missed=rows.filter(r=>outcome(r)!=='Correct');
     const score=correct-wrong*penalty;
     const groups=new Map();
-    const review=rows.map((r,i)=>{
+    for (const r of rows) {
       const key=r.q.conceptId;
       if (!groups.has(key)) groups.set(key,{total:0,right:0});
       const group=groups.get(key);
       group.total++;
+      if (outcome(r)==='Correct') group.right++;
+    }
+    const review=portable=>rows.map((r,i)=>{
       const right=outcome(r)==='Correct';
-      if (right) group.right++;
       const {q}=r;
-      return `<details ${right?'':'open'}><summary>Q${i+1} · ${outcome(r)} · ${clock(r.time)}</summary><p>${esc(q.prompt)}</p>
-        <p>Your answer · ${esc(q.options[r.order[r.choice]] ?? 'Blank')}</p>
-        <b>Correct · ${esc(q.options[q.answerIndex])}</b><p class="explain">${esc(q.solution)}</p>
+      return `<details ${right?'':'open'}><summary>Q${i+1} · ${outcome(r)} · ${clock(r.time)}</summary><p>${PhysicsMath.inline(q.prompt,portable)}</p>
+        <p>Your answer · ${PhysicsMath.inline(q.options[r.order[r.choice]] ?? 'Blank',portable)}</p>
+        <b>Correct · ${PhysicsMath.inline(q.options[q.answerIndex],portable)}</b><p class="explain">${PhysicsMath.inline(q.solution,portable)}</p>
         <a class="text-button" href="#/${q.route}">Review lesson →</a></details>`;
     }).join('');
     const candidate=student.profile;
@@ -202,9 +204,9 @@ function createCBT() {
     pane.innerHTML=toolHeading('EXAM REVIEW','Your result','Unanswered questions earn zero. Review the worked solutions below.')+
       slip+`<div class="actions"><button class="button primary" id="slip">Download result sheet</button>
       <button class="button" id="deck-send" ${missed.length?'':'disabled'}>Send missed questions to revision deck</button>
-      <a class="button" href="#/cbt">New exam</a></div><section class="sheet review">${review}</section>`;
+      <a class="button" href="#/cbt">New exam</a></div><section class="sheet review">${review(false)}</section>`;
     $('#slip').onclick=()=>download('<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>THEABZBRAND · CBT Result</title><style>body{font:16px/1.6 system-ui;max-width:750px;margin:2rem auto;padding:1rem;overflow-wrap:anywhere}h2,.eyebrow{color:#174ead}details{break-inside:avoid;border-top:1px solid #bbb;padding:1rem 0}.explain{white-space:pre-line}@media print{button{display:none}}</style><button onclick="print()">Print / Save PDF</button>'+
-      slip+review.replaceAll('<details >','<details open>').replaceAll('href="#/', 'href="https://theabz.github.io/physics-concept-router/#/')+'</html>','THEABZBRAND-CBT.html','text/html;charset=utf-8');
+      slip+review(true).replaceAll('<details >','<details open>').replaceAll('href="#/', 'href="https://theabz.github.io/physics-concept-router/#/')+'</html>','THEABZBRAND-CBT.html','text/html;charset=utf-8');
     $('#deck-send').onclick=()=>{missed.forEach(r=>study.queue(r.q));study.save();navigate('revision/mistakes');};
   }
   function leave() {

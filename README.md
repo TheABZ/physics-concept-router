@@ -4,7 +4,7 @@
 
 Powered by THEABZBRAND | Gabriel Chiazor Unomah — Founder & CEO
 
-Physics Concept Router is a dependency-free static reference desk for physics students. It covers **67 concepts and 202 distinct sub-cases** across 11 Course Folders, with equations, assumptions, common traps, lectures, textbook citations, open references, and simulations where applicable.
+Physics Concept Router is a static reference desk for physics students. It covers **67 concepts and 202 distinct sub-cases** across 11 Course Folders, with equations, assumptions, common traps, lectures, textbook citations, open references, and simulations where applicable.
 
 [Open the live app on GitHub Pages](https://theabz.github.io/physics-concept-router/)
 
@@ -112,6 +112,21 @@ Use the existing GitHub Pages site. No other hosting, account, API key or server
 
 GitHub enforces write access. Anyone can read public files and commit history, so keep credentials out of the repository and never reuse the draft code as a password.
 
+## Textbook math and the Physics Sandbox
+
+Open [RC transients](https://theabz.github.io/physics-concept-router/#/course/em/kirchhoff/rc-transients) and select **Core Physics**. Change the resistance and drag the playback slider to inspect the voltage and current. For an RC circuit charging from zero, one time constant occurs at 20% of the displayed interval. At that point the capacitor voltage should be about 63% of the supply.
+
+- **Circuit bench** supports ideal DC, RC, RL and series RLC loops. Each switch starts a new step response from the opposite steady state. The off position provides a return path. Dots indicate conventional current direction, the lamp shows relative resistor power, and the plates show charge polarity. Voltage and current have separate vertical scales. Playback slows the process for inspection.
+- **Visual Animation Walkthrough** lets you change models in any workspace. Compare the components of weight on a frictionless incline, a point charge and a long wire, fixed-end standing waves, converging thin-lens rays or an electron in an infinite square well. The wave and quantum models support modes 1 through 5. **Blueprint** changes the drawing contrast. **Back** and **Next** step through four stages. Choose **Derivation map** for the current case’s assumptions, mechanism, derivation and units.
+- **Math** uses the catalog's LaTeX and an ASCII/Unicode normalizer for existing examples, practice questions, CBT reviews, flashcards and calculator steps. Authors can use `$...$` for inline notation or `$$...$$` for a display equation. Scroll long equations horizontally. If KaTeX is unavailable or cannot parse an expression, the original text stays readable. Downloaded HTML study sheets and CBT results use portable MathML.
+- The local copy of [KaTeX 0.19.1](vendor/katex/LICENSE) includes its JavaScript, stylesheet and 20 WOFF2 fonts. No CDN, API key or build step is required.
+
+## UNILAG exam coach
+
+Open [Quiz Me on UNILAG Course](https://theabz.github.io/physics-concept-router/#/quiz/coach) from the Practice Bank, dashboard, a Vault course or **AI Study** in a lesson. A direct course link selects that syllabus. Otherwise your level and the open lesson guide the suggested course. You can change it anytime.
+
+The offline coach uses the CBT course mappings and 1,100 local practice questions. Choose the physical model first, then solve the problem. A wrong step reveals a hint and adds the question to **Smart Revision**. A retry lets you finish the solution without counting another attempt. These are independent study questions. The 23 Vault courses have mapped topics. **PHS 227** has no confirmed syllabus in the Vault, so its selector lets you choose a 200L topic for practice.
+
 ## Offline Physics Study Assistant
 
 Open **AI Prompts & Physics Assistant** (**AI Study** on smaller screens) or use the floating **Ask Physics Assistant** button. Type a question or choose a suggestion for a derivation, applicability limits, a worked example, comparison with sibling cases or SI units and dimensions. Each response ends with a question to check your understanding.
@@ -193,7 +208,7 @@ To publish a portrait, sign in as the owner, name the JPEG file `gabriel.jpg`, [
 
 ## Offline study
 
-Visit once over HTTPS (or local development on localhost) and wait for **Offline ready** in the footer. The service worker stores the app, including the UNILAG Vault, all 67 concepts, 202 sub-cases, the prompt engine, the offline Physics Study Assistant, 122 built-in simulations and 1,100 questions with worked solutions. HTML, JavaScript and CSS load from the network first and fall back to the saved copies when offline. New workers take control once the updated assets are cached. Reload an already open tab to display the latest page. External references and live searches still need a connection.
+Visit once over HTTPS (or local development on localhost) and wait for **Offline ready** in the footer. The service worker stores the app, including the UNILAG Vault, all 67 concepts, 202 sub-cases, the prompt engine, the offline Physics Study Assistant, student profiles, KaTeX, the Physics Sandbox, the exam coach, 122 built-in simulations and 1,100 questions with worked solutions. HTML, JavaScript and CSS load from the network first and fall back to the saved copies when offline. New workers take control once the updated assets are cached. Reload an already open tab to display the latest page. External references and live searches still need a connection.
 
 Use **Download Offline Sheet** on a case or in the Study Queue to save self-contained HTML. Open the saved file in any browser and use its print dialog to print or save as PDF. The packet includes equations, intuition, applicability limits, worked steps, pitfalls, and reference links.
 
@@ -206,4 +221,4 @@ Use **Download Offline Sheet** on a case or in the Study Queue to save self-cont
 - `index.html`, `css/style.css` and `css/companion.css` provide the responsive shell. `js/main.js` handles hash routes and `js/views.js` coordinates practice, formulas, map and companion views.
 - `js/auth.js` handles local profiles, transfers and optional Google sign-in. `js/dashboard.js` stores activity and review dates. `js/cbt-engine.js`, `js/revision.js` and `js/calculator.js` run locally. `js/curator-admin.js` stages local patches and `js/publications.js` validates published changes.
 - `sw.js` precaches the modules, styles, fonts, icons and catalog under `pcr-v2.1.0`. It takes control after a successful install and updates HTML, JS and CSS network-first. Serve over HTTPS or localhost.
-- Run `node tests/qa-check.mjs` at the repository root with Node, Playwright and Chromium available. Optionally set `CHROMIUM` to a browser executable. These are test tools only. The suite starts an ephemeral loopback server and checks syntax, bank integrity, equation solver round trips, representative physical values, Drive mappings, YouTube destinations, responsive tabs, CBT, downloads, drafts, student profile isolation, JSON and Sync Key restores, level calibration and offline operation at 1440, 390 and 320 pixels. Structural validation and numerical checks do not replace an independent subject review of every worked solution.
+- Run `node tests/qa-check.mjs` at the repository root with Node, Playwright and Chromium available. Optionally set `CHROMIUM` to a browser executable. These are test tools only. The suite starts an ephemeral loopback server and checks syntax, bank integrity, equation solver round trips, representative physical values, Drive mappings, YouTube destinations, responsive tabs, CBT, downloads, drafts, student profile isolation, JSON and Sync Key restores, level calibration KaTeX output, circuit response, all sandbox controls, coach feedback and offline operation in both themes at 1440, 390 and 320 pixels. Structural validation and numerical checks do not replace an independent subject review of every worked solution.

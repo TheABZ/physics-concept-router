@@ -274,3 +274,116 @@ blasius-thickness|νx/U∞ is m². Thickness is m and Reₓ is dimensionless.|Ba
   }
   return {questions,answer};
 })();
+
+// Reuse the CBT syllabus matcher. Each prompt and solution belongs to a
+// published bank question, with no remote model or fabricated past papers.
+function mountCourseCoach(host,requested,topic,section) {
+  const {profile,vaultLevel}=student;
+  const {courses,byId,matches}=UnilagVault;
+  const level=vaultLevel || (profile?.level==='UTME'?100:0);
+  const rank=c=>Number(c.level===level)*2+Number(topic && matches(c,topic,section) || false);
+  const ordered=courses.slice().sort((a,b)=>rank(b)-rank(a));
+  const selected=byId.has(requested) || requested==='phs-227'?requested:ordered[0].id;
+  const options=ordered.map(c=>`<option value="${c.id}">${esc(c.code+' · '+c.title)}</option>`).join('');
+  host.innerHTML=`<div class="coach-title"><span class="eyebrow">OFFLINE EXAM COACH</span>
+    <h3>Quiz Me on UNILAG Course</h3>
+    <p>${profile?esc(profile.name.split(' ')[0])+' · '+profile.level+' · ':''}Choose the principle first, then solve the problem.</p></div>
+    <div class="coach-start"><label>UNILAG course<select id="coach-course">${options}
+      <option value="phs-227">PHS 227 · Select a 200L topic</option></select></label>
+    <button class="button primary" data-begin>Start quiz →</button></div>
+    <div class="coach-scope"></div><div class="coach-round"></div>`;
+  const find=s=>host.querySelector(s),course=find('select'),scope=find('.coach-scope'),round=find('.coach-round');
+  course.value=selected;
+  function shuffle(rows) {
+    const list=rows.slice();
+    for (let i=list.length-1;i>0;i--) {
+      const j=Math.floor(Math.random()*(i+1));
+      [list[i],list[j]]=[list[j],list[i]];
+    }
+    return list;
+  }
+  let pool,queue,number;
+  function reset() {
+    round.replaceChildren();
+    const custom=course.value==='phs-227';
+    const all=cbt.pool(custom?'200L':course.value);
+    scope.innerHTML=custom?`<p>PHS 227 has no confirmed Vault syllabus yet. Choose a 200L topic for practice.</p>
+      <label>Practice topic<select>${[...new Set(all.map(q=>q.conceptId))].map(id=>`<option value="${id}">${esc(window.PhysicsCatalog.catalog.find(t=>t.id===id).name)}</option>`).join('')}</select></label>`:
+      `<p>${all.length} matching practice questions · <a href="#/vault/${course.value}">View Vault course →</a></p>`;
+    function choose() {
+      pool=custom?all.filter(q=>q.conceptId===scope.querySelector('select').value):all;
+      find('[data-begin]').hidden=false;
+      find('[data-begin]').disabled=!pool.length;
+      round.replaceChildren();
+    }
+    if (custom) scope.querySelector('select').onchange=choose;
+    choose();
+  }
+  function next() {
+    if (!queue.length) {
+      round.innerHTML=`<h4>Course practice complete</h4><a href="#/revision/mistakes">Review missed questions →</a>`;
+      find('[data-begin]').hidden=false;
+      return;
+    }
+    const q=queue.shift();
+    const entry=caseIndex.get(q.conceptId+'/'+q.subCaseId);
+    const target=entry.section;
+    const alternatives=[...caseIndex.values()].filter(e=>e.topic.domain===entry.topic.domain && e.topic!==entry.topic);
+    const choices=shuffle([target,...shuffle(alternatives).slice(0,2).map(e=>e.section)]);
+    round.innerHTML=`<p class="eyebrow">QUESTION ${++number} / ${pool.length} · ${esc(q.id)}</p>
+      <h4 tabindex="-1">${PhysicsMath.inline(q.prompt)}</h4>
+      <section><strong>1 · Which principle or model applies?</strong>
+      <div class="answer-list">${choices.map((c,i)=>`<button data-principle="${i}" class="quiz-option">${esc(c.short)}</button>`).join('')}</div>
+      <p role="status"></p></section><section hidden><strong>2 · Choose your answer</strong>
+      <div class="answer-list">${q.options.map((v,i)=>`<button class="quiz-option" data-response="${i}"><b>${'ABCD'[i]}</b><span>${PhysicsMath.inline(v)}</span></button>`).join('')}</div>
+      <p role="status"></p></section><div class="coach-feedback"></div>`;
+    round.querySelector('h4').focus();
+    let stage=1,recorded=false;
+    round.onclick=e=>{
+      const b=e.target.closest('button');
+      if (!b || b.disabled) return;
+      if (b.hasAttribute('data-next')) return next();
+      if (stage===3 || (stage===1)!==b.hasAttribute('data-principle')) return;
+      const group=b.closest('section'),message=group.querySelector('p');
+      const right=stage===1?choices[b.dataset.principle]===target:+b.dataset.response===q.answerIndex;
+      b.disabled=true;
+      b.classList.add(right?'correct':'incorrect');
+      // Log the first miss immediately, even if the student leaves mid-dialog.
+      if (!recorded && (!right || stage===2)) {
+        study.record(q,right);
+        recorded=true;
+      }
+      if (!right) {
+        const hint=stage===1?target.condition:target.trap;
+        message.innerHTML='Hint · '+PhysicsMath.inline(hint)+' Try again. Saved to Smart Revision.';
+        return;
+      }
+      group.querySelectorAll('button').forEach(btn=>btn.disabled=true);
+      stage++;
+      if (stage===2) {
+        message.innerHTML='Correct. '+PhysicsMath.inline(target.breakdown.intuition);
+        group.nextElementSibling.hidden=false;
+        group.nextElementSibling.querySelector('button').focus();
+        return;
+      }
+      message.textContent='Correct!';
+      find('.coach-feedback').innerHTML=`<div class="worked"><h4>Worked solution</h4>
+        <div class="equation">${PhysicsMath.display(target.equation)}</div>
+        <p class="explain">${PhysicsMath.inline(q.solution)}</p></div><div class="actions">
+        <button class="button primary" data-next>Next question →</button>
+        <a class="text-button" href="#/${casePath(entry.topic,target)}">Open lesson</a>
+        <a class="text-button" href="#/revision/mistakes">Smart Revision</a></div>`;
+      find('[data-next]').focus();
+    };
+  }
+  find('[data-begin]').onclick=()=>{
+    // Start with application questions, keeping every matched item reachable.
+    const priority=q=>profile?.level==='UTME'?q.difficulty==='Foundational':q.moduleNumber>=6;
+    queue=shuffle(pool).sort((a,b)=>Number(priority(b))-Number(priority(a)));
+    number=0;
+    find('[data-begin]').hidden=true;
+    next();
+  };
+  course.onchange=reset;
+  reset();
+}

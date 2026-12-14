@@ -106,15 +106,16 @@ function showDashboard(pane) {
       <h3>${esc(last?.label || 'Choose a course to get started')}</h3><div class="actions">
       ${cbt.pending()?'<a class="button primary" href="#/cbt/resume">Resume unfinished exam</a>':''}
       <a class="button" href="#/${esc(last?.path || 'courses')}">${last?'Continue lesson':'Course Library'} →</a>
+      <a class="button" href="#/quiz/coach">UNILAG quiz coach</a>
       <a class="button" href="#/revision">Revision · ${due} due</a></div></section>
       ${profile?`<section class="sheet recommended"><h3>Recommended for ${profile.level}</h3>
         ${recommended.map(t=>`<a href="#/course/${t.domain}/${t.id}">${esc(t.name)} ${icon('arrow')}</a>`).join('')}
       </section>`:''}
       <section class="sheet"><p class="eyebrow">DAILY PHYSICS CHALLENGE · ${current}</p>
-      <h3>Question of the Day</h3><p>${esc(q.prompt)}</p>
+      <h3>Question of the Day</h3><p>${PhysicsMath.inline(q.prompt)}</p>
       <div class="answer-list">${q.options.map((option,i)=>`<button class="quiz-option ${done && q.answerIndex===i?'correct':done?.choice===i?'incorrect':''}" data-daily="${i}" ${done?'disabled':''}>
-      <b>${'ABCD'[i]}</b>${esc(option)}</button>`).join('')}</div>
-      ${done?`<p class="explain">${done.choice===q.answerIndex?'Correct!':'Answer '+ 'ABCD'[q.answerIndex]} · ${esc(q.solution)}</p>`:''}</section></div>
+      <b>${'ABCD'[i]}</b>${PhysicsMath.inline(option)}</button>`).join('')}</div>
+      ${done?`<p class="explain">${done.choice===q.answerIndex?'Correct!':'Answer '+ 'ABCD'[q.answerIndex]} · ${PhysicsMath.inline(q.solution)}</p>`:''}</section></div>
       <div class="stacked"><section class="sheet"><h3>Weak areas <small>Below 65%</small></h3>
         ${weak.map(t=>`<div class="weak">${row(t.name,data.scores[t.id])}
         <a class="text-button" href="#/quiz/${t.domain}/${t.id}/${study.ranked.find(q=>q.conceptId===t.id).number}">Practice ${esc(t.name)} →</a>

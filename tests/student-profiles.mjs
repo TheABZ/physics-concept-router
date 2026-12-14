@@ -1,3 +1,4 @@
+import {checkVisualStudy} from './visual-study.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
@@ -66,6 +67,7 @@ export async function checkProfiles(browser,base,width,theme) {
   const slip=page.waitForEvent('download');
   await click('#slip');
   assert.match(readFileSync(await (await slip).path(),'utf8'),/Gabriel Chiazor Unomah<\/strong> · 200L/);
+  assert.match(await page.innerText('.result'),/Topic breakdown\s+[^\n]+ · \d+ \/ \d+/);
   await check('result');
   await route('cbt');
   assert.match(await page.innerText('#result-history'),/history \(1\)/);
@@ -113,6 +115,7 @@ export async function checkProfiles(browser,base,width,theme) {
   assert(await page.evaluate(()=>study.data.deck['QM-001'] && study.streak()===1 && readStorage('cbt.v2').finished));
   assert.equal(await page.innerText('#queue-count'),'1');
   await check('imported profile');
+  await checkVisualStudy(page,check);
   if (width===1440 && theme==='light') {
     for (const level of ['100L','300L','400L','Educator']) {
       await click('#account');
@@ -134,5 +137,5 @@ export async function checkProfiles(browser,base,width,theme) {
   assert.equal(await page.locator('[data-profile]').count(),2);
   await check('other profiles preserved');
   await context.close();
-  console.log(width+' px · '+theme+' · guest, offline profiles, Vault, CBT slip, restore and reset verified');
+  console.log(width+' px · '+theme+' · guest, offline profiles, Vault, CBT slip, restore and reset, offline math, labs and coach verified');
 }

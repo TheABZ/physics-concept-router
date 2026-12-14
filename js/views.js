@@ -176,7 +176,7 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
       if (!rows.length) return '';
       return '<section class="formula-group"><h3>' + esc(label) + ' <span class="section-count">' + rows.length + '</span></h3><div class="formula-grid">' +
         rows.map(({topic,section,row}) => '<article class="formula-card"><p class="eyebrow">' + esc(topic.name) + '</p><h4>' +
-          esc(section.title) + '</h4><p class="equation">' + esc(section.equation) + '</p><p>' + esc(section.condition) +
+          esc(section.title) + '</h4><p class="equation">' + PhysicsMath.display(section.equation) + '</p><p>' + esc(section.condition) +
           '</p><div class="formula-actions"><button class="text-button" type="button" data-formula="' + row + '" data-action="open">Open case ' +
           icon('arrow') + '</button><div><button class="button" type="button" data-formula="' + row + '" data-action="unicode">Copy Unicode</button>' +
           '<button class="button" type="button" data-formula="' + row + '" data-action="latex">Copy LaTeX</button></div></div></article>').join('') + '</div></section>';
@@ -227,7 +227,8 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
   }
   function practiceHome() {
     return heading('QUICK SELF-CHECK','Practice Bank',study.questions.length.toLocaleString('en-US')+' questions across '+courseIds.length+' courses. Choose a course to start or continue.')+
-      '<a class="button primary" href="#/cbt">Start a CBT exam →</a>'+
+      '<div class="actions"><a class="button primary" href="#/cbt">Start a CBT exam →</a>'+
+      '<a class="button" href="#/quiz/coach">Quiz Me on UNILAG Course →</a></div>'+
       '<div class="bank-grid">'+courseIds.map(id=>
         '<button type="button" class="course-card bank-course" data-color="'+id+'" data-practice-route="quiz/'+id+'">'+
         '<span class="course-icon">'+icon(id)+'</span><span class="course-art">'+PhysicsArt.tile(id)+'</span>'+
@@ -328,7 +329,7 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
     const right = status(q)==='correct';
     return '<section class="solution" tabindex="-1"><h3 class="'+status(q)+'" role="status">'+
       (right?'Correct':'Incorrect · Correct answer is '+letters[q.answerIndex])+'</h3><h4>Step-by-step worked solution</h4>'+
-      '<ol>'+q.solution.split('\n').map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol>'+
+      '<ol>'+q.solution.split('\n').map(step=>'<li>'+PhysicsMath.inline(step)+'</li>').join('')+'</ol>'+
       '<div class="concept-bridge"><h4>Concept Abstract &amp; Next Step</h4><p>'+esc(q.abstractRoute)+'</p>'+
       '<div>'+routeButton(q.route,'Open Sub-Case Resources (Textbook · Video · Sim) '+icon('arrow'),'button primary')+
       '<button type="button" class="button" data-practice-pin="'+queueKey(q)+'"></button></div></div></section>';
@@ -346,12 +347,12 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
       esc(bank.modules[q.moduleNumber-1] || 'Additional questions')+'</h2><span>'+(seed?'Shuffled · ':'')+done+' / '+list.length+' completed · '+correct+' correct</span></div>'+
       questionStrip()+'<article class="question-card panel"><div class="question-meta"><span class="difficulty-badge '+q.difficulty+'">'+
       q.difficulty+'</span><button type="button" data-flag aria-pressed="'+marked+'">'+icon('bookmark')+
-      (marked?'Marked for review':'Mark for review')+'</button></div><h3 class="question-prompt">'+esc(q.prompt)+'</h3>'+
+      (marked?'Marked for review':'Mark for review')+'</button></div><h3 class="question-prompt">'+PhysicsMath.inline(q.prompt)+'</h3>'+
       '<div class="answer-list">'+q.options.map((option,i)=>{
         const selected = answered && answers[q.id]===i;
         const state = answered ? i===q.answerIndex?'correct':selected?'incorrect':'' : '';
         return '<button type="button" data-quiz-option="'+i+'" class="quiz-option '+state+'"'+(answered?' disabled':'')+'>'+
-          '<b>'+letters[i]+'</b><span>'+esc(option)+'</span>'+(state?icon(state==='correct'?'check':'close'):'')+'</button>';
+          '<b>'+letters[i]+'</b><span>'+PhysicsMath.inline(option)+'</span>'+(state?icon(state==='correct'?'check':'close'):'')+'</button>';
       }).join('')+'</div>'+(answered?feedback(q):'')+
       '<div class="question-controls">'+(previous?routeButton(questionRoute(previous.number),'Previous','button'):'')+
       (answered?'<button type="button" class="text-button" data-retry>Retry</button>':'')+
@@ -370,6 +371,12 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
       routeButton('quiz/'+id,'Choose another set '+icon('arrow'),'button primary')+'</section>';
   }
   function renderPractice([id,scope,number,rawSeed]) {
+    if (id==='coach') {
+      practice=null;
+      pane.innerHTML='<a class="text-button" href="#/quiz">← Practice Bank</a><section class="coach sheet"></section>';
+      mountCourseCoach(pane.querySelector('.coach'),scope);
+      return;
+    }
     if (!courseIds.includes(id)) {
       practice = null;
       pane.innerHTML = practiceHome();
@@ -383,7 +390,7 @@ function createPhysicsViews({vault, catalog, domains, regimeNames, esc, normaliz
     syncPracticePin();
   }
   pane.addEventListener('click',event=>{
-    if (active!=='quiz') return;
+    if (active!=='quiz' || event.target.closest('.coach')) return;
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
     const data = button.dataset;

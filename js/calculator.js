@@ -140,7 +140,7 @@ const PhysicsCalculator=(()=>{
     const law=$('#law'),target=$('#target'),out=$('#calculation');
     let eq;
     function reset() {
-      out.innerHTML=`<p class="eyebrow">GOVERNING EQUATION</p><h3 class="equation">${eq.law}</h3>
+      out.innerHTML=`<p class="eyebrow">GOVERNING EQUATION</p><h3 class="equation">${PhysicsMath.display(eq.law)}</h3>
         <p>Use positive magnitudes and absolute temperatures in kelvin. For hydrogen, use negative energy and an integer level. Unit 1 means dimensionless.</p>`;
     }
     function inputs() {
@@ -165,9 +165,9 @@ const PhysicsCalculator=(()=>{
       const values=eq.fields.map((f,i)=>Number(data.get('x'+i))*Number(data.get('u'+i)));
       try {
         const {answer,algebra,substitution,intermediate}=solve(eq,t,values);
-        out.innerHTML=`<p class="eyebrow">WORKED SOLUTION</p><h3>${eq.law}</h3><ol>
-          <li>Rearrange · ${algebra}</li><li>Convert to SI · ${eq.fields.map((f,i)=>i===t?'':f.symbol+' = '+fmt(values[i])+' '+f.unit).filter(Boolean).join(', ')}</li>
-          <li>Substitute · ${substitution}</li><li>${intermediate}</li></ol>
+        out.innerHTML=`<p class="eyebrow">WORKED SOLUTION</p><h3 class="equation">${PhysicsMath.display(eq.law)}</h3><ol>
+          <li>Rearrange · ${PhysicsMath.math(algebra)}</li><li>Convert to SI · ${eq.fields.map((f,i)=>i===t?'':PhysicsMath.math(f.symbol+' = '+fmt(values[i]))+' '+f.unit).filter(Boolean).join(', ')}</li>
+          <li>Substitute · ${PhysicsMath.math(substitution)}</li><li>${PhysicsMath.inline(intermediate)}</li></ol>
           <output>${field.symbol} = ${precision(answer)} ${field.unit}</output><p>${answer.toExponential(8)} ${field.unit}</p>`;
       } catch(error) {out.textContent=error.message;}
     };
